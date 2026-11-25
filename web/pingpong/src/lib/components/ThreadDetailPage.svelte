@@ -69,6 +69,7 @@
 	} from '$lib/wavtools/index';
 	import type { ExtendedMediaDeviceInfo } from '$lib/wavtools/lib/wav_recorder';
 	import { isFirefox } from '$lib/stores/general';
+	import { isOpenAccessPage } from '$lib/stores/openAccess';
 	import Sanitize from '$lib/components/Sanitize.svelte';
 	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
 	import OptimisticImageAttachment from '$lib/components/OptimisticImageAttachment.svelte';
@@ -2046,7 +2047,7 @@
 				{groupArchived}
 				lessonUpdated={effectiveLectureVideoMismatch}
 				showParticipantNotice={!groupArchived && !effectiveLectureVideoMismatch}
-				showRefreshAction={!isAnonymousSession}
+				showRefreshAction={!isAnonymousSession || isOpenAccessPage()}
 				initialSession={lectureVideoSession}
 				bind:playerVolume={lecturePlayerVolume}
 				chatAvailable={threadLectureChatAvailable}
@@ -2141,7 +2142,7 @@
 				{groupArchived}
 				lessonUpdated={effectiveLectureSlideMismatch}
 				showParticipantNotice={!groupArchived && !effectiveLectureSlideMismatch}
-				showRefreshAction={!isAnonymousSession}
+				showRefreshAction={!isAnonymousSession || isOpenAccessPage()}
 				initialSession={lectureSlideSession}
 				bind:playerVolume={lecturePlayerVolume}
 				chatAvailable={threadLectureSlideChatAvailable}
