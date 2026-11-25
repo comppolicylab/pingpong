@@ -14211,6 +14211,22 @@ async def unshare_assistant(
         request.state["db"],
         share_link.id,
     )
+    session_grants = []
+    for anonymous_session in await models.AnonymousSession.get_by_link_id(
+        request.state["db"], share_link.id
+    ):
+        session_user = f"anonymous_user:{anonymous_session.session_token}"
+        session_grants.append(
+            (session_user, "can_upload_user_files", f"class:{class_id}")
+        )
+        if anonymous_session.thread_id:
+            session_grants.append(
+                (
+                    session_user,
+                    "anonymous_party",
+                    f"thread:{anonymous_session.thread_id}",
+                )
+            )
     await request.state["authz"].write_safe(
         revoke=[
             (auth_user, "can_view", f"class:{class_id}"),
@@ -14220,6 +14236,7 @@ async def unshare_assistant(
                 f"class:{class_id}",
             ),
             (auth_user, "can_view", f"assistant:{assistant_id}"),
+            *session_grants,
         ]
     )
     return {"status": "ok"}

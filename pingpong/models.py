@@ -151,6 +151,9 @@ def _get_upsert_stmt(session: AsyncSession):
     raise NotImplementedError(f"Upsert not implemented for {dialect}")
 
 
+ANONYMOUS_SESSION_TTL = timedelta(days=1)
+
+
 class Base(AsyncAttrs, DeclarativeBase):
     pass
 
@@ -1832,7 +1835,10 @@ class User(Base):
             select(User)
             .join(AnonymousLink)
             .options(selectinload(User.anonymous_link))
-            .where(AnonymousLink.share_token == share_token)
+            .where(
+                AnonymousLink.share_token == share_token,
+                AnonymousLink.active.is_(True),
+            )
         )
         return await session.scalar(stmt)
 
@@ -1843,8 +1849,14 @@ class User(Base):
         stmt = (
             select(User, AnonymousSession)
             .join(AnonymousSession)
+            .join(AnonymousLink)
             .options(selectinload(User.anonymous_link))
-            .where(AnonymousSession.session_token == session_token)
+            .where(
+                AnonymousSession.session_token == session_token,
+                AnonymousLink.active.is_(True),
+                AnonymousSession.created
+                > datetime.now(timezone.utc) - ANONYMOUS_SESSION_TTL,
+            )
         )
         result = await session.execute(stmt)
         row = result.first()
@@ -8366,6 +8378,15 @@ class AnonymousSession(Base):
 
         result = await session.execute(stmt)
         return result.scalars().first()
+
+    @classmethod
+    async def get_by_link_id(
+        cls, session: AsyncSession, link_id: int
+    ) -> list["AnonymousSession"]:
+        stmt = (
+            select(AnonymousSession).join(User).where(User.anonymous_link_id == link_id)
+        )
+        return list(await session.scalars(stmt))
 
 
 class MCPServerTool(Base):
