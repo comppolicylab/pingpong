@@ -65,6 +65,9 @@
 	const integer = new Intl.NumberFormat();
 	const compact = new Intl.NumberFormat(undefined, { notation: 'compact' });
 	const dollars = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
+	const percent = new Intl.NumberFormat(undefined, { style: 'percent' });
+	const cacheRate = (cached: number, input: number) =>
+		input ? percent.format(cached / input) : '—';
 
 	const value = (row: OpenAccessUsageRow, which: Metric) =>
 		which === 'cost'
@@ -202,6 +205,7 @@
 		speech: usage.rows.reduce((total, row) => total + row.speech_cost, 0),
 		runs: sum(usage.rows, 'runs'),
 		input: usage.rows.reduce((total, row) => total + row.input_tokens, 0),
+		cached: usage.rows.reduce((total, row) => total + row.cached_input_tokens, 0),
 		output: usage.rows.reduce((total, row) => total + row.output_tokens, 0),
 		tts: sum(usage.rows, 'tts'),
 		signups: usage.signups.reduce((total, item) => total + item.signups, 0)
@@ -223,6 +227,7 @@
 					tier: label,
 					runs: sum(rows, 'runs'),
 					input: rows.reduce((total, row) => total + row.input_tokens, 0),
+					cached: rows.reduce((total, row) => total + row.cached_input_tokens, 0),
 					output: rows.reduce((total, row) => total + row.output_tokens, 0),
 					tts: sum(rows, 'tts'),
 					openai: rows.reduce((total, row) => total + row.openai_cost, 0),
@@ -356,7 +361,8 @@
 					<div class="text-sm text-gray-700">OpenAI tokens</div>
 					<div class="mt-1 text-3xl font-light">{compact.format(totals.input + totals.output)}</div>
 					<div class="text-sm text-gray-700">
-						{compact.format(totals.input)} in · {compact.format(totals.output)} out
+						{compact.format(totals.input)} in · {compact.format(totals.output)} out ·
+						{cacheRate(totals.cached, totals.input)} cached
 					</div>
 				</div>
 				<div class="rounded-2xl bg-gold-light p-5">
@@ -395,6 +401,7 @@
 					<TableHeadCell>Learners</TableHeadCell>
 					<TableHeadCell class="text-right">AI replies</TableHeadCell>
 					<TableHeadCell class="text-right">Input tokens</TableHeadCell>
+					<TableHeadCell class="text-right">Cached</TableHeadCell>
 					<TableHeadCell class="text-right">Output tokens</TableHeadCell>
 					<TableHeadCell class="text-right">Speech characters</TableHeadCell>
 					<TableHeadCell class="text-right">OpenAI cost</TableHeadCell>
@@ -408,6 +415,7 @@
 							<TableBodyCell>{row.tier}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.runs)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.input)}</TableBodyCell>
+							<TableBodyCell class="text-right">{cacheRate(row.cached, row.input)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.output)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.tts)}</TableBodyCell>
 							<TableBodyCell class="text-right">{dollars.format(row.openai)}</TableBodyCell>
@@ -416,7 +424,7 @@
 						</TableBodyRow>
 					{:else}
 						<TableBodyRow>
-							<TableBodyCell colspan={9} class="text-center text-gray-600">
+							<TableBodyCell colspan={10} class="text-center text-gray-600">
 								No AI replies in this period.
 							</TableBodyCell>
 						</TableBodyRow>
@@ -431,6 +439,7 @@
 					<TableHeadCell>Learner</TableHeadCell>
 					<TableHeadCell class="text-right">AI replies</TableHeadCell>
 					<TableHeadCell class="text-right">Input tokens</TableHeadCell>
+					<TableHeadCell class="text-right">Cached</TableHeadCell>
 					<TableHeadCell class="text-right">Output tokens</TableHeadCell>
 					<TableHeadCell class="text-right">Speech characters</TableHeadCell>
 					<TableHeadCell class="text-right">OpenAI cost</TableHeadCell>
@@ -445,6 +454,9 @@
 							<TableBodyCell>{TIERS.find((item) => item.tier === user.tier)?.label}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.runs)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.input_tokens)}</TableBodyCell>
+							<TableBodyCell class="text-right"
+								>{cacheRate(user.cached_input_tokens, user.input_tokens)}</TableBodyCell
+							>
 							<TableBodyCell class="text-right">{integer.format(user.output_tokens)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.tts_characters)}</TableBodyCell
 							>
@@ -457,7 +469,7 @@
 						</TableBodyRow>
 					{:else}
 						<TableBodyRow>
-							<TableBodyCell colspan={10} class="text-center text-gray-600">
+							<TableBodyCell colspan={11} class="text-center text-gray-600">
 								No AI replies in this period.
 							</TableBodyCell>
 						</TableBodyRow>

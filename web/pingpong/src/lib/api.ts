@@ -3072,6 +3072,7 @@ export type OpenAccessUsageSummary = {
 		tier: OpenAccessUsageRow['tier'];
 		runs: number;
 		input_tokens: number;
+		cached_input_tokens: number;
 		output_tokens: number;
 		tts_characters: number;
 		openai_cost: number;
