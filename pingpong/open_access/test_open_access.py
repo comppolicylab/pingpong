@@ -770,7 +770,7 @@ def test_sentry_scrubs_open_access_requests():
 
 @pytest.mark.asyncio
 @with_user(123)
-@with_authz(grants=[("user:123", "admin", "root:0")])
+@with_authz(grants=[("user:123", "admin", "institution:11")])
 @with_institution(11, "OA Institution")
 async def test_admin_usage_summary(api, db, oa, lessons, now, valid_user_token):
     async with db.async_session() as session:
