@@ -49,7 +49,6 @@
 	 * Application data.
 	 */
 	export let data;
-	$: openAllLinksInNewTab = data.openAllLinksInNewTab;
 	$: lectureVideoEnabled = data?.lectureVideoEnabled ?? true;
 	$: conversationId = $page.url.searchParams.get('conversation_id');
 
@@ -1462,14 +1461,8 @@
 									class="p-0 text-[0.7rem] font-normal text-gray-600 underline sm:text-xs"
 									onclick={showModeratorsModal}
 									ontouchstart={showModeratorsModal}>Moderators</Button
-								> <span class="font-semibold">cannot</span> see this thread or your name. For more
-								information, please review
-								<a
-									href={resolve('/privacy-policy')}
-									rel="noopener noreferrer"
-									target={openAllLinksInNewTab ? '_blank' : undefined}
-									class="underline">PingPong's privacy statement</a
-								>. Assistants can make mistakes. Check important info.</Span
+								> <span class="font-semibold">cannot</span> see this thread or your name. Assistants can
+								make mistakes. Check important info.</Span
 							>
 						</div>
 					{:else if assistantMeta.willDisplayUserInfo}
@@ -1486,12 +1479,6 @@
 									> can see this thread,
 									<span class="font-semibold"
 										>your full name, and listen to a recording of your conversation</span
-									>. For more information, please review
-									<a
-										href={resolve('/privacy-policy')}
-										rel="noopener noreferrer"
-										target={openAllLinksInNewTab ? '_blank' : undefined}
-										class="underline">PingPong's privacy statement</a
 									>. Assistants can make mistakes. Check important info.</Span
 								>
 							</div>
@@ -1505,14 +1492,8 @@
 										class="p-0 text-[0.7rem] font-normal text-gray-600 underline sm:text-xs"
 										onclick={showModeratorsModal}
 										ontouchstart={showModeratorsModal}>Moderators</Button
-									> can see this thread and <span class="font-semibold">your full name</span>. For
-									more information, please review
-									<a
-										href={resolve('/privacy-policy')}
-										rel="noopener noreferrer"
-										target={openAllLinksInNewTab ? '_blank' : undefined}
-										class="underline">PingPong's privacy statement</a
-									>. Assistants can make mistakes. Check important info.</Span
+									> can see this thread and <span class="font-semibold">your full name</span>.
+									Assistants can make mistakes. Check important info.</Span
 								>
 							</div>
 						{/if}
@@ -1526,13 +1507,8 @@
 									class="p-0 text-[0.7rem] font-normal text-gray-600 underline sm:text-xs"
 									onclick={showModeratorsModal}
 									ontouchstart={showModeratorsModal}>Moderators</Button
-								> can see this thread but not your name. For more information, please review
-								<a
-									href={resolve('/privacy-policy')}
-									rel="noopener noreferrer"
-									target={openAllLinksInNewTab ? '_blank' : undefined}
-									class="underline">PingPong's privacy statement</a
-								>. Assistants can make mistakes. Check important info.</Span
+								> can see this thread but not your name. Assistants can make mistakes. Check important
+								info.</Span
 							>
 						</div>
 					{/if}

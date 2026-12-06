@@ -67,10 +67,10 @@
 			<Heading tag="h3" class="my-4">What kinds of data do you collect?</Heading>
 			<P class="mt-4 ml-0.5">
 				Please read our <a
-					href={resolve('/privacy-policy')}
+					href={resolve('/privacy')}
 					class="underline"
 					rel="noopener noreferrer"
-					target={linksOpenInNewTab ? '_blank' : undefined}>privacy policy</a
+					target={linksOpenInNewTab ? '_blank' : undefined}>privacy statement</a
 				> to learn about what information we collect and how we keep it safe.
 			</P>
 		</div>
