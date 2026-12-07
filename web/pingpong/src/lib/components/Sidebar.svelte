@@ -222,7 +222,7 @@
 	$: shouldRenderFloatingMenuButton =
 		showMenuToggle && forceCollapsedLayout && forceShowSidebarButton && isNewHeaderLayout;
 	const goToPage = async (
-		destination: '/about' | '/privacy-policy' | '/admin' | '/logout' | '/profile'
+		destination: '/about' | '/privacy' | '/admin' | '/logout' | '/profile'
 	) => {
 		dropdownOpen = false;
 		await goto(resolve(destination));
@@ -420,8 +420,8 @@
 					/>
 					<SidebarItem
 						target={openAllLinksInNewTab ? '_blank' : undefined}
-						href="/privacy-policy"
-						label="Privacy Policy"
+						href="/privacy"
+						label="Privacy Statement"
 						class="flex flex-wrap gap-2 rounded p-2 text-sm text-white hover:bg-blue-dark-40"
 						activeClass="bg-blue-dark-40"
 					/>
@@ -607,9 +607,9 @@
 		<QuestionCircleOutline size="sm" />
 		<span>About</span>
 	</DropdownItem>
-	<DropdownItem onclick={() => goToPage('/privacy-policy')} class="flex items-center space-x-4">
+	<DropdownItem onclick={() => goToPage('/privacy')} class="flex items-center space-x-4">
 		<FileLinesOutline size="sm" />
-		<span>Privacy Policy</span>
+		<span>Privacy Statement</span>
 	</DropdownItem>
 	<DropdownDivider />
 	<DropdownItem onclick={() => goToPage('/logout')} class="flex items-center space-x-4">

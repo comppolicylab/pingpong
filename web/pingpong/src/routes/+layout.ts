@@ -8,6 +8,7 @@ const HOME = '/';
 const ONBOARDING = '/onboarding';
 const TERMS = '/terms';
 const ABOUT = '/about';
+const PRIVACY = '/privacy';
 const PRIVACY_POLICY = '/privacy-policy';
 const LOGOUT = '/logout';
 const LTI_REGISTER = '/lti/register';
@@ -187,7 +188,7 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
 		) {
 			doNotShowSidebar = true;
 			logoIsClickable = false;
-		} else if (new Set([ABOUT, PRIVACY_POLICY, HOME]).has(url.pathname) && !authed) {
+		} else if (new Set([ABOUT, PRIVACY, PRIVACY_POLICY, HOME]).has(url.pathname) && !authed) {
 			isPublicPage = true;
 			if (url.pathname === HOME) {
 				// If the user is not logged in and tries to access the root path, go to the About page.
@@ -207,7 +208,12 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
 			if ((needsAgreements && url.pathname === TERMS) || url.pathname === LOGOUT) {
 				// If the user is logged in and tries to access the logout or terms page, don't show the sidebar.
 				doNotShowSidebar = true;
-			} else if (needsAgreements && url.pathname !== TERMS && url.pathname !== PRIVACY_POLICY) {
+			} else if (
+				needsAgreements &&
+				url.pathname !== TERMS &&
+				url.pathname !== PRIVACY &&
+				url.pathname !== PRIVACY_POLICY
+			) {
 				// If the user is logged in and hasn't agreed to the terms, redirect them to the terms page. Exclude the privacy policy page.
 				doNotShowSidebar = true;
 				const destination = encodeURIComponent(`${url.pathname}${url.search}`);

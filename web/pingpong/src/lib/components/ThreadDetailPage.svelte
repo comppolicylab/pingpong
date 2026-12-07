@@ -113,7 +113,6 @@
 	export let data;
 
 	let userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-	$: openAllLinksInNewTab = data.openAllLinksInNewTab;
 	$: routeClassId = parseInt($page.params.classId ?? '');
 	$: routeThreadId = parseInt($page.params.threadId ?? '');
 	$: expandedThreadData = api.expandResponse(data.threadData);
@@ -2887,14 +2886,8 @@
 										class="p-0 text-xs font-normal text-gray-600 underline"
 										onclick={showModeratorsModal}
 										ontouchstart={showModeratorsModal}>Moderators</Button
-									> <span class="font-semibold">cannot</span> see this thread or your name. {#if isCurrentUser}For
-										more information, please review <a
-											href={resolve('/privacy-policy')}
-											rel="noopener noreferrer"
-											target={openAllLinksInNewTab ? '_blank' : undefined}
-											class="underline">PingPong's privacy statement</a
-										>.&nbsp;
-									{/if}Assistants can make mistakes. Check important info.</Span
+									> <span class="font-semibold">cannot</span> see this thread or your name. Assistants
+									can make mistakes. Check important info.</Span
 								>
 							{:else if !$published}
 								{#if displayUserInfo}
@@ -2910,13 +2903,7 @@
 												<span class="font-semibold"
 													>{isCurrentUser ? 'your' : "the user's"} full name, and listen to a recording
 													of {isCurrentUser ? 'your' : 'the'} conversation</span
-												>. For more information, please review
-												<a
-													href={resolve('/privacy-policy')}
-													rel="noopener noreferrer"
-													target={openAllLinksInNewTab ? '_blank' : undefined}
-													class="underline">PingPong's privacy statement</a
-												>.&nbsp;Assistants can make mistakes. Check important info.</Span
+												>. Assistants can make mistakes. Check important info.</Span
 											>
 										</div>
 									{:else}
@@ -2930,13 +2917,7 @@
 												> can see this thread and
 												<span class="font-semibold"
 													>{isCurrentUser ? 'your' : "the user's"} full name</span
-												>. For more information, please review
-												<a
-													href={resolve('/privacy-policy')}
-													rel="noopener noreferrer"
-													target={openAllLinksInNewTab ? '_blank' : undefined}
-													class="underline">PingPong's privacy statement</a
-												>.&nbsp;Assistants can make mistakes. Check important info.</Span
+												>. Assistants can make mistakes. Check important info.</Span
 											>
 										</div>
 									{/if}
@@ -2947,14 +2928,8 @@
 											class="p-0 text-xs font-normal text-gray-600 underline"
 											onclick={showModeratorsModal}
 											ontouchstart={showModeratorsModal}>Moderators</Button
-										> can see this thread but not {isCurrentUser ? 'your' : "the user's"} name.
-										{#if isCurrentUser}For more information, please review <a
-												href={resolve('/privacy-policy')}
-												rel="noopener noreferrer"
-												target={openAllLinksInNewTab ? '_blank' : undefined}
-												class="underline">PingPong's privacy statement</a
-											>.&nbsp;
-										{/if}Assistants can make mistakes. Check important info.</Span
+										> can see this thread but not {isCurrentUser ? 'your' : "the user's"} name. Assistants
+										can make mistakes. Check important info.</Span
 									>
 								{/if}
 							{:else}
