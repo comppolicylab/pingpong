@@ -235,6 +235,7 @@
 
 	// --- Lease renewal ---
 	let leaseInterval: ReturnType<typeof setInterval> | null = null;
+	let leaseNetworkFailures = 0;
 	const narrationAudioSrcById = new SvelteMap<number, Promise<string>>();
 	const narrationObjectUrls = new SvelteSet<string>();
 	const resolvedNarrationAudioSrcById = new SvelteMap<number, string>();
@@ -1485,11 +1486,13 @@
 		}
 
 		// Start lease renewal every 20 seconds
+		leaseNetworkFailures = 0;
 		leaseInterval = setInterval(async () => {
 			if (!controllerSessionId) return;
 			try {
 				const renewingControllerSessionId = controllerSessionId;
 				const expanded = await renewLessonControl(renewingControllerSessionId);
+				leaseNetworkFailures = 0;
 				if (expanded.error) {
 					if (isControllerLeaseExpiredError(expanded)) {
 						await recoverExpiredControl({ force: true });
@@ -1505,7 +1508,10 @@
 				}
 				setControllerLease(expanded.data.lease_duration_ms);
 			} catch (error) {
-				failClosedControl(error instanceof Error ? error.message : String(error));
+				if (error instanceof TypeError && ++leaseNetworkFailures < 3) return;
+				failClosedControl(error instanceof Error ? error.message : String(error), {
+					action: error instanceof TypeError ? 'refresh' : null
+				});
 			}
 		}, 20_000);
 	}

@@ -33,6 +33,8 @@ export const startOpenAccessPlayer = async (
 	}
 	const parentOrigin = config.data.origin;
 	let renewTimer: ReturnType<typeof setTimeout> | undefined;
+	let current: OpenAccessSession | null = null;
+	let expiredTokenRenewedAt = 0;
 
 	const post = (type: string, payload: Record<string, unknown> = {}) => {
 		if (window.parent !== window) {
@@ -42,7 +44,19 @@ export const startOpenAccessPlayer = async (
 
 	let started = false;
 
+	const renewNow = (session: OpenAccessSession) => {
+		clearTimeout(renewTimer);
+		post('renew', { sessionId: session.sessionId });
+	};
+
 	const fail = (code: string) => {
+		if (code === 'open_access_token_invalid' && current) {
+			if (Date.now() - expiredTokenRenewedAt > RENEW_BEFORE_EXPIRY_MS) {
+				expiredTokenRenewedAt = Date.now();
+				renewNow(current);
+			}
+			return;
+		}
 		post('error', { errorCode: code });
 		if (!isFatalOpenAccessError(code)) return;
 		clearTimeout(renewTimer);
@@ -56,6 +70,7 @@ export const startOpenAccessPlayer = async (
 	};
 
 	const scheduleRenewal = (session: OpenAccessSession) => {
+		current = session;
 		clearTimeout(renewTimer);
 		renewTimer = setTimeout(
 			() => post('renew', { sessionId: session.sessionId }),
@@ -89,7 +104,14 @@ export const startOpenAccessPlayer = async (
 		}
 	};
 
+	const onWake = () => {
+		if (document.visibilityState !== 'visible' || !current) return;
+		if (current.expiresAt - Date.now() < RENEW_BEFORE_EXPIRY_MS) renewNow(current);
+	};
+
 	window.addEventListener('message', onMessage);
+	window.addEventListener('online', onWake);
+	document.addEventListener('visibilitychange', onWake);
 	onOpenAccessError(fail);
 
 	const stored = getOpenAccessSession();
@@ -108,6 +130,8 @@ export const startOpenAccessPlayer = async (
 	return () => {
 		clearTimeout(renewTimer);
 		window.removeEventListener('message', onMessage);
+		window.removeEventListener('online', onWake);
+		document.removeEventListener('visibilitychange', onWake);
 		onOpenAccessError(null);
 	};
 };
