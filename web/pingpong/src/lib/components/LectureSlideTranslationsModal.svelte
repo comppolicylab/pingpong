@@ -159,8 +159,11 @@
 				<li class="flex items-center justify-between gap-3 px-4 py-2">
 					<Checkbox
 						class="text-sm font-medium text-gray-900"
-						value={language.code}
-						bind:group={selected}
+						checked={selected.includes(language.code)}
+						onchange={(event) =>
+							(selected = event.currentTarget.checked
+								? [...selected, language.code]
+								: selected.filter((code) => code !== language.code))}
 						disabled={disabled || preparing || !canSelect(language.code)}
 					>
 						{language.name}
