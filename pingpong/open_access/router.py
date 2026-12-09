@@ -68,6 +68,7 @@ class AccessTokenResponse(BaseModel):
 class CatalogueLesson(BaseModel):
     assistant_id: int
     name: str | None
+    description: str | None
     free: bool
     thumbnail_version: int
 
@@ -366,6 +367,7 @@ async def catalogue(req: GrantRequest, request: StateRequest):
             CatalogueLesson(
                 assistant_id=assistant.id,
                 name=assistant.name,
+                description=assistant.description,
                 free=assistant.id == settings.free_assistant_id,
                 thumbnail_version=assistant.lecture_slide_deck_id,
             )

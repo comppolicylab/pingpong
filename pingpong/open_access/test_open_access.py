@@ -141,6 +141,7 @@ async def lessons(db, institution):
                     models.Assistant(
                         id=assistant_id,
                         name=f"Lesson {assistant_id}",
+                        description=f"About lesson {assistant_id}.",
                         class_=class_,
                         interaction_mode=schemas.InteractionMode.LECTURE_SLIDES,
                         version=3,
@@ -471,12 +472,14 @@ async def test_catalogue_lists_configured_lessons(api, db, oa, lessons):
         {
             "assistant_id": 1,
             "name": "Lesson 1",
+            "description": "About lesson 1.",
             "free": True,
             "thumbnail_version": decks[0],
         },
         {
             "assistant_id": 2,
             "name": "Lesson 2",
+            "description": "About lesson 2.",
             "free": False,
             "thumbnail_version": decks[1],
         },
