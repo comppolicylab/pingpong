@@ -773,7 +773,7 @@ def test_sentry_scrubs_open_access_requests():
 
 @pytest.mark.asyncio
 @with_user(123)
-@with_authz(grants=[("user:123", "admin", "root:0")])
+@with_authz(grants=[("user:123", "admin", "institution:11")])
 @with_institution(11, "OA Institution")
 async def test_admin_usage_summary(api, db, oa, lessons, now, valid_user_token):
     async with db.async_session() as session:
@@ -800,7 +800,7 @@ async def test_admin_usage_summary(api, db, oa, lessons, now, valid_user_token):
                     service_tier="priority",
                     metered=True,
                     input_tokens=1_000_000,
-                    cached_input_tokens=0,
+                    cached_input_tokens=400_000,
                     output_tokens=500_000,
                     tts_characters=0,
                 ),
@@ -836,7 +836,9 @@ async def test_admin_usage_summary(api, db, oa, lessons, now, valid_user_token):
         ("registered", 1, False),
     ]
     assert body["signups"][0]["signups"] == 1
-    assert [user["subject"] for user in body["top_users"]] == ["visitor", "learner"]
+    assert [
+        (user["subject"], user["cached_input_tokens"]) for user in body["top_users"]
+    ] == [("visitor", 400_000), ("learner", 0)]
     assert [lesson["name"] for lesson in body["lessons"]] == ["Lesson 1", "Lesson 2"]
 
     async with db.async_session() as session:

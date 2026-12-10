@@ -4795,7 +4795,7 @@ async def reset_model_cache():
 
 @v1.get(
     "/admin/open-access/usage",
-    dependencies=[Depends(Authz("admin"))],
+    dependencies=[Depends(Authz("admin") | InstitutionAdmin())],
     response_model=open_access_usage.UsageSummary,
 )
 async def open_access_usage_summary(

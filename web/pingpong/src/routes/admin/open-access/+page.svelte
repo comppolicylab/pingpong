@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
+	import { PauseOutline } from 'flowbite-svelte-icons';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
-		Badge,
 		Button,
 		Chart,
 		Input,
@@ -35,7 +35,7 @@
 	const METRICS: { value: Metric; name: string }[] = [
 		{ value: 'cost', name: 'Estimated cost' },
 		{ value: 'tokens', name: 'OpenAI tokens' },
-		{ value: 'runs', name: 'AI replies' },
+		{ value: 'runs', name: 'Replies' },
 		{ value: 'tts', name: 'Speech characters' }
 	];
 	const GRANULARITIES: { value: OpenAccessGranularity; name: string }[] = [
@@ -65,6 +65,14 @@
 	const integer = new Intl.NumberFormat();
 	const compact = new Intl.NumberFormat(undefined, { notation: 'compact' });
 	const dollars = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
+	const wholeDollars = new Intl.NumberFormat(undefined, {
+		style: 'currency',
+		currency: 'USD',
+		minimumFractionDigits: 0
+	});
+	const percent = new Intl.NumberFormat(undefined, { style: 'percent' });
+	const cacheRate = (cached: number, input: number) =>
+		input ? percent.format(cached / input) : '—';
 
 	const value = (row: OpenAccessUsageRow, which: Metric) =>
 		which === 'cost'
@@ -202,6 +210,7 @@
 		speech: usage.rows.reduce((total, row) => total + row.speech_cost, 0),
 		runs: sum(usage.rows, 'runs'),
 		input: usage.rows.reduce((total, row) => total + row.input_tokens, 0),
+		cached: usage.rows.reduce((total, row) => total + row.cached_input_tokens, 0),
 		output: usage.rows.reduce((total, row) => total + row.output_tokens, 0),
 		tts: sum(usage.rows, 'tts'),
 		signups: usage.signups.reduce((total, item) => total + item.signups, 0)
@@ -223,6 +232,7 @@
 					tier: label,
 					runs: sum(rows, 'runs'),
 					input: rows.reduce((total, row) => total + row.input_tokens, 0),
+					cached: rows.reduce((total, row) => total + row.cached_input_tokens, 0),
 					output: rows.reduce((total, row) => total + row.output_tokens, 0),
 					tts: sum(rows, 'tts'),
 					openai: rows.reduce((total, row) => total + row.openai_cost, 0),
@@ -238,6 +248,9 @@
 	const isThisMonth = $derived(
 		usage.start === today.startOf('month').format('YYYY-MM-DD') &&
 			usage.end === today.format('YYYY-MM-DD')
+	);
+	const budget = $derived(
+		isToday ? usage.limits.daily_budget : isThisMonth ? usage.limits.monthly_budget : null
 	);
 	const presets = [
 		{ name: 'Today', start: today, end: today, granularity: 'day' },
@@ -256,6 +269,14 @@
 		},
 		{ name: 'This year', start: today.startOf('year'), end: today, granularity: 'month' }
 	] as const;
+	const activePreset = $derived(
+		presets.find(
+			(preset) =>
+				preset.start.format('YYYY-MM-DD') === usage.start &&
+				preset.end.format('YYYY-MM-DD') === usage.end &&
+				preset.granularity === usage.granularity
+		)?.name
+	);
 
 	const show = (next: { start: string; end: string; granularity: OpenAccessGranularity }) => {
 		const params = new URLSearchParams(next);
@@ -276,16 +297,31 @@
 	<div class="flex flex-col gap-10 overflow-y-auto p-8 sm:p-12">
 		<section class="flex flex-col gap-6">
 			{#if usage.limits.paused}
-				<Badge color="red" class="self-start">Paused</Badge>
+				<div
+					role="status"
+					class="flex flex-row items-center gap-4 rounded-lg border border-red-400 bg-gradient-to-b from-red-50 to-red-100 p-4 py-2 text-red-800"
+				>
+					<PauseOutline class="h-8 w-8 text-red-800" strokeWidth="2" />
+					<span class="text-sm font-semibold">Open Access is paused</span>
+				</div>
 			{:else if usage.limits.anonymous_paused}
-				<Badge color="yellow" class="self-start">Paused for anonymous visitors</Badge>
+				<div
+					role="status"
+					class="flex flex-row items-center gap-4 rounded-lg border border-amber-400 bg-gradient-to-b from-amber-50 to-amber-100 p-4 py-2 text-amber-800"
+				>
+					<PauseOutline class="h-8 w-8 text-amber-800" strokeWidth="2" />
+					<span class="text-sm font-semibold">Open Access is paused for anonymous visitors</span>
+				</div>
 			{/if}
 			<div class="flex flex-wrap items-end gap-4">
 				<div class="flex flex-wrap gap-2">
 					{#each presets as preset (preset.name)}
 						<Button
 							size="sm"
-							color="alternative"
+							color={preset.name === activePreset ? undefined : 'alternative'}
+							class={preset.name === activePreset
+								? 'bg-orange text-white hover:bg-orange-dark'
+								: ''}
 							onclick={() =>
 								show({
 									start: preset.start.format('YYYY-MM-DD'),
@@ -334,29 +370,25 @@
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
 				<div class="rounded-2xl bg-gold-light p-5">
 					<div class="text-sm text-gray-700">Estimated cost</div>
-					<div class="mt-1 text-3xl font-light">{dollars.format(totals.cost)}</div>
+					<div class="mt-1 text-3xl font-light">
+						{dollars.format(totals.cost)}{#if budget !== null}<span class="text-xl text-gray-500"
+								>/{wholeDollars.format(budget)}</span
+							>{/if}
+					</div>
 					<div class="text-sm text-gray-700">
 						{dollars.format(totals.openai)} OpenAI · {dollars.format(totals.speech)} speech
 					</div>
-					{#if isToday}
-						<div class="text-sm text-gray-700">
-							of {dollars.format(usage.limits.daily_budget)} daily · resets 00:00 UTC
-						</div>
-					{:else if isThisMonth}
-						<div class="text-sm text-gray-700">
-							of {dollars.format(usage.limits.monthly_budget)} monthly · resets 00:00 UTC
-						</div>
-					{/if}
 				</div>
 				<div class="rounded-2xl bg-gold-light p-5">
-					<div class="text-sm text-gray-700">AI replies</div>
+					<div class="text-sm text-gray-700">Replies</div>
 					<div class="mt-1 text-3xl font-light">{integer.format(totals.runs)}</div>
 				</div>
 				<div class="rounded-2xl bg-gold-light p-5">
 					<div class="text-sm text-gray-700">OpenAI tokens</div>
 					<div class="mt-1 text-3xl font-light">{compact.format(totals.input + totals.output)}</div>
 					<div class="text-sm text-gray-700">
-						{compact.format(totals.input)} in · {compact.format(totals.output)} out
+						{compact.format(totals.input)} in · {compact.format(totals.output)} out ·
+						{cacheRate(totals.cached, totals.input)} cached
 					</div>
 				</div>
 				<div class="rounded-2xl bg-gold-light p-5">
@@ -393,13 +425,14 @@
 				<TableHead>
 					<TableHeadCell>Lesson</TableHeadCell>
 					<TableHeadCell>Learners</TableHeadCell>
-					<TableHeadCell class="text-right">AI replies</TableHeadCell>
+					<TableHeadCell class="text-right">Replies</TableHeadCell>
 					<TableHeadCell class="text-right">Input tokens</TableHeadCell>
+					<TableHeadCell class="text-right">Cached</TableHeadCell>
 					<TableHeadCell class="text-right">Output tokens</TableHeadCell>
 					<TableHeadCell class="text-right">Speech characters</TableHeadCell>
 					<TableHeadCell class="text-right">OpenAI cost</TableHeadCell>
 					<TableHeadCell class="text-right">Speech cost</TableHeadCell>
-					<TableHeadCell class="text-right">Estimated cost</TableHeadCell>
+					<TableHeadCell class="text-right">Total</TableHeadCell>
 				</TableHead>
 				<TableBody>
 					{#each tableRows as row (row.key)}
@@ -408,6 +441,7 @@
 							<TableBodyCell>{row.tier}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.runs)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.input)}</TableBodyCell>
+							<TableBodyCell class="text-right">{cacheRate(row.cached, row.input)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.output)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(row.tts)}</TableBodyCell>
 							<TableBodyCell class="text-right">{dollars.format(row.openai)}</TableBodyCell>
@@ -416,8 +450,8 @@
 						</TableBodyRow>
 					{:else}
 						<TableBodyRow>
-							<TableBodyCell colspan={9} class="text-center text-gray-600">
-								No AI replies in this period.
+							<TableBodyCell colspan={10} class="text-center text-gray-600">
+								No replies in this period.
 							</TableBodyCell>
 						</TableBodyRow>
 					{/each}
@@ -429,13 +463,14 @@
 				<TableHead>
 					<TableHeadCell>Subject</TableHeadCell>
 					<TableHeadCell>Learner</TableHeadCell>
-					<TableHeadCell class="text-right">AI replies</TableHeadCell>
+					<TableHeadCell class="text-right">Replies</TableHeadCell>
 					<TableHeadCell class="text-right">Input tokens</TableHeadCell>
+					<TableHeadCell class="text-right">Cached</TableHeadCell>
 					<TableHeadCell class="text-right">Output tokens</TableHeadCell>
 					<TableHeadCell class="text-right">Speech characters</TableHeadCell>
 					<TableHeadCell class="text-right">OpenAI cost</TableHeadCell>
 					<TableHeadCell class="text-right">Speech cost</TableHeadCell>
-					<TableHeadCell class="text-right">Estimated cost</TableHeadCell>
+					<TableHeadCell class="text-right">Total</TableHeadCell>
 					<TableHeadCell>Last active</TableHeadCell>
 				</TableHead>
 				<TableBody>
@@ -445,6 +480,9 @@
 							<TableBodyCell>{TIERS.find((item) => item.tier === user.tier)?.label}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.runs)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.input_tokens)}</TableBodyCell>
+							<TableBodyCell class="text-right"
+								>{cacheRate(user.cached_input_tokens, user.input_tokens)}</TableBodyCell
+							>
 							<TableBodyCell class="text-right">{integer.format(user.output_tokens)}</TableBodyCell>
 							<TableBodyCell class="text-right">{integer.format(user.tts_characters)}</TableBodyCell
 							>
@@ -457,8 +495,8 @@
 						</TableBodyRow>
 					{:else}
 						<TableBodyRow>
-							<TableBodyCell colspan={10} class="text-center text-gray-600">
-								No AI replies in this period.
+							<TableBodyCell colspan={11} class="text-center text-gray-600">
+								No replies in this period.
 							</TableBodyCell>
 						</TableBodyRow>
 					{/each}

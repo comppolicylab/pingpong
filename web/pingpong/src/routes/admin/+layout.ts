@@ -16,6 +16,10 @@ export const load: LayoutLoad = async ({ fetch, parent }) => {
 		statistics = statisticsResponse.data.statistics;
 	}
 
+	const adminInstitutions = await api.getInstitutions(fetch, 'admin').then(api.expandResponse);
+	const canViewOpenAccessUsage =
+		parentData.admin.isRootAdmin || (adminInstitutions.data?.institutions.length ?? 0) > 0;
+
 	const institutions: api.Institution[] = [];
 	const seen = new Set<number>();
 	for (const cls of parentData.classes) {
@@ -25,5 +29,5 @@ export const load: LayoutLoad = async ({ fetch, parent }) => {
 		}
 	}
 
-	return { institutions, statistics };
+	return { institutions, statistics, canViewOpenAccessUsage };
 };

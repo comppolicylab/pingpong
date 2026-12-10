@@ -45,6 +45,7 @@ class TopUser(BaseModel):
     tier: schemas.ExternalPrincipalTier
     runs: int = 0
     input_tokens: int = 0
+    cached_input_tokens: int = 0
     output_tokens: int = 0
     tts_characters: int = 0
     openai_cost: float = 0
@@ -233,6 +234,7 @@ async def _top_users(
         )
         user.runs += runs
         user.input_tokens += int(input_tokens or 0)
+        user.cached_input_tokens += int(cached or 0)
         user.output_tokens += int(output or 0)
         user.tts_characters += int(tts or 0)
         user.last_active = max(user.last_active, at)

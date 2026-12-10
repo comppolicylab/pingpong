@@ -163,6 +163,12 @@
 					class="rounded-full bg-orange text-white hover:bg-orange-dark"
 					href="/admin/lecture-lessons">Manage Lecture Lesson Access</Button
 				>
+				{#if data.canViewOpenAccessUsage}
+					<Button
+						class="rounded-full bg-orange text-white hover:bg-orange-dark"
+						href="/admin/open-access">Open Access usage</Button
+					>
+				{/if}
 				{#if data.admin?.isRootAdmin}
 					<Button
 						class="rounded-full bg-orange text-white hover:bg-orange-dark"
@@ -171,10 +177,6 @@
 					>
 						{resettingModels ? 'Resetting model cache...' : 'Reset model cache'}
 					</Button>
-					<Button
-						class="rounded-full bg-orange text-white hover:bg-orange-dark"
-						href="/admin/open-access">Open Access usage</Button
-					>
 					<Button
 						class="rounded-full bg-orange text-white hover:bg-orange-dark"
 						href="/admin/institutions">Manage Institutions</Button
