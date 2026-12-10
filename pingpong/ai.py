@@ -4049,6 +4049,16 @@ async def run_response(
                     omit_message_ids=omit_message_ids,
                     min_output_index=min_output_index,
                 )
+                if run.instructions:
+                    input_items.insert(
+                        0,
+                        EasyInputMessageParam(
+                            role="developer"
+                            if not isinstance(reasoning_settings, openai.NotGiven)
+                            else "system",
+                            content=run.instructions,
+                        ),
+                    )
                 max_output_index = await models.Thread.get_max_output_sequence(
                     session_, run.thread_id
                 )
@@ -4290,7 +4300,6 @@ async def run_response(
                 stream: AsyncStream[ResponseStreamEvent] = await cli.responses.create(
                     include=include_with,
                     input=input_items,
-                    instructions=run.instructions,
                     max_output_tokens=(
                         openai.omit if max_output_tokens is None else max_output_tokens
                     ),
