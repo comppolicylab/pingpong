@@ -1,7 +1,4 @@
-from datetime import timedelta
-
 from pingpong import models
-from pingpong.now import utcnow
 import pingpong.schemas as schemas
 
 from .testutil import with_authz, with_institution, with_user
@@ -98,24 +95,3 @@ async def test_unshare_assistant_revokes_share_without_lazy_loading(
         "class:1",
     ) in calls
 
-
-async def test_anonymous_session_expires(db):
-    async with db.async_session() as session:
-        share_link = models.AnonymousLink(share_token="share-token-456", active=True)
-        session.add(share_link)
-        await session.flush()
-        link_user = await models.User.create_anonymous_user(session, share_link.id)
-        await models.AnonymousSession.create(
-            session, "fresh-token", user_id=link_user.id
-        )
-        stale = await models.AnonymousSession.create(
-            session, "stale-token", user_id=link_user.id
-        )
-        stale.created = utcnow() - models.ANONYMOUS_SESSION_TTL - timedelta(minutes=1)
-        await session.commit()
-
-        assert (await models.User.get_by_session_token(session, "fresh-token"))[0]
-        assert await models.User.get_by_session_token(session, "stale-token") == (
-            None,
-            None,
-        )

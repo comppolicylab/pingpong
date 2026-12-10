@@ -151,9 +151,6 @@ def _get_upsert_stmt(session: AsyncSession):
     raise NotImplementedError(f"Upsert not implemented for {dialect}")
 
 
-ANONYMOUS_SESSION_TTL = timedelta(days=1)
-
-
 class Base(AsyncAttrs, DeclarativeBase):
     pass
 
@@ -1854,8 +1851,6 @@ class User(Base):
             .where(
                 AnonymousSession.session_token == session_token,
                 AnonymousLink.active.is_(True),
-                AnonymousSession.created
-                > datetime.now(timezone.utc) - ANONYMOUS_SESSION_TTL,
             )
         )
         result = await session.execute(stmt)
