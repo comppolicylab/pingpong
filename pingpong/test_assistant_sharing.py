@@ -10,10 +10,12 @@ from .testutil import with_authz, with_institution, with_user
     grants=[
         ("user:123", "can_edit", "assistant:1"),
         ("user:123", "can_share_assistants", "class:1"),
+        ("anonymous_user:session-token-123", "anonymous_party", "thread:1"),
+        ("anonymous_user:session-token-123", "can_upload_user_files", "class:1"),
     ]
 )
 async def test_unshare_assistant_revokes_share_without_lazy_loading(
-    api, db, institution, valid_user_token
+    api, authz, db, institution, valid_user_token
 ):
     async with db.async_session() as session:
         creator = models.User(email="creator@test.org")
@@ -50,6 +52,12 @@ async def test_unshare_assistant_revokes_share_without_lazy_loading(
             share_token="share-token-123",
             assistant_id=assistant.id,
         )
+        link_user = await models.User.create_anonymous_user(session, share_link.id)
+        session.add(models.Thread(id=1, version=3, tools_available="[]"))
+        await session.flush()
+        await models.AnonymousSession.create(
+            session, "session-token-123", thread_id=1, user_id=link_user.id
+        )
         await session.commit()
 
     response = api.delete(
@@ -65,3 +73,25 @@ async def test_unshare_assistant_revokes_share_without_lazy_loading(
         )
         assert updated_share_link.active is False
         assert updated_share_link.revoked_at is not None
+
+    async with db.async_session() as session:
+        assert await models.User.get_by_share_token(session, "share-token-123") is None
+        assert await models.User.get_by_session_token(session, "session-token-123") == (
+            None,
+            None,
+        )
+
+    calls = await authz.get_all_calls()
+    assert (
+        "revoke",
+        "anonymous_user:session-token-123",
+        "anonymous_party",
+        "thread:1",
+    ) in calls
+    assert (
+        "revoke",
+        "anonymous_user:session-token-123",
+        "can_upload_user_files",
+        "class:1",
+    ) in calls
+
