@@ -94,4 +94,3 @@ async def test_unshare_assistant_revokes_share_without_lazy_loading(
         "can_upload_user_files",
         "class:1",
     ) in calls
-
