@@ -51,6 +51,8 @@ def test_translation_language_response_follows_narration_model():
         (schemas.ElevenLabsTTSModel.FLASH_V2_5, 32, True, False),
         (schemas.ElevenLabsTTSModel.V3, 74, True, True),
         (schemas.ElevenLabsTTSModel.V3_CONVERSATIONAL, 74, True, True),
+        (schemas.ElevenLabsTTSModel.V4, 128, True, True),
+        (schemas.ElevenLabsTTSModel.V4_TURBO, 128, True, True),
     ],
 )
 def test_all_model_language_choices(model, count, has_vietnamese, has_welsh):

@@ -12,6 +12,7 @@ from pingpong.say_transform import (
     SAY_MARKER_SEPARATOR,
     SAY_MARKER_START,
     TTS_PRONUNCIATION_INSTRUCTIONS,
+    TTS_PRONUNCIATION_INSTRUCTIONS_V4,
     combine_manual_tts_pronunciation_text,
     split_manual_tts_pronunciation_text,
     split_tts_pronunciation_text,
@@ -739,3 +740,14 @@ def test_new_models_use_phonetic_spellings_in_live_speech(model_id):
     )
     assert TTS_PRONUNCIATION_INSTRUCTIONS in instructions
     assert "ElevenLabs v3 Pronunciation Metadata" not in instructions
+
+
+@pytest.mark.parametrize("model_id", ["eleven_v4", "eleven_v4_turbo"])
+def test_v4_live_speech_uses_native_ipa_guidance(model_id):
+    instructions = format_instructions(
+        "Teach clearly.",
+        use_latex=True,
+        interaction_mode=schemas.InteractionMode.LECTURE_SLIDES,
+        tts_model_id=model_id,
+    )
+    assert TTS_PRONUNCIATION_INSTRUCTIONS_V4 in instructions

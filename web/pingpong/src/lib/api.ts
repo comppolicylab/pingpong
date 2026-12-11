@@ -1953,7 +1953,12 @@ export type ValidateLectureVideoVoiceRequest = {
 };
 
 export type ElevenLabsTTSModel =
-	'eleven_flash_v2_5' | 'eleven_v3' | 'eleven_multilingual_v2' | 'eleven_v3_conversational';
+	| 'eleven_flash_v2_5'
+	| 'eleven_v3'
+	| 'eleven_multilingual_v2'
+	| 'eleven_v3_conversational'
+	| 'eleven_v4'
+	| 'eleven_v4_turbo';
 
 export type ElevenLabsTTSProfile = {
 	model: ElevenLabsTTSModel;

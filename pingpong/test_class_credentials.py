@@ -1286,7 +1286,12 @@ async def test_synthesize_elevenlabs_speech_maps_non_voice_unprocessable_entity_
     assert exc_info.value.provider == schemas.ClassCredentialProvider.ELEVENLABS
 
 
-async def test_synthesize_elevenlabs_voice_sample_requests_direct_ogg_opus(monkeypatch):
+@pytest.mark.parametrize(
+    "model_id", ["eleven_flash_v2_5", "eleven_v4", "eleven_v4_turbo"]
+)
+async def test_synthesize_elevenlabs_voice_sample_requests_direct_ogg_opus(
+    monkeypatch, model_id
+):
     seen: dict[str, object] = {}
 
     async def fake_collect_audio_chunks(_audio_stream) -> bytes:
@@ -1326,13 +1331,14 @@ async def test_synthesize_elevenlabs_voice_sample_requests_direct_ogg_opus(monke
     ) = await elevenlabs_module.synthesize_elevenlabs_voice_sample(
         api_key="elevenlabs-key",
         voice_id="voice-123",
+        model_id=model_id,
     )
 
     assert seen == {
         "api_key": "elevenlabs-key",
         "voice_id": "voice-123",
         "text": elevenlabs_module.ELEVENLABS_VOICE_VALIDATION_SAMPLE_TEXT,
-        "model_id": "eleven_flash_v2_5",
+        "model_id": model_id,
         "output_format": "opus_48000_32",
         "voice_settings": elevenlabs_module.VoiceSettings(
             stability=0.5,
@@ -1881,8 +1887,11 @@ async def test_elevenlabs_streaming_tts_sends_custom_voice_settings(monkeypatch)
     }
 
 
-@pytest.mark.parametrize("model_id", ["eleven_v3", "eleven_v3_conversational"])
-async def test_elevenlabs_v3_streaming_uses_text_to_dialogue_protocol(
+@pytest.mark.parametrize(
+    "model_id",
+    ["eleven_v3", "eleven_v3_conversational", "eleven_v4", "eleven_v4_turbo"],
+)
+async def test_elevenlabs_expressive_models_use_text_to_dialogue_protocol(
     monkeypatch, model_id
 ):
     sessions = []

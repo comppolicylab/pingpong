@@ -56,6 +56,8 @@ class ElevenLabsTTSModel(StrEnum):
     V3 = "eleven_v3"
     MULTILINGUAL_V2 = "eleven_multilingual_v2"
     V3_CONVERSATIONAL = "eleven_v3_conversational"
+    V4 = "eleven_v4"
+    V4_TURBO = "eleven_v4_turbo"
 
 
 class ElevenLabsTTSProfile(BaseModel):

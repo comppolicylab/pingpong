@@ -69,6 +69,10 @@ spoken feedback. Do not mention this metadata to the learner.
 
 {TTS_DELIVERY_INSTRUCTIONS}"""
 
+TTS_PRONUNCIATION_INSTRUCTIONS_V4 = TTS_PRONUNCIATION_INSTRUCTIONS_V3.replace(
+    "ElevenLabs v3", "ElevenLabs v4"
+)
+
 MANUAL_TTS_PRONUNCIATION_EXAMPLE = "[[lead=>leed]]"
 _MANUAL_TTS_PRONUNCIATION_PATTERN = re.compile(
     r"\[\[([^\[\]\r\n]+)=>([^\[\]\r\n]+)\]\]"
