@@ -2656,7 +2656,7 @@ export const lectureSlideSourceUrl = (
 ) =>
 	fullPath(
 		assistantId
-			? `class/${classId}/assistant/${assistantId}/lecture-slides/source`
+			? `class/${classId}/assistant/${assistantId}/lecture-slides/source?v=${lectureSlideDeckId}`
 			: `class/${classId}/lecture-slides/${lectureSlideDeckId}/source`
 	);
 
