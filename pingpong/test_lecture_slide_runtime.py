@@ -26,8 +26,10 @@ async def test_send_message_allows_first_run_for_lecture_slide_threads():
 
 
 @pytest.mark.parametrize("translated_text", [False, True])
+@pytest.mark.parametrize("has_translated_speech", [False, True])
 async def test_translated_question_adapter_preserves_content_and_retimes_offsets(
     translated_text,
+    has_translated_speech,
 ):
     question = models.LectureSlideQuestion(
         id=41,
@@ -38,12 +40,14 @@ async def test_translated_question_adapter_preserves_content_and_retimes_offsets
         question_type=schemas.LectureSlideQuestionType.SINGLE_SELECT,
         question_text="Which answer is correct?",
         intro_text="Choose one.",
+        intro_narration_id=61,
     )
     option = models.LectureSlideQuestionOption(
         id=42,
         position=1,
         option_text="The original answer",
         post_answer_text="Original feedback.",
+        post_narration_id=62,
         continue_slide_position=2,
         continue_slide_offset_ms=1_000,
         continue_offset_ms=4_000,
@@ -58,6 +62,12 @@ async def test_translated_question_adapter_preserves_content_and_retimes_offsets
         }
         if translated_text
         else None,
+        narrations=[
+            SimpleNamespace(source_narration_id=61, text="اختر إجابة واحدة."),
+            SimpleNamespace(source_narration_id=62, text="هذه هي الإجابة الصحيحة."),
+        ]
+        if has_translated_speech
+        else [],
         pages=[
             SimpleNamespace(
                 position=2,
@@ -77,7 +87,12 @@ async def test_translated_question_adapter_preserves_content_and_retimes_offsets
     assert translated.question_text == (
         "أي إجابة صحيحة؟" if translated_text else "Which answer is correct?"
     )
-    assert translated.intro_text == "Choose one."
+    assert translated.intro_text == (
+        "اختر إجابة واحدة." if has_translated_speech else "Choose one."
+    )
+    assert translated.options[0].post_answer_text == (
+        "هذه هي الإجابة الصحيحة." if has_translated_speech else "Original feedback."
+    )
     assert translated.stop_offset_ms == 10_500
     assert translated.slide_offset_ms == 3_500
     assert translated.options[0].option_text == (
@@ -1885,6 +1900,16 @@ async def test_lecture_slide_question_narration_endpoint_streams_allowed_audio(
             narration.id,
             _server_request(session),
         )
+        adapted = lecture_slide_runtime._SLIDE_ADAPTER.get_questions(thread)[0]
+        caption = (
+            adapted.options[0].post_answer_text if feedback else adapted.intro_text
+        )
+        original = (
+            questions[0].options[0].post_answer_text
+            if feedback
+            else questions[0].intro_text
+        )
+        assert caption == ("Elige una respuesta." if translated else original)
 
     chunks = [chunk async for chunk in response.body_iterator]
     assert response.status_code == 200
