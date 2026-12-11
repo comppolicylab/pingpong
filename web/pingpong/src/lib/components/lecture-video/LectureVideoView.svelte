@@ -355,7 +355,6 @@
 	let usesAudioSegmentBoundaries = $derived(mediaKind === 'audio' && audioSegments.length > 0);
 	let playbackInteractionAllowed = $derived(allowsPlaybackInteraction(sessionState));
 	let hasQuestionPrompt = $derived(hasVisibleQuestionPrompt(sessionState));
-	let showQuestionGallery = $derived(!introNarrationPending && hasQuestionPrompt);
 	let isCompleted = $derived(isCompletedSession(sessionState));
 	let completedPlaybackReachedEnd = $derived(
 		durationMsOverride == null ||
@@ -367,6 +366,7 @@
 			? (currentQuestion as LessonQuestionPrompt | null)
 			: null
 	);
+	let showQuestionGallery = $derived(!introNarrationPending && visibleCurrentQuestion !== null);
 	let visualQuestionBoundaryMs = $derived.by(() => {
 		const question: LessonQuestionPrompt | null = currentQuestion;
 		return lessonMode === 'lecture_slides' && questionPlaybackLocked && question
