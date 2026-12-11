@@ -187,7 +187,16 @@
 	let scrollToQuestionId: number | null = $state(null);
 	let mediaColumnElement: HTMLDivElement | null = $state(null);
 	let layoutElement: HTMLDivElement | null = $state(null);
-	let questionPanelPercent = $state(40);
+	let questionContentHeight = $state(0);
+	let mediaColumnHeight = $state(0);
+	let layoutHeight = $state(0);
+	let autoQuestionPanelPercent = $derived.by(() => {
+		const availableHeight = isDesktopLayout ? mediaColumnHeight : layoutHeight;
+		return availableHeight > 0 && questionContentHeight > 0
+			? Math.max(20, Math.min(70, ((questionContentHeight + 2) / availableHeight) * 100))
+			: 40;
+	});
+	let questionPanelPercent = $derived(autoQuestionPanelPercent);
 	let resizingQuestions = $state(false);
 	let captionsVisible = $state(false);
 	let subtitlesExpanded = $state(false);
@@ -2658,6 +2667,7 @@
 	>
 		<div
 			bind:this={layoutElement}
+			bind:clientHeight={layoutHeight}
 			class={`lecture-layout mx-auto flex h-full w-full max-w-screen-2xl flex-col gap-6 px-4 py-4 min-[900px]:grid min-[900px]:grid-cols-5 min-[900px]:items-stretch min-[900px]:justify-center min-[900px]:gap-8 min-[900px]:py-6 lg:px-6 ${groupArchived || lessonUpdated ? 'min-[900px]:grid-rows-[auto_minmax(0,1fr)]' : ''}`}
 		>
 			{#if groupArchived || lessonUpdated}
@@ -2697,6 +2707,7 @@
 			{/if}
 			<div
 				bind:this={mediaColumnElement}
+				bind:clientHeight={mediaColumnHeight}
 				class="lecture-media-col col-span-3 flex min-h-0 min-w-0 flex-1 flex-col min-[900px]:h-full"
 				class:resizing-questions={resizingQuestions}
 				style:flex={!isDesktopLayout && showQuestionGallery && activeMobilePanel === 'checks'
@@ -2830,7 +2841,7 @@
 								onpointerup={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}
 								onlostpointercapture={() => (resizingQuestions = false)}
 								onkeydown={resizeQuestionsWithKeyboard}
-								ondblclick={() => (questionPanelPercent = 40)}
+								ondblclick={() => (questionPanelPercent = autoQuestionPanelPercent)}
 							>
 								<span class="h-px flex-1 bg-slate-200"></span>
 								<span
@@ -2860,6 +2871,7 @@
 							transition:slide={{ duration: prefersReducedMotion.current ? 0 : 250 }}
 						>
 							<LectureVideoQuestionGallery
+								bind:contentHeight={questionContentHeight}
 								{allQuestions}
 								currentQuestionId={visibleCurrentQuestion?.id ?? null}
 								currentQuestion={visibleCurrentQuestion}
@@ -2922,6 +2934,7 @@
 								/>
 							{:else}
 								<LectureVideoQuestionGallery
+									bind:contentHeight={questionContentHeight}
 									{allQuestions}
 									currentQuestionId={visibleCurrentQuestion?.id ?? null}
 									currentQuestion={visibleCurrentQuestion}
