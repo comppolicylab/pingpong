@@ -5339,6 +5339,36 @@
 										/>
 									</div>
 
+									<div class="space-y-1.5">
+										<Label
+											for="slide_question_intro_text"
+											class="text-xs font-semibold text-gray-500 uppercase"
+										>
+											Spoken intro{selectedLectureSlideQuestion.mode === 'partial' ? ' hint' : ''}
+										</Label>
+										<Textarea
+											id="slide_question_intro_text"
+											rows={3}
+											placeholder={selectedLectureSlideQuestion.mode === 'partial'
+												? 'Optional: give the model a narration cue to preserve.'
+												: 'Optional narration spoken right before the question.'}
+											class="resize-none rounded-lg border-gray-300 text-sm focus:border-gray-900 focus:ring-gray-900"
+											value={selectedLectureSlideQuestion.intro_text}
+											disabled={preventEdits}
+											oninput={(event) =>
+												updateLectureSlideQuestionDraft(
+													selectedLectureSlideQuestion.client_id,
+													'intro_text',
+													(event.target as HTMLTextAreaElement).value
+												)}
+										/>
+										<Helper class="text-xs text-gray-400">
+											Saving narration changes regenerates this question's audio. Use
+											<span class="font-mono">{LECTURE_PRONUNCIATION_EXAMPLE}</span> for a pronunciation
+											override.
+										</Helper>
+									</div>
+
 									{#if selectedLectureSlideQuestion.mode === 'complete' && selectedLectureSlideQuestion.type === 'open_ended'}
 										<div class="space-y-1.5">
 											<Label
@@ -5387,35 +5417,6 @@
 											</Helper>
 										</div>
 									{:else}
-										<div class="space-y-1.5">
-											<Label
-												for="slide_question_intro_text"
-												class="text-xs font-semibold text-gray-500 uppercase"
-											>
-												Spoken intro{selectedLectureSlideQuestion.mode === 'partial' ? ' hint' : ''}
-											</Label>
-											<Textarea
-												id="slide_question_intro_text"
-												rows={3}
-												placeholder={selectedLectureSlideQuestion.mode === 'partial'
-													? 'Optional: give the model a narration cue to preserve.'
-													: 'Optional narration spoken right before the question.'}
-												class="resize-none rounded-lg border-gray-300 text-sm focus:border-gray-900 focus:ring-gray-900"
-												value={selectedLectureSlideQuestion.intro_text}
-												disabled={preventEdits}
-												oninput={(event) =>
-													updateLectureSlideQuestionDraft(
-														selectedLectureSlideQuestion.client_id,
-														'intro_text',
-														(event.target as HTMLTextAreaElement).value
-													)}
-											/>
-											<Helper class="text-xs text-gray-400">
-												Saving narration changes regenerates this question's audio. Use
-												<span class="font-mono">{LECTURE_PRONUNCIATION_EXAMPLE}</span> for a pronunciation
-												override.
-											</Helper>
-										</div>
 										<div class="space-y-2.5">
 											<div class="flex items-end justify-between">
 												<div>

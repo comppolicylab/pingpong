@@ -970,7 +970,8 @@ class LectureVideoManifestQuestionV1(BaseModel):
                 )
             if self.options:
                 raise ValueError("Open-ended checks cannot have answer options.")
-            self.intro_text = self.question_text
+            if not self.intro_text.strip():
+                self.intro_text = self.question_text
             return self
         if not self.options:
             raise ValueError("Single-select questions need at least one option.")
@@ -1551,7 +1552,8 @@ class LectureSlideQuestionInput(BaseModel):
                 )
             if self.options:
                 raise ValueError("Open-ended checks cannot have answer options.")
-            self.intro_text = self.question_text
+            if not self.intro_text.strip():
+                self.intro_text = self.question_text
             return self
         if self.mode == LectureSlideQuestionDraftMode.MARKER:
             return self
