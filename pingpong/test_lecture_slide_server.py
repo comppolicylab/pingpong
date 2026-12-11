@@ -1,6 +1,7 @@
 import importlib
 import io
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import humanize
 import pytest
@@ -74,6 +75,95 @@ def _text_upload(
         size=len(content),
         headers={"content-type": content_type},
     )
+
+
+async def test_pdf_material_import_keeps_page_order_and_uses_existing_renderer(
+    db, config, monkeypatch
+):
+    store = FakeLectureSlideStore()
+    monkeypatch.setattr(config, "video_store", SimpleNamespace(store=store))
+    writer = PdfWriter()
+    writer.add_blank_page(width=72, height=72)
+    writer.add_blank_page(width=144, height=72)
+    source = io.BytesIO()
+    writer.write(source)
+    original = source.getvalue()
+    upload = UploadFile(
+        file=io.BytesIO(original), filename="insert.pdf", size=len(original)
+    )
+
+    async with db.async_session() as session:
+        session.add_all(
+            [
+                models.User(id=123, email="owner@example.com"),
+                models.Class(id=1, name="Slides"),
+            ]
+        )
+        await session.flush()
+        pages = await lecture_slide_service.create_lecture_slide_pdf_media_uploads(
+            session, class_id=1, uploader_id=123, upload=upload
+        )
+        assert [page.original_filename for page in pages] == [
+            "insert - page 1.png",
+            "insert - page 2.png",
+        ]
+        assert [(page.width_px, page.height_px) for page in pages] == [
+            (144, 144),
+            (288, 144),
+        ]
+        assert all(
+            page.content_kind == schemas.LectureSlideContentKind.IMAGE for page in pages
+        )
+        assert all(
+            store.stored_files[page.key].startswith(b"\x89PNG") for page in pages
+        )
+    upload.file.seek(0)
+    assert upload.file.read() == original
+
+
+async def test_invalid_pdf_material_import_is_rejected(db):
+    upload = UploadFile(file=io.BytesIO(b"not a PDF"), filename="broken.pdf", size=9)
+    async with db.async_session() as session:
+        with pytest.raises(
+            HTTPException, match="Could not read the slide PDF"
+        ) as error:
+            await lecture_slide_service.create_lecture_slide_pdf_media_uploads(
+                session, class_id=1, uploader_id=123, upload=upload
+            )
+        assert error.value.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("class_id", "uploader_id", "status"),
+    [(1, 123, None), (2, 123, 404), (1, 456, 403)],
+)
+async def test_imported_pdf_preview_checks_class_and_owner(
+    monkeypatch, class_id, uploader_id, status
+):
+    server = importlib.import_module("pingpong.server")
+    media = SimpleNamespace(
+        class_id=class_id,
+        uploader_id=uploader_id,
+        key="page.png",
+        content_length=10,
+        content_type="image/png",
+    )
+    request = SimpleNamespace(
+        state={
+            "db": SimpleNamespace(get=AsyncMock(return_value=media)),
+            "session": SimpleNamespace(user=SimpleNamespace(id=123)),
+        },
+        headers={},
+    )
+    stream = AsyncMock(return_value="preview")
+    monkeypatch.setattr(server, "_stream_video_store_response", stream)
+    if status:
+        with pytest.raises(HTTPException) as error:
+            await server.get_owned_lecture_slide_media("1", 10, request)
+        assert error.value.status_code == status
+        stream.assert_not_awaited()
+    else:
+        assert await server.get_owned_lecture_slide_media("1", 10, request) == "preview"
 
 
 def _context_file_input(

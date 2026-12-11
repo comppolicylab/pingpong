@@ -11175,7 +11175,22 @@ async def upload_lecture_slide_deck_for_assistant(
 
 async def _create_lecture_slide_media_response(
     class_id: str, request: StateRequest, upload: UploadFile
-) -> schemas.LectureSlideMediaUpload:
+) -> schemas.LectureSlideMediaUpload | schemas.LectureSlidePdfUpload:
+    if upload.content_type == "application/pdf" or (
+        upload.filename or ""
+    ).lower().endswith(".pdf"):
+        pages = await lecture_slide_service.create_lecture_slide_pdf_media_uploads(
+            request.state["db"],
+            class_id=int(class_id),
+            uploader_id=request.state["session"].user.id,
+            upload=upload,
+        )
+        return schemas.LectureSlidePdfUpload(
+            pages=[
+                lecture_slide_service.lecture_slide_media_summary_from_model(page)
+                for page in pages
+            ]
+        )
     media = await lecture_slide_service.create_lecture_slide_media_upload(
         request.state["db"],
         class_id=int(class_id),
@@ -11191,7 +11206,7 @@ async def _create_lecture_slide_media_response(
         Depends(CanCreateLectureLessons()),
         Depends(ClassNotArchived()),
     ],
-    response_model=schemas.LectureSlideMediaUpload,
+    response_model=schemas.LectureSlideMediaUpload | schemas.LectureSlidePdfUpload,
 )
 async def upload_lecture_slide_media(
     class_id: str, request: StateRequest, upload: UploadFile
@@ -11205,7 +11220,7 @@ async def upload_lecture_slide_media(
         Depends(Authz("can_edit", "assistant:{assistant_id}")),
         Depends(ClassNotArchived()),
     ],
-    response_model=schemas.LectureSlideMediaUpload,
+    response_model=schemas.LectureSlideMediaUpload | schemas.LectureSlidePdfUpload,
 )
 async def upload_lecture_slide_media_for_assistant(
     class_id: str, assistant_id: str, request: StateRequest, upload: UploadFile
@@ -11214,6 +11229,33 @@ async def upload_lecture_slide_media_for_assistant(
         request.state["db"], int(assistant_id), int(class_id)
     )
     return await _create_lecture_slide_media_response(class_id, request, upload)
+
+
+@v1.get(
+    "/class/{class_id}/lecture-slides/media/{media_id}",
+    dependencies=[Depends(CanCreateLectureLessons())],
+    response_class=StreamingResponse,
+)
+async def get_owned_lecture_slide_media(
+    class_id: str, media_id: int, request: StateRequest
+):
+    media = await request.state["db"].get(
+        models.LectureSlideMediaStoredObject, media_id
+    )
+    if media is None or media.class_id != int(class_id):
+        raise HTTPException(404, "Lecture slide media not found.")
+    if media.uploader_id != request.state["session"].user.id:
+        raise HTTPException(
+            403, "Only the uploader can preview unattached lecture slide media."
+        )
+    return await _stream_video_store_response(
+        key=media.key,
+        content_length=media.content_length,
+        content_type=media.content_type,
+        range_header=request.headers.get("range"),
+        cache_control="private, max-age=86400",
+        retrieval_error_detail="Unable to stream lecture slide media.",
+    )
 
 
 async def _delete_unattached_lecture_slide_media_response(
@@ -11428,8 +11470,6 @@ async def get_assistant_lecture_slide_media(
     assistant = await lecture_slide_service.get_lecture_slide_assistant_for_class(
         request.state["db"], int(assistant_id), int(class_id)
     )
-    if assistant.lecture_slide_deck_id is None:
-        raise HTTPException(status_code=404, detail="Lecture slide deck not found.")
     media = await request.state["db"].scalar(
         select(models.LectureSlideMediaStoredObject)
         .join(
@@ -11443,6 +11483,15 @@ async def get_assistant_lecture_slide_media(
             == assistant.lecture_slide_deck_id,
         )
     )
+    if media is None:
+        media = await request.state["db"].scalar(
+            select(models.LectureSlideMediaStoredObject).where(
+                models.LectureSlideMediaStoredObject.id == media_id,
+                models.LectureSlideMediaStoredObject.class_id == int(class_id),
+                models.LectureSlideMediaStoredObject.uploader_id
+                == request.state["session"].user.id,
+            )
+        )
     if media is None:
         raise HTTPException(status_code=404, detail="Lecture slide media not found.")
     return await _stream_video_store_response(

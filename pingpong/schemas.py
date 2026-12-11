@@ -1500,6 +1500,10 @@ class LectureSlideMediaUpload(BaseModel):
     height_px: int | None = Field(None, ge=1)
 
 
+class LectureSlidePdfUpload(BaseModel):
+    pages: list[LectureSlideMediaUpload]
+
+
 LECTURE_SLIDE_MANUAL_QUESTIONS_CONTEXT_KEY = "manual_questions"
 
 

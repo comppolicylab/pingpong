@@ -2168,6 +2168,8 @@ export type LectureSlideMediaUpload = {
 	height_px?: number | null;
 };
 
+export type LectureSlidePdfUpload = { pages: LectureSlideMediaUpload[] };
+
 export type LectureSlideStatus = 'uploaded' | 'processing' | 'ready' | 'failed';
 
 export type LectureSlideSummary = {
@@ -2593,7 +2595,7 @@ export const uploadLectureSlideMedia = (
 			? `class/${classId}/assistant/${assistantId}/lecture-slides/media/upload`
 			: `class/${classId}/lecture-slides/media`
 	);
-	return _doUpload<LectureSlideMediaUpload>(url, file, opts);
+	return _doUpload<LectureSlideMediaUpload | LectureSlidePdfUpload>(url, file, opts);
 };
 
 export const deleteLectureSlideMedia = async (
