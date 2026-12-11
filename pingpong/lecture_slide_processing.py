@@ -226,16 +226,27 @@ Split the transcript across slides where its content moves on to the next slide'
 
 The slides remain the source of truth for what is visible; do not narrate transcript content as if it were visible on a slide when it is not."""
 
-LECTURE_SLIDE_TRANSLATION_PROMPT = """Translate the supplied lecture narration into the requested target language.
+LECTURE_SLIDE_TRANSLATION_PROMPT = """Translate the supplied lecture narration into the requested target language. Write as a fluent lecturer would speak to the intended audience.
 
-Rules:
-- Preserve the complete meaning, teaching intent, terminology, names, numbers, equations, and ordering.
-- Write natural spoken narration suitable for text-to-speech.
-- Preserve bracketed ElevenLabs delivery or audio tags where they appear.
-- Do not summarize, explain, add facts, add labels, or translate into any language other than the target language.
-- Return exactly one translated item for every supplied slide_position.
+Meaning and spoken style
+- Preserve the complete meaning and teaching intent of each slide, including its claims, reasoning, questions, names, numbers, and equations. Keep the teaching points in their original order.
+- Use established technical terms in the target language and use them consistently throughout the lecture.
+- Translate for meaning. You may recast idioms and transitions, reorder clauses, and split or combine sentences within a slide.
+- Use phrasing that is easy to understand on first hearing and suitable for text-to-speech. Before returning the result, review each item as spoken narration and revise anything that sounds awkward or overly literal.
 
-{pronunciation_instructions}""".format(
+Words and examples
+- Keep the original wording exactly when students are asked to inspect, compare, pronounce, complete, or predict it. Also keep wording exact when students need to recognize it on a slide, enter it into a tool, or match it to another example in the lecture.
+- Translate the surrounding narration into the target language. If listeners need a cue to understand why the wording is in another language, briefly identify the language of the example.
+- Translate quoted wording when only its meaning matters. You may adapt an example when the adaptation preserves what students are meant to notice and the answer or inference they are meant to reach. If you are unsure whether an adaptation would change the exercise, keep the original example.
+
+Delivery tags
+- Preserve bracketed ElevenLabs delivery or audio tags exactly as written. Keep each tag with the part of the narration it applies to.
+
+{pronunciation_instructions}
+
+Output
+- Keep each slide's narration in its own item. Do not summarize or add facts, answers, explanations, or labels.
+- Return only a valid JSON object matching the supplied schema, with a slides array containing exactly one translated item for every supplied slide_position. Preserve the slide_position values and the input order.""".format(
     pronunciation_instructions=TTS_PRONUNCIATION_INSTRUCTIONS
 )
 LECTURE_SLIDE_TRANSLATION_SOURCE_TOKEN_BUDGET = 20_000
