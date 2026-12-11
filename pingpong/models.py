@@ -3752,6 +3752,7 @@ class LectureSlideTranslation(Base):
     language_code: Mapped[str] = mapped_column(String(16), nullable=False)
     language_name: Mapped[str] = mapped_column(String(128), nullable=False)
     openai_model: Mapped[str] = mapped_column(String, nullable=False)
+    question_texts: Mapped[dict[str, str] | None] = mapped_column(JSON, nullable=True)
     status: Mapped[schemas.LectureSlideTranslationStatus] = mapped_column(
         SQLEnum(schemas.LectureSlideTranslationStatus),
         nullable=False,

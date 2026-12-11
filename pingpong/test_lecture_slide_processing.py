@@ -5201,10 +5201,10 @@ async def test_translation_prepares_feedback_and_reuses_audio(db, monkeypatch):
         message = kwargs["input_messages"][0]["content"][0]["text"]
         items = json.loads(message[message.index("[{") :])
         parse_calls.append(items)
-        assert {item["narration_text"] for item in items} == {
-            "Choose an answer.",
-            "Correct, well done.",
-        }
+        assert {item["narration_text"] for item in items} in [
+            {"Choose an answer.", "Correct, well done."},
+            {"Original question", "Original choice"},
+        ]
         return kwargs["response_model"].model_validate(
             {
                 "slides": [
@@ -5253,13 +5253,20 @@ async def test_translation_prepares_feedback_and_reuses_audio(db, monkeypatch):
     )
 
     for _ in range(2):
+        assert await lecture_slide_processing._prepare_translation_questions(
+            run_id, "token", translation_id
+        )
         assert await lecture_slide_processing._prepare_translation_feedback(
             run_id, "token", translation_id
         )
-    assert len(parse_calls) == 1
+    assert len(parse_calls) == 2
     assert speech_calls == ["Español Choose an answer.", "Español Correct, well done."]
     async with db.async_session() as session:
         translation = await session.get(models.LectureSlideTranslation, translation_id)
+        assert translation.question_texts == {
+            f"question:{question_id}": "Español Original question",
+            f"option:{option_id}": "Español Original choice",
+        }
         assert not await lecture_slide_processing.translation_needs_feedback(
             session, translation
         )

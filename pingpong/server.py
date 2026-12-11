@@ -547,6 +547,14 @@ def _display_message_part_text_for_thread(
 ) -> str:
     if message.role != schemas.MessageRole.ASSISTANT:
         return part.text
+    metadata = message.message_metadata or {}
+    translation = thread.__dict__.get("lecture_slide_translation")
+    if metadata.get("check_question") and translation is not None:
+        text = (translation.question_texts or {}).get(
+            f"question:{metadata.get('check_question_id')}"
+        )
+        if text:
+            return text
     return _display_text_for_thread(thread, part.text)
 
 
@@ -4896,6 +4904,9 @@ async def get_thread(
     thread: BoundVoiceThread,
     openai_client: VoiceThreadClient,
 ):
+    if thread.lecture_slide_translation_id is not None:
+        await request.state["db"].refresh(thread, ["lecture_slide_translation"])
+
     if thread.version <= 2:
         (
             messages,
@@ -7158,6 +7169,19 @@ async def _get_lesson_history(
     if thread is None:
         raise HTTPException(status_code=404, detail="Thread not found")
 
+    translated_questions = (
+        {
+            question.id: question
+            for question in lecture_slide_runtime._SLIDE_ADAPTER.get_questions(thread)
+        }
+        if thread.interaction_mode == schemas.InteractionMode.LECTURE_SLIDES
+        else {}
+    )
+    translated_options = {
+        option.id: option
+        for question in translated_questions.values()
+        for option in question.options
+    }
     interactions = await interaction_model.list_question_history_by_thread_id(
         request.state["db"], thread.id
     )
@@ -7200,7 +7224,9 @@ async def _get_lesson_history(
                     is_supervisor=is_supervisor,
                 ),
                 question_id=interaction.question_id,
-                question_text=interaction.question.question_text
+                question_text=translated_questions.get(
+                    interaction.question_id, interaction.question
+                ).question_text
                 if interaction.question
                 else None,
                 question_options=(
@@ -7215,7 +7241,10 @@ async def _get_lesson_history(
                             ),
                         )
                         for option in sorted(
-                            interaction.question.options, key=lambda item: item.position
+                            translated_questions.get(
+                                interaction.question_id, interaction.question
+                            ).options,
+                            key=lambda item: item.position,
                         )
                     ]
                     if (interaction.question)
@@ -7232,7 +7261,9 @@ async def _get_lesson_history(
                     else None
                 ),
                 option_id=interaction.option_id,
-                option_text=interaction.option.option_text
+                option_text=translated_options.get(
+                    interaction.option_id, interaction.option
+                ).option_text
                 if interaction.option
                 else None,
                 offset_ms=interaction.offset_ms,
@@ -7729,6 +7760,9 @@ async def list_thread_messages(
         )
 
     limit = min(limit, 100)
+
+    if thread.lecture_slide_translation_id is not None:
+        await request.state["db"].refresh(thread, ["lecture_slide_translation"])
 
     if thread.version <= 2:
         messages_task = openai_client.beta.threads.messages.list(

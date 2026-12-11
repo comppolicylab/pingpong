@@ -220,7 +220,7 @@
 								{/if}
 							</span>
 							<span class="min-w-0 flex-1 text-sm leading-6 font-medium text-slate-900">
-								{option.option_text}
+								<span dir="auto">{option.option_text}</span>
 							</span>
 						</button>
 					</div>
@@ -271,7 +271,7 @@
 							<div class="min-w-0 flex-1">
 								<div class="text-sm leading-6 font-medium {reviewStyle.text}">
 									{#if reviewState === 'selected'}<span class="sr-only">Your answer: </span>{/if}
-									{option.option_text}
+									<span dir="auto">{option.option_text}</span>
 								</div>
 								{#if showAnswerFeedback && feedbackText && reviewStyle.feedback}
 									<div class={reviewStyle.feedback}>{feedbackText}</div>
@@ -301,7 +301,7 @@
 	<div class="{marginClass} flex items-start justify-between gap-3">
 		<div class="min-w-0 flex-1">
 			<div class={questionLabelClass}>Question {position}</div>
-			<div class={questionTextClass}>{questionText}</div>
+			<div class={questionTextClass} dir="auto">{questionText}</div>
 		</div>
 		{@render headerTrailing?.()}
 	</div>

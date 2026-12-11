@@ -1262,9 +1262,22 @@ async def queue_manifest_generation_processing_run(
 async def translation_needs_feedback(
     session: AsyncSession, translation: models.LectureSlideTranslation | None
 ) -> bool:
-    """Detect missing translated speech without storing a separate readiness flag."""
+    """Detect missing question text or speech for new and legacy translations."""
     if translation is None:
         return False
+    questions = list(
+        await session.scalars(
+            select(models.LectureSlideQuestion)
+            .where(
+                models.LectureSlideQuestion.lecture_slide_deck_id
+                == translation.lecture_slide_deck_id
+            )
+            .options(selectinload(models.LectureSlideQuestion.options))
+        )
+    )
+    texts = translation.question_texts or {}
+    if any(not texts.get(key) for key in _question_translation_sources(questions)):
+        return True
     translated_ids = select(
         models.LectureSlideTranslationNarration.source_narration_id
     ).where(
@@ -1789,6 +1802,10 @@ async def _process_claimed_translation_run(
             schemas.LectureSlideTranslationStage.NARRATION_AUDIO,
         ):
             return
+        if not await _prepare_translation_questions(
+            run_id, lease_token, translation_id
+        ):
+            return
         if not await _prepare_translation_feedback(run_id, lease_token, translation_id):
             return
         if not await _synthesize_translation_audio(run_id, lease_token, translation_id):
@@ -2037,6 +2054,105 @@ async def _persist_translation_page_rows(
         )
         session.add(run)
         await session.commit()
+
+
+def _question_translation_sources(
+    questions: list[models.LectureSlideQuestion],
+) -> dict[str, str]:
+    texts = {}
+    for question in questions:
+        texts[f"question:{question.id}"] = question.question_text
+        for option in question.options:
+            texts[f"option:{option.id}"] = option.option_text
+    return {key: text for key, text in texts.items() if text and text.strip()}
+
+
+async def _prepare_translation_questions(
+    run_id: int, lease_token: str, translation_id: int
+) -> bool:
+    async with config.db.driver.async_session() as session:
+        translation = await session.get(models.LectureSlideTranslation, translation_id)
+        if translation is None:
+            return False
+        deck = await models.LectureSlideDeck.get_by_id_with_processing_context(
+            session, translation.lecture_slide_deck_id
+        )
+        if deck is None:
+            return False
+        existing = translation.question_texts or {}
+        sources = {
+            key: text
+            for key, text in _question_translation_sources(deck.questions).items()
+            if not existing.get(key)
+        }
+        if not sources:
+            return True
+        client = await get_openai_client_by_class_id(session, deck.class_id)
+        model = translation.openai_model
+        language = f"{translation.language_name} ({translation.language_code})"
+    keys = list(sources)
+    items: list[dict[str, int | str]] = [
+        {"slide_position": index, "narration_text": sources[key]}
+        for index, key in enumerate(keys)
+    ]
+    translated = {}
+    for chunk in _translation_source_chunks(items):
+        result = await _await_with_translation_lease_heartbeat(
+            run_id,
+            lease_token,
+            _parse_responses_output(
+                client,
+                model=model,
+                instructions=(
+                    "Translate these assessment questions and answer choices into the target language. "
+                    "Preserve their full meaning, difficulty, correctness, numbers, names, equations, "
+                    "code and Markdown formatting. Do not answer questions, add hints, or fix incorrect choices. "
+                    "These are displayed texts: do not add speech tags or pronunciation instructions. "
+                    "Return exactly one item per slide_position, preserving each identifier."
+                ),
+                response_model=TranslatedSlideNarrationSet,
+                input_messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "input_text",
+                                "text": f"Target language: {language}.\n"
+                                + json.dumps(chunk, ensure_ascii=False),
+                            }
+                        ],
+                    }
+                ],
+            ),
+        )
+        if result is None:
+            return False
+        expected = {item["slide_position"] for item in chunk}
+        if (
+            len(result.slides) != len(expected)
+            or {item.slide_position for item in result.slides} != expected
+            or any(not item.narration_text.strip() for item in result.slides)
+        ):
+            raise RuntimeError("Incomplete lecture question translation.")
+        translated.update(
+            {keys[item.slide_position]: item.narration_text for item in result.slides}
+        )
+    async with config.db.driver.async_session() as session:
+        run = await models.LectureSlideTranslationRun.get_by_id(session, run_id)
+        translation = await session.get(models.LectureSlideTranslation, translation_id)
+        if (
+            run is None
+            or translation is None
+            or run.status != schemas.LectureSlideTranslationRunStatus.RUNNING
+            or run.lease_token != lease_token
+        ):
+            return False
+        translation.question_texts = {
+            **(translation.question_texts or {}),
+            **translated,
+        }
+        await session.commit()
+    return True
 
 
 async def _prepare_translation_feedback(
