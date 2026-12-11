@@ -15,7 +15,8 @@
 	export let inlineWebSources: InlineWebSource[] = [];
 
 	let container: HTMLDivElement;
-	let mountedChips: WebSourceChip[] = [];
+	let mountedChips: object[] = [];
+	let inlineWebSourceMountVersion = 0;
 	let mountedDiagrams: object[] = [];
 	let wrappedDiagramMountVersion = 0;
 
@@ -38,9 +39,10 @@
 	);
 	let mountedWrappedDiagramSignature = '';
 
-	const destroyInlineWebSources = () => {
-		mountedChips.forEach((chip) => chip.$destroy());
+	const destroyInlineWebSources = async () => {
+		const mounted = mountedChips;
 		mountedChips = [];
+		await Promise.all(mounted.map((chip) => unmount(chip)));
 	};
 
 	const destroyMountedDiagrams = async () => {
@@ -51,14 +53,15 @@
 
 	// Replace placeholder spans from parseTextContent with live WebSourceChip instances.
 	const mountInlineWebSources = async () => {
+		const mountVersion = ++inlineWebSourceMountVersion;
 		if (!inlineWebSources.length || !container) {
-			destroyInlineWebSources();
+			await destroyInlineWebSources();
 			return;
 		}
 
-		destroyInlineWebSources();
+		await destroyInlineWebSources();
 		await tick();
-		if (!container) {
+		if (!container || mountVersion !== inlineWebSourceMountVersion) {
 			return;
 		}
 
@@ -77,7 +80,7 @@
 			}
 
 			mountedChips.push(
-				new WebSourceChip({
+				mount(WebSourceChip, {
 					target: placeholder as HTMLElement,
 					props: { source: source.source, type: 'chip' }
 				})
@@ -143,9 +146,10 @@
 	});
 
 	onDestroy(() => {
+		inlineWebSourceMountVersion += 1;
 		wrappedDiagramMountVersion += 1;
 		mountedWrappedDiagramSignature = '';
-		destroyInlineWebSources();
+		void destroyInlineWebSources();
 		void destroyMountedDiagrams();
 	});
 </script>
