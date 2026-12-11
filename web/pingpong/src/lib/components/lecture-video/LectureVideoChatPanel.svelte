@@ -26,9 +26,12 @@
 	import FileSearchCallItem from '$lib/components/FileSearchCallItem.svelte';
 	import MCPListToolsCallItem from '$lib/components/MCPListToolsCallItem.svelte';
 	import MCPServerCallItem from '$lib/components/MCPServerCallItem.svelte';
-	import ReasoningCallItem from '$lib/components/ReasoningCallItem.svelte';
-	import WebSearchCallItem from '$lib/components/WebSearchCallItem.svelte';
 	import { scroll } from '$lib/actions/scroll';
+	import {
+		lectureChatContent,
+		lectureChatMessages,
+		hasLectureChatContent
+	} from '$lib/utils/lecture-chat-messages';
 	import { getCodeInterpreterImageUrl, getMessageImageUrl } from '$lib/codeInterpreterImages';
 	import type { Message } from '$lib/stores/thread';
 	import { tick } from 'svelte';
@@ -234,9 +237,11 @@
 		return [];
 	};
 
-	let latestMessageId = $derived(messages.at(-1)?.data.id ?? null);
+	let displayMessages = $derived(lectureChatMessages(messages, submitting || waiting));
+
+	let latestMessageId = $derived(displayMessages.at(-1)?.data.id ?? null);
 	let latestAssistantMessageId = $derived.by(() => {
-		const latestMessage = messages.at(-1)?.data;
+		const latestMessage = displayMessages.at(-1)?.data;
 		if (!latestMessage || latestMessage.role !== 'assistant') {
 			return null;
 		}
@@ -257,17 +262,17 @@
 		isLatestStreamedAssistantResponse(message) && !waiting && !submitting;
 
 	let checkAttemptIds = $derived.by(() => {
-		const ids: (number | undefined)[] = messages.map(() => undefined);
-		messages.forEach((question, start) => {
+		const ids: (number | undefined)[] = displayMessages.map(() => undefined);
+		displayMessages.forEach((question, start) => {
 			const attemptId = question.data.metadata?.check_attempt_id as number | undefined;
 			if (!question.data.metadata?.check_question || !attemptId) return;
-			const isLatestQuestion = !messages
+			const isLatestQuestion = !displayMessages
 				.slice(start + 1)
 				.some((message) => message.data.metadata?.check_question);
 			const end =
 				activeCheck && isLatestQuestion
-					? messages.length - 1
-					: messages.findLastIndex(
+					? displayMessages.length - 1
+					: displayMessages.findLastIndex(
 							(message) => message.data.metadata?.check_attempt_id === attemptId
 						);
 			for (let index = start; index <= end; index++) ids[index] = attemptId;
@@ -277,7 +282,7 @@
 	const checkAttemptIdAt = (index: number) => checkAttemptIds[index];
 
 	const getVisibleFollowupSuggestions = (message: Message) => {
-		if (activeCheck || checkAttemptIds[messages.indexOf(message)]) return [];
+		if (activeCheck || checkAttemptIds[displayMessages.indexOf(message)]) return [];
 		if (
 			!showInput ||
 			!canSubmitChatText ||
@@ -318,7 +323,7 @@
 
 	$effect(() => {
 		let cancelled = false;
-		const latestMessage = messages.at(-1);
+		const latestMessage = displayMessages.at(-1);
 		const latestMessageId = latestMessage?.data.id ?? null;
 		const promptVisibilityAtEffectStart = evaluateContinuePromptVisibility();
 		if (!latestMessage || !canLatchContinuePromptDecision(latestMessage)) {
@@ -331,7 +336,7 @@
 			if (cancelled) {
 				return;
 			}
-			const currentLatestMessage = messages.at(-1);
+			const currentLatestMessage = displayMessages.at(-1);
 			if (
 				!currentLatestMessage ||
 				currentLatestMessage.data.id !== latestMessageId ||
@@ -365,7 +370,7 @@
 		!dismissedContinuePromptMessageIds.has(message.data.id);
 
 	let continueWatchingPromptScrollKey = $derived.by(() => {
-		const latestMessage = messages.at(-1);
+		const latestMessage = displayMessages.at(-1);
 		if (!latestMessage || !shouldShowContinueWatchingPrompt(latestMessage)) {
 			return null;
 		}
@@ -400,7 +405,7 @@
 		class="min-h-0 flex-1 overflow-y-auto px-4 py-4"
 		bind:this={messagesContainer}
 		use:scroll={{
-			messages,
+			messages: displayMessages,
 			threadId,
 			streaming: submitting || waiting,
 			tailContentKey: continueWatchingPromptScrollKey
@@ -413,7 +418,7 @@
 				</Button>
 			</div>
 		{/if}
-		{#if !canFetchMore && messages.length === 0}
+		{#if !canFetchMore && displayMessages.length === 0}
 			<div class="flex h-full min-h-48 items-center justify-center px-4 py-8">
 				<div class="flex w-full max-w-sm flex-col items-center text-center">
 					<div
@@ -448,16 +453,16 @@
 				</div>
 			</div>
 		{/if}
-		{#each messages as message, messageIndex (message.data.id)}
+		{#each displayMessages as message, messageIndex (message.data.id)}
 			{@const checkAttemptId = checkAttemptIdAt(messageIndex)}
 			{@const checkStarts =
 				!!checkAttemptId && checkAttemptIdAt(messageIndex - 1) !== checkAttemptId}
 			{@const checkEnds =
 				!!checkAttemptId &&
 				checkAttemptIdAt(messageIndex + 1) !== checkAttemptId &&
-				!(activeCheck && messageIndex === messages.length - 1)}
+				!(activeCheck && messageIndex === displayMessages.length - 1)}
 			{@const checkOutcome = checkEnds
-				? messages.find(
+				? displayMessages.find(
 						(item) =>
 							item.data.metadata?.check_question &&
 							item.data.metadata?.check_attempt_id === checkAttemptId
@@ -502,10 +507,10 @@
 					<Tooltip triggeredBy={`#short-timestamp-${message.data.id}`}>
 						{getMessageTimestamp(message.data.created_at)}
 					</Tooltip>
-					{#if isLectureContextPending(message.data)}
+					{#if (submitting || waiting) && message.data.id === latestMessageId && !hasLectureChatContent(message)}
 						<p class="shimmer text-sm">Thinking</p>
 					{/if}
-					{#each groupMessageContent(message.data.content) as block (block.key)}
+					{#each groupMessageContent(lectureChatContent(message.data.content)) as block (block.key)}
 						{#if block.type === 'mcp_group'}
 							<div class="my-2">
 								<div class="flex items-center gap-2 text-gray-600">
@@ -588,14 +593,10 @@
 								{/if}
 							{:else if content.type === 'file_search_call'}
 								<FileSearchCallItem {content} />
-							{:else if content.type === 'web_search_call'}
-								<WebSearchCallItem {content} />
 							{:else if content.type === 'mcp_server_call'}
 								<MCPServerCallItem {content} />
 							{:else if content.type === 'mcp_list_tools_call'}
 								<MCPListToolsCallItem {content} />
-							{:else if content.type === 'reasoning'}
-								<ReasoningCallItem {content} />
 							{:else if content.type === 'image_file'}
 								<div class="w-full leading-6">
 									<img
