@@ -270,6 +270,7 @@ export const scroll = (el: HTMLDivElement, params: ScrollParams) => {
 			const isCurrentUserTail =
 				nextLastMessage?.data.role === 'user' &&
 				nextLastMessage?.data.metadata?.is_current_user === true;
+			const isCheckQuestionTail = nextLastMessage?.data.metadata?.check_question === true;
 			lastMessageId = nextLastMessageId;
 			lastTailContentKey = nextTailContentKey;
 
@@ -280,7 +281,7 @@ export const scroll = (el: HTMLDivElement, params: ScrollParams) => {
 
 			requestAnimationFrame(() => {
 				reanchorAfterShrink();
-				if (hasNewTailMessage && isCurrentUserTail) {
+				if (hasNewTailMessage && (isCurrentUserTail || isCheckQuestionTail)) {
 					userPausedAutoScroll = false;
 				}
 				if (!userPausedAutoScroll && (hasNewTailMessage || hasTailContentChange || isStreaming)) {
