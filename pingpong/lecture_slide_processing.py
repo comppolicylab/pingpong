@@ -2067,6 +2067,77 @@ def _question_translation_sources(
     return {key: text for key, text in texts.items() if text and text.strip()}
 
 
+async def queue_question_translation_backfill(
+    session: AsyncSession, *, deck_id: int | None = None
+) -> int:
+    """Queue missing question translations for previously prepared languages."""
+    query = (
+        select(models.LectureSlideTranslation.id)
+        .where(
+            models.LectureSlideTranslation.status
+            == schemas.LectureSlideTranslationStatus.READY
+        )
+        .order_by(models.LectureSlideTranslation.id)
+    )
+    if deck_id is not None:
+        query = query.where(
+            models.LectureSlideTranslation.lecture_slide_deck_id == deck_id
+        )
+    translation_ids = list(await session.scalars(query))
+    queued = 0
+    for translation_id in translation_ids:
+        translation = await session.scalar(
+            select(models.LectureSlideTranslation)
+            .where(models.LectureSlideTranslation.id == translation_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if (
+            translation is None
+            or translation.status != schemas.LectureSlideTranslationStatus.READY
+        ):
+            await session.commit()
+            continue
+        deck = await session.scalar(
+            select(models.LectureSlideDeck)
+            .where(models.LectureSlideDeck.id == translation.lecture_slide_deck_id)
+            .options(
+                selectinload(models.LectureSlideDeck.pages),
+                selectinload(models.LectureSlideDeck.questions).selectinload(
+                    models.LectureSlideQuestion.options
+                ),
+            )
+        )
+        texts = translation.question_texts or {}
+        if (
+            deck is not None
+            and any(
+                not texts.get(key)
+                for key in _question_translation_sources(deck.questions)
+            )
+            and await models.LectureSlideTranslationRun.get_non_terminal(
+                session, translation_id
+            )
+            is None
+        ):
+            await queue_lecture_slide_translation(
+                session,
+                deck,
+                language_code=translation.language_code,
+                language_name=translation.language_name,
+                openai_model=translation.openai_model,
+            )
+            queued += 1
+            logger.info(
+                "Queued question translation backfill: translation_id=%s deck_id=%s language=%s",
+                translation.id,
+                deck.id,
+                translation.language_code,
+            )
+        await session.commit()
+    return queued
+
+
 async def _prepare_translation_questions(
     run_id: int, lease_token: str, translation_id: int
 ) -> bool:
