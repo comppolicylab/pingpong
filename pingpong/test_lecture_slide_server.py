@@ -535,6 +535,8 @@ async def test_lecture_slide_editor_can_prepare_translation(
         )
 
     assert prepare_batch(["fr", "xx"]).status_code == 422
+    assert prepare_batch(["original"]).status_code == 400
+    assert prepare_batch(["en"]).status_code == 400
     batch = prepare_batch(["fr", "es"])
     assert batch.status_code == 200
     assert [item["language_code"] for item in batch.json()["translations"]] == [
