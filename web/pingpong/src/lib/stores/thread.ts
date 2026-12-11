@@ -1223,6 +1223,7 @@ export class ThreadManager {
 				});
 				throw new api.RunActiveError(chunk.detail || 'An unknown error occurred.');
 			case 'tool_call_created':
+				this.#clearLectureContextPending();
 				this.#createToolCall(chunk.tool_call);
 				this.#appendToolCallDelta(chunk.tool_call);
 				break;
@@ -1230,6 +1231,7 @@ export class ThreadManager {
 				this.#appendToolCallDelta(chunk.delta);
 				break;
 			case 'reasoning_step_created':
+				this.#clearLectureContextPending();
 				this.#createReasoningStep(chunk.reasoning_step);
 				break;
 			case 'reasoning_step_summary_part_added':
