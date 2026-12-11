@@ -668,7 +668,10 @@
 
 		const cues = hasAudioPlaylist
 			? Array.from(track.cues ?? []).filter(
-					(cue) => currentTimeMs / 1000 >= cue.startTime && currentTimeMs / 1000 < cue.endTime
+					(cue) =>
+						currentTimeMs / 1000 >= cue.startTime &&
+						currentTimeMs / 1000 < cue.endTime &&
+						(!activeAudioSegment || cue.startTime < activeAudioSegment.endOffsetMs / 1000)
 				)
 			: Array.from(track.activeCues ?? []);
 		const lines = cues.map(cueText).filter((text): text is string => Boolean(text));
@@ -2581,7 +2584,7 @@
 		<div class="m-auto w-full max-w-[64rem] shrink-0">
 			{#if subtitleText != null}
 				{subtitleText}
-			{:else}
+			{:else if !subtitlesCollapsed}
 				{#each balancedCaptionLines as captionLine, idx (idx)}
 					<div>{captionLine}</div>
 				{/each}

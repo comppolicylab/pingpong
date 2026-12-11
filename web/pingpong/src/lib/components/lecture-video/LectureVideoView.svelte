@@ -2279,10 +2279,12 @@
 					void playNarration(question.intro_narration_id, () => {
 						playerDisabled = false;
 						introNarrationPending = false;
+						subtitleText = null;
 					});
 				} else {
 					playerDisabled = false;
 					introNarrationPending = false;
+					subtitleText = null;
 				}
 			});
 			return;
@@ -2321,7 +2323,7 @@
 			}
 			if (!expanded.error) {
 				applyResponseSession(expanded);
-				subtitleText = null;
+				if (!introNarrationPending) subtitleText = null;
 				return;
 			}
 		} catch {
@@ -2755,7 +2757,7 @@
 										: subtitleText}
 									bind:subtitlesExpanded
 									bind:captionsVisible
-									subtitlesCollapsed={hasQuestionPrompt && !introNarrationPending}
+									subtitlesCollapsed={questionPlaybackLocked && !introNarrationPending}
 									disabled={playerInteractionDisabled}
 									{activeQuestionIds}
 									{questionPresentationVersion}
