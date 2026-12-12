@@ -2581,12 +2581,12 @@
 		aria-label="Lecture captions"
 		transition:slide={{ duration: prefersReducedMotion.current ? 0 : 250 }}
 	>
-		<div class="m-auto w-full max-w-[64rem] shrink-0">
+		<div dir="auto" class="m-auto w-full max-w-[64rem] shrink-0">
 			{#if subtitleText != null}
 				{subtitleText}
 			{:else if !subtitlesCollapsed}
 				{#each balancedCaptionLines as captionLine, idx (idx)}
-					<div>{captionLine}</div>
+					<div dir="auto">{captionLine}</div>
 				{/each}
 			{/if}
 		</div>
