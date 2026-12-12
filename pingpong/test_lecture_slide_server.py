@@ -1,5 +1,7 @@
 import importlib
 import io
+import struct
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -82,6 +84,21 @@ async def test_pdf_material_import_keeps_page_order_and_uses_existing_renderer(
 ):
     store = FakeLectureSlideStore()
     monkeypatch.setattr(config, "video_store", SimpleNamespace(store=store))
+
+    def probe_png(path):
+        png = Path(path).read_bytes()
+        assert png.startswith(b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", png[16:24])
+        return lecture_slide_service.LectureSlideMediaProbe(
+            width_px=width,
+            height_px=height,
+            duration_ms=None,
+            has_audio=False,
+            format_names=frozenset({"png_pipe"}),
+            video_codec="png",
+        )
+
+    monkeypatch.setattr(lecture_slide_service, "_probe_media_file", probe_png)
     writer = PdfWriter()
     writer.add_blank_page(width=72, height=72)
     writer.add_blank_page(width=144, height=72)

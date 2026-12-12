@@ -4141,7 +4141,8 @@ async def run_response(
             _tts_client: ElevenLabsStreamingTTS | None = None
             _tts_sanitizer = (
                 StreamingMarkdownSanitizer(
-                    strip_latex_delimiters=lecture_video_dual_text_mode
+                    strip_latex_delimiters=lecture_video_dual_text_mode,
+                    strip_urls=True,
                 )
                 if _tts_enabled
                 else None
@@ -4169,7 +4170,7 @@ async def run_response(
                 if not pending:
                     return
                 if _tts_sanitizer:
-                    for sanitized in _tts_sanitizer.drain_ready():
+                    for sanitized in _tts_sanitizer.drain_ready(text_boundary=True):
                         if not _tts_chunker:
                             continue
                         for tts_chunk in _tts_chunker.add(sanitized):
