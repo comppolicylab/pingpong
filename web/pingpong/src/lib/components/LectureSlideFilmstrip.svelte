@@ -3,7 +3,8 @@
 	generics="Q extends { client_id: string; slide_position: number; question_text: string }"
 >
 	import { browser } from '$app/environment';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 	import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 	import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/pdf';
@@ -43,6 +44,30 @@
 	let renderInProgress: Promise<void> | null = null;
 	let draggedPosition: number | null = null;
 	let reorderAnnouncement = '';
+	let filmstrip: HTMLDivElement;
+
+	async function keepSelectionVisible(position: number, questionClientId: string | null) {
+		await tick();
+		if (!filmstrip?.isConnected) return;
+		const selector = questionClientId
+			? `[data-question-id="${CSS.escape(questionClientId)}"]`
+			: `[data-slide-position="${position}"]`;
+		const selected = filmstrip.querySelector<HTMLElement>(selector);
+		if (!selected) return;
+		const bounds = filmstrip.getBoundingClientRect();
+		const item = selected.getBoundingClientRect();
+		const delta =
+			item.left < bounds.left ? item.left - bounds.left : Math.max(0, item.right - bounds.right);
+		if (delta) {
+			filmstrip.scrollBy({
+				left: delta,
+				behavior: prefersReducedMotion.current ? 'instant' : 'smooth'
+			});
+		}
+	}
+
+	$: if (browser && filmstrip)
+		void keepSelectionVisible(selectedPosition, selectedQuestionClientId);
 
 	const questionSequence = (clientId: string) => {
 		const sequence = Number(clientId.replace('lecture-slide-question-draft-', ''));
@@ -176,7 +201,7 @@
 
 <div class="sr-only" aria-live="polite">{reorderAnnouncement}</div>
 
-<div class="flex items-stretch gap-1.5 overflow-x-auto px-1 pt-2 pb-2">
+<div bind:this={filmstrip} class="flex items-stretch gap-1.5 overflow-x-auto px-1 pt-2 pb-2">
 	{#if onInsertMedia}
 		<LectureSlideAddMenu
 			insertIndex={0}
@@ -213,6 +238,7 @@
 			onclick={() => onSelectSlide(page.position)}
 			aria-label={`Slide ${pageIndex + 1}`}
 			aria-pressed={isSlideActive}
+			data-slide-position={page.position}
 			aria-keyshortcuts={onReorder ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined}
 			title={onReorder ? 'Use Alt+Left or Alt+Right to reorder' : undefined}
 			class="group relative flex w-32 shrink-0 flex-col overflow-hidden rounded-xl border bg-white transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/15 {isSlideActive
@@ -292,6 +318,7 @@
 				onclick={() => onSelectQuestion(question)}
 				aria-label={`Question ${number} after slide ${pageIndex + 1}`}
 				aria-pressed={isQuestionActive}
+				data-question-id={question.client_id}
 				title={question.question_text || `Question ${number}`}
 				class="group flex w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/15 {isQuestionActive
 					? 'border-gray-900 bg-gray-900 text-white shadow-md'
