@@ -41,6 +41,7 @@ from pingpong.say_transform import (
     SAY_MARKER_START,
     TTS_PRONUNCIATION_INSTRUCTIONS,
     TTS_PRONUNCIATION_INSTRUCTIONS_V3,
+    TTS_PRONUNCIATION_INSTRUCTIONS_V4,
     transform_say_text,
 )
 from pingpong.schemas import (
@@ -5141,11 +5142,11 @@ def format_instructions(
         InteractionMode.LECTURE_VIDEO,
         InteractionMode.LECTURE_SLIDES,
     }
-    tts_pronunciation_instructions = (
-        TTS_PRONUNCIATION_INSTRUCTIONS_V3
-        if tts_model_id == "eleven_v3"
-        else TTS_PRONUNCIATION_INSTRUCTIONS
-    )
+    tts_pronunciation_instructions = {
+        "eleven_v3": TTS_PRONUNCIATION_INSTRUCTIONS_V3,
+        "eleven_v4": TTS_PRONUNCIATION_INSTRUCTIONS_V4,
+        "eleven_v4_turbo": TTS_PRONUNCIATION_INSTRUCTIONS_V4,
+    }.get(tts_model_id, TTS_PRONUNCIATION_INSTRUCTIONS)
 
     formatting_instructions: list[str] = []
     diagram_formatting_instructions: list[str] = []

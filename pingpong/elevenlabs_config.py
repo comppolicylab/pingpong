@@ -98,6 +98,14 @@ def profile_for(
 def voice_settings_for_profile(
     profile: schemas.ElevenLabsTTSProfile,
 ) -> dict[str, Any]:
+    if profile.model in {
+        schemas.ElevenLabsTTSModel.V4,
+        schemas.ElevenLabsTTSModel.V4_TURBO,
+    }:
+        return {
+            "stability": profile.stability,
+            "similarity_boost": profile.similarity_boost,
+        }
     return {
         "stability": profile.stability,
         "similarity_boost": profile.similarity_boost,

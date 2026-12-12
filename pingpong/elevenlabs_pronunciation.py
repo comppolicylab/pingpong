@@ -157,10 +157,11 @@ async def speech_texts_for_elevenlabs(
 
     async with config.db.driver.async_session() as session:
         assistant = await models.Assistant.get_by_id(session, assistant_id)
-        if (
-            assistant is None
-            or profile_for(assistant, component).model != ElevenLabsTTSModel.V3
-        ):
+        if assistant is None or profile_for(assistant, component).model not in {
+            ElevenLabsTTSModel.V3,
+            ElevenLabsTTSModel.V4,
+            ElevenLabsTTSModel.V4_TURBO,
+        }:
             return {item.item_id: item.speech_text for item in items}
 
         prepared_parts: dict[int, list[str]] = {}
@@ -202,7 +203,7 @@ async def speech_texts_for_elevenlabs(
                 reasoning=Reasoning(effort="low", summary=None),
                 instructions=(
                     "Convert every authored pronunciation spelling to IPA for "
-                    "ElevenLabs v3. Use each item's written form, authored spoken "
+                    "ElevenLabs. Use each item's written form, authored spoken "
                     "spelling, language, and contexts to infer the intended "
                     "pronunciation. Return exactly one result for every supplied key. "
                     "Return only the IPA pronunciation in `ipa`, without slash "

@@ -37,6 +37,8 @@ class OpenAccessPricing(BaseModel):
     @field_validator("tts_per_thousand_characters")
     @classmethod
     def validate_tts_models(cls, value: dict[str, float]) -> dict[str, float]:
+        # Published API rates; existing deployments can override these explicitly.
+        value = {"eleven_v4": 0.08, "eleven_v4_turbo": 0.04, **value}
         missing = {model.value for model in ElevenLabsTTSModel} - value.keys()
         if missing:
             raise ValueError(f"Missing prices for {', '.join(sorted(missing))}.")

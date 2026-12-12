@@ -34,8 +34,19 @@
 			value: 'eleven_v3_conversational',
 			name: 'v3 Conversational',
 			description: 'Expressive speech optimized for real time. 74 languages.'
+		},
+		{
+			value: 'eleven_v4',
+			name: 'Eleven v4',
+			description: 'High-quality expressive speech with native IPA pronunciation. 90+ languages.'
+		},
+		{
+			value: 'eleven_v4_turbo',
+			name: 'v4 Turbo',
+			description: 'Expressive v4 speech optimized for real time. 90+ languages.'
 		}
 	];
+	$: isV4 = profile.model === 'eleven_v4' || profile.model === 'eleven_v4_turbo';
 
 	const selectModel = (model: ElevenLabsTTSModel) => {
 		profile = { ...profile, model };
@@ -129,41 +140,45 @@
 				oninput={(event) => updateNumber('similarity_boost', event.currentTarget.valueAsNumber)}
 			/>
 		</div>
-		<div>
-			<Label for={`${id}-speed`}>Voice speed</Label>
-			<Input
-				id={`${id}-speed`}
-				type="number"
-				min="0.7"
-				max="1.2"
-				step="0.05"
-				value={profile.speed}
-				{disabled}
-				oninput={(event) => updateNumber('speed', event.currentTarget.valueAsNumber)}
-			/>
-		</div>
-		<div>
-			<Label for={`${id}-style`}>Style exaggeration</Label>
-			<Input
-				id={`${id}-style`}
-				type="number"
-				min="0"
-				max="1"
-				step="0.05"
-				value={profile.style}
-				{disabled}
-				oninput={(event) => updateNumber('style', event.currentTarget.valueAsNumber)}
-			/>
-		</div>
+		{#if !isV4}
+			<div>
+				<Label for={`${id}-speed`}>Voice speed</Label>
+				<Input
+					id={`${id}-speed`}
+					type="number"
+					min="0.7"
+					max="1.2"
+					step="0.05"
+					value={profile.speed}
+					{disabled}
+					oninput={(event) => updateNumber('speed', event.currentTarget.valueAsNumber)}
+				/>
+			</div>
+			<div>
+				<Label for={`${id}-style`}>Style exaggeration</Label>
+				<Input
+					id={`${id}-style`}
+					type="number"
+					min="0"
+					max="1"
+					step="0.05"
+					value={profile.style}
+					{disabled}
+					oninput={(event) => updateNumber('style', event.currentTarget.valueAsNumber)}
+				/>
+			</div>
+		{/if}
 	</div>
-	<div class="mt-3">
-		<Checkbox
-			id={`${id}-speaker-boost`}
-			checked={profile.use_speaker_boost}
-			{disabled}
-			onchange={(event) =>
-				(profile = { ...profile, use_speaker_boost: event.currentTarget.checked })}
-			>Speaker boost</Checkbox
-		>
-	</div>
+	{#if !isV4}
+		<div class="mt-3">
+			<Checkbox
+				id={`${id}-speaker-boost`}
+				checked={profile.use_speaker_boost}
+				{disabled}
+				onchange={(event) =>
+					(profile = { ...profile, use_speaker_boost: event.currentTarget.checked })}
+				>Speaker boost</Checkbox
+			>
+		</div>
+	{/if}
 </section>

@@ -1,6 +1,9 @@
 from types import SimpleNamespace
 
+import pytest
+
 from pingpong import schemas
+from pingpong.open_access.settings import OpenAccessPricing
 from pingpong.elevenlabs_config import (
     config_payload,
     legacy_assistant_config,
@@ -68,6 +71,40 @@ def test_voice_settings_include_every_setting_for_both_models():
         "style": 0.4,
         "speed": 0.8,
     }
+
+
+@pytest.mark.parametrize("model", ["eleven_v4", "eleven_v4_turbo"])
+def test_v4_profiles_only_send_supported_voice_settings(model):
+    profile = schemas.ElevenLabsTTSProfile(
+        model=model, stability=0.7, similarity_boost=0.3
+    )
+    assert voice_settings_for_profile(profile) == {
+        "stability": 0.7,
+        "similarity_boost": 0.3,
+    }
+
+
+def test_existing_open_access_pricing_adds_v4_rates_and_preserves_overrides():
+    prices = {
+        model.value: 0.1
+        for model in schemas.ElevenLabsTTSModel
+        if model
+        not in {schemas.ElevenLabsTTSModel.V4, schemas.ElevenLabsTTSModel.V4_TURBO}
+    }
+    assert OpenAccessPricing(
+        tts_per_thousand_characters=prices
+    ).tts_per_thousand_characters == {
+        **prices,
+        "eleven_v4": 0.08,
+        "eleven_v4_turbo": 0.04,
+    }
+    prices["eleven_v4"] = 0.2
+    assert (
+        OpenAccessPricing(
+            tts_per_thousand_characters=prices
+        ).tts_per_thousand_characters["eleven_v4"]
+        == 0.2
+    )
 
 
 def test_pronunciation_cache_key_changes_when_authored_hint_changes():

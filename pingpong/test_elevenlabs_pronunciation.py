@@ -9,8 +9,9 @@ from pingpong import elevenlabs_pronunciation
 from pingpong.elevenlabs_config import pronunciation_cache
 
 
-async def test_v3_pronunciation_conversion_is_cached_and_hint_changes_miss_cache(
-    db, monkeypatch
+@pytest.mark.parametrize("model", ["eleven_v3", "eleven_v4", "eleven_v4_turbo"])
+async def test_ipa_pronunciation_conversion_is_cached_and_hint_changes_miss_cache(
+    db, monkeypatch, model
 ):
     async with db.async_session() as session:
         class_ = models.Class(id=1, name="Pronunciation Class", api_key="sk-test")
@@ -23,7 +24,9 @@ async def test_v3_pronunciation_conversion_is_cached_and_hint_changes_miss_cache
             model="gpt-4o-mini",
             tools="[]",
             version=3,
-            elevenlabs_config=schemas.ElevenLabsConfig().model_dump(mode="json"),
+            elevenlabs_config=schemas.ElevenLabsConfig(
+                narration=schemas.ElevenLabsTTSProfile(model=model)
+            ).model_dump(mode="json"),
         )
         session.add_all([class_, assistant])
         await session.commit()
