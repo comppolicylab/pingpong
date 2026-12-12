@@ -282,6 +282,60 @@ describe('ThreadManager', () => {
 		);
 	});
 
+	it.each<api.ThreadStreamChunk>([
+		{
+			type: 'tool_call_created',
+			tool_call: {
+				type: 'web_search',
+				id: 'search_1',
+				index: 0,
+				run_id: 'run_search',
+				action: { type: 'search', query: 'example', sources: [] },
+				status: 'in_progress'
+			}
+		},
+		{
+			type: 'reasoning_step_created',
+			reasoning_step: {
+				id: 'reasoning_1',
+				index: 0,
+				type: 'reasoning',
+				run_id: 'run_search',
+				summary: [],
+				status: 'in_progress'
+			}
+		}
+	])('replaces the pending lecture placeholder on $type', async (chunk) => {
+		const manager = new ThreadManager(
+			vi.fn() as unknown as Fetcher,
+			1,
+			181,
+			makeThreadData('lecture_video'),
+			'lecture_video'
+		);
+		manager.setTtsMuted(true);
+		let checkedDuringStream = false;
+		vi.spyOn(api, 'postMessage').mockResolvedValue({
+			...makeChunks([]),
+			async *[Symbol.asyncIterator]() {
+				expect(
+					get(manager.messages).some((message) => message.data.metadata?.lecture_context_pending)
+				).toBe(true);
+				yield chunk;
+				const messages = get(manager.messages);
+				expect(messages.some((message) => message.data.metadata?.lecture_context_pending)).toBe(
+					false
+				);
+				expect(messages.some((message) => message.data.run_id === 'run_search')).toBe(true);
+				checkedDuringStream = true;
+				yield { type: 'done' } as api.ThreadStreamChunk;
+			}
+		});
+
+		await manager.postMessage(123, 'Search for an example', vi.fn());
+		expect(checkedDuringStream).toBe(true);
+	});
+
 	it('keeps streaming text when the TTS player never finishes connecting', async () => {
 		vi.useFakeTimers();
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
