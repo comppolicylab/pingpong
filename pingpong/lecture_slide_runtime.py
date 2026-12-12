@@ -38,6 +38,7 @@ LectureSlideConflictError = interactive_lesson_runtime.InteractiveLessonConflict
 @dataclass(frozen=True)
 class _TranslatedQuestionOption:
     source: models.LectureSlideQuestionOption
+    option_text: str
     continue_offset_ms: int
     continue_slide_offset_ms: int
 
@@ -50,6 +51,7 @@ class _TranslatedQuestionOption:
 @dataclass(frozen=True)
 class _TranslatedQuestion:
     source: models.LectureSlideQuestion
+    question_text: str
     stop_offset_ms: int
     slide_offset_ms: int
     options: list[_TranslatedQuestionOption]
@@ -145,6 +147,7 @@ class LectureSlideAdapter:
             return []
         translation = usable_lecture_slide_translation(thread)
         if translation is not None:
+            texts = getattr(translation, "question_texts", None) or {}
             translated_pages = {page.position: page for page in translation.pages}
             translated_questions: list[_TranslatedQuestion] = []
             for question in thread.lecture_slide_deck.questions:
@@ -176,6 +179,8 @@ class LectureSlideAdapter:
                     options.append(
                         _TranslatedQuestionOption(
                             source=option,
+                            option_text=texts.get(f"option:{option.id}")
+                            or option.option_text,
                             continue_offset_ms=continue_page.end_offset_ms,
                             continue_slide_offset_ms=(
                                 continue_page.end_offset_ms
@@ -197,6 +202,8 @@ class LectureSlideAdapter:
                 translated_questions.append(
                     _TranslatedQuestion(
                         source=question,
+                        question_text=texts.get(f"question:{question.id}")
+                        or question.question_text,
                         stop_offset_ms=page.end_offset_ms,
                         slide_offset_ms=slide_offset_ms,
                         options=options,

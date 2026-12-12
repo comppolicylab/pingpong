@@ -1829,6 +1829,23 @@ def run_lecture_video_worker(
             )
 
 
+@lecture_processing.command("backfill-question-translations")
+@click.option("--deck-id", type=click.IntRange(min=1), help="Limit to one slide deck.")
+def backfill_question_translations(deck_id: int | None) -> None:
+    """Queue missing question text for existing prepared languages (requires a worker)."""
+
+    async def backfill() -> int:
+        async with config.db.driver.async_session() as session:
+            return await lecture_slide_processing.queue_question_translation_backfill(
+                session, deck_id=deck_id
+            )
+
+    queued = asyncio.run(backfill())
+    click.echo(
+        f"Queued {queued} language versions for question translation. The lecture-processing worker will process them."
+    )
+
+
 @lecture_processing.command("run-worker")
 @click.option("--host", default="localhost")
 @click.option("--port", default=8001)

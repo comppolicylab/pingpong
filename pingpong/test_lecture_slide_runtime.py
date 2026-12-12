@@ -25,7 +25,10 @@ async def test_send_message_allows_first_run_for_lecture_slide_threads():
     assert server_module._allows_first_message_without_prior_run(thread)
 
 
-async def test_translated_question_adapter_preserves_content_and_retimes_offsets():
+@pytest.mark.parametrize("translated_text", [False, True])
+async def test_translated_question_adapter_preserves_content_and_retimes_offsets(
+    translated_text,
+):
     question = models.LectureSlideQuestion(
         id=41,
         position=1,
@@ -49,6 +52,12 @@ async def test_translated_question_adapter_preserves_content_and_retimes_offsets
     question.correct_option = option
     deck = SimpleNamespace(questions=[question])
     translation = SimpleNamespace(
+        question_texts={
+            "question:41": "أي إجابة صحيحة؟",
+            "option:42": "الإجابة الأصلية",
+        }
+        if translated_text
+        else None,
         pages=[
             SimpleNamespace(
                 position=2,
@@ -65,14 +74,44 @@ async def test_translated_question_adapter_preserves_content_and_retimes_offsets
 
     translated = lecture_slide_runtime._SLIDE_ADAPTER.get_questions(thread)[0]
 
-    assert translated.question_text == "Which answer is correct?"
+    assert translated.question_text == (
+        "أي إجابة صحيحة؟" if translated_text else "Which answer is correct?"
+    )
     assert translated.intro_text == "Choose one."
     assert translated.stop_offset_ms == 10_500
     assert translated.slide_offset_ms == 3_500
-    assert translated.options[0].option_text == "The original answer"
+    assert translated.options[0].option_text == (
+        "الإجابة الأصلية" if translated_text else "The original answer"
+    )
+    assert translated.id == 41
+    assert translated.options[0].id == 42
+    assert question.question_text == "Which answer is correct?"
     assert translated.options[0].continue_offset_ms == 10_500
     assert translated.options[0].continue_slide_offset_ms == 3_500
     assert translated.correct_option is translated.options[0]
+
+
+async def test_saved_open_ended_question_displays_selected_translation():
+    thread = models.Thread(
+        interaction_mode=schemas.InteractionMode.LECTURE_SLIDES,
+        lecture_slide_translation=models.LectureSlideTranslation(
+            question_texts={"question:41": "اشرح إجابتك."}
+        ),
+    )
+    message = models.Message(
+        role=schemas.MessageRole.ASSISTANT,
+        message_metadata={"check_question": True, "check_question_id": 41},
+    )
+    part = models.MessagePart(text="Explain your answer.")
+    assert (
+        server_module._display_message_part_text_for_thread(thread, message, part)
+        == "اشرح إجابتك."
+    )
+    message.message_metadata = {}
+    assert (
+        server_module._display_message_part_text_for_thread(thread, message, part)
+        == part.text
+    )
 
 
 async def test_lecture_slide_availability_rejects_cross_deck_translation(db):
@@ -568,8 +607,9 @@ async def test_process_lecture_slide_question_answer_and_resume(db, institution)
 @with_user(123)
 @with_institution(11, "Test Institution")
 @with_authz(grants=[("user:123", "can_view", "thread:1")])
+@pytest.mark.parametrize("translated", [False, True])
 async def test_lesson_history_endpoint_returns_lecture_slide_answers(
-    api, db, institution, valid_user_token
+    api, db, institution, valid_user_token, translated
 ):
     async with db.async_session() as session:
         class_, _, _, thread, questions = await _create_slide_runtime_fixture(
@@ -623,6 +663,38 @@ async def test_lesson_history_endpoint_returns_lecture_slide_answers(
                 option_id=option.id,
             ),
         )
+        if translated:
+            deck = thread.lecture_slide_deck
+            session.add(models.LectureSlidePage(lecture_slide_deck=deck, position=1))
+            thread.lecture_slide_translation = models.LectureSlideTranslation(
+                lecture_slide_deck=deck,
+                language_code="es",
+                language_name="Spanish",
+                openai_model="gpt-4.1-mini",
+                status=schemas.LectureSlideTranslationStatus.READY,
+                continuous_narration_stored_object=models.LectureSlideNarrationStoredObject(
+                    key="es.ogg",
+                    content_type="audio/ogg",
+                    content_length=1,
+                ),
+                caption_stored_object=models.LectureSlideCaptionStoredObject(
+                    key="es.vtt",
+                    content_type="text/vtt",
+                    content_length=1,
+                ),
+                total_duration_ms=10_000,
+                pages=[
+                    models.LectureSlideTranslationPage(
+                        position=1,
+                        start_offset_ms=0,
+                        end_offset_ms=10_000,
+                    )
+                ],
+                question_texts={
+                    f"question:{question.id}": "¿Qué se muestra?",
+                    f"option:{option.id}": "Otro ejemplo",
+                },
+            )
         await session.commit()
         class_id = class_.id
         thread_id = thread.id
@@ -645,6 +717,17 @@ async def test_lesson_history_endpoint_returns_lecture_slide_answers(
     assert history[0]["question_id"] == question_id
     assert history[0]["correct_option_id"] == correct_option_id
     assert history[0]["question_options"][0]["post_answer_text"] is None
+    if translated:
+        assert history[0]["question_text"] == "¿Qué se muestra?"
+        assert history[1]["option_text"] == "Otro ejemplo"
+        assert (
+            next(
+                item
+                for item in history[1]["question_options"]
+                if item["id"] == option_id
+            )["option_text"]
+            == "Otro ejemplo"
+        )
     assert history[1]["option_id"] == option_id
     assert history[1]["correct_option_id"] == correct_option_id
     selected_option = next(

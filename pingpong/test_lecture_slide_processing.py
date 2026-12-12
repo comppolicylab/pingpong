@@ -5201,10 +5201,10 @@ async def test_translation_prepares_feedback_and_reuses_audio(db, monkeypatch):
         message = kwargs["input_messages"][0]["content"][0]["text"]
         items = json.loads(message[message.index("[{") :])
         parse_calls.append(items)
-        assert {item["narration_text"] for item in items} == {
-            "Choose an answer.",
-            "Correct, well done.",
-        }
+        assert {item["narration_text"] for item in items} in [
+            {"Choose an answer.", "Correct, well done."},
+            {"Original question", "Original choice"},
+        ]
         return kwargs["response_model"].model_validate(
             {
                 "slides": [
@@ -5253,13 +5253,20 @@ async def test_translation_prepares_feedback_and_reuses_audio(db, monkeypatch):
     )
 
     for _ in range(2):
+        assert await lecture_slide_processing._prepare_translation_questions(
+            run_id, "token", translation_id
+        )
         assert await lecture_slide_processing._prepare_translation_feedback(
             run_id, "token", translation_id
         )
-    assert len(parse_calls) == 1
+    assert len(parse_calls) == 2
     assert speech_calls == ["Español Choose an answer.", "Español Correct, well done."]
     async with db.async_session() as session:
         translation = await session.get(models.LectureSlideTranslation, translation_id)
+        assert translation.question_texts == {
+            f"question:{question_id}": "Español Original question",
+            f"option:{option_id}": "Español Original choice",
+        }
         assert not await lecture_slide_processing.translation_needs_feedback(
             session, translation
         )
@@ -5328,6 +5335,54 @@ async def test_ready_legacy_translation_is_queued_once_for_upgrade(db, has_feedb
             if has_feedback
             else schemas.LectureSlideTranslationStatus.READY
         )
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+async def test_question_translation_backfill_skips_complete_and_queues_once(
+    db, prepared
+):
+    async with db.async_session() as session:
+        deck = _deck(status=schemas.LectureSlideDeckStatus.READY)
+        question = models.LectureSlideQuestion(
+            lecture_slide_deck=deck,
+            position=0,
+            slide_position=0,
+            question_type=schemas.LectureSlideQuestionType.OPEN_ENDED,
+            question_text="Explain your answer.",
+            intro_text="",
+        )
+        translation = models.LectureSlideTranslation(
+            lecture_slide_deck=deck,
+            language_code="es",
+            language_name="Spanish",
+            openai_model="gpt-4.1-mini",
+            status=schemas.LectureSlideTranslationStatus.READY,
+        )
+        deck.pages = []
+        session.add_all([deck, question, translation])
+        await session.flush()
+        if prepared:
+            translation.question_texts = {
+                f"question:{question.id}": "Explica tu respuesta."
+            }
+        await session.commit()
+        # A scoped invocation must not queue unrelated decks.
+        assert (
+            await lecture_slide_processing.queue_question_translation_backfill(
+                session, deck_id=deck.id + 1
+            )
+            == 0
+        )
+        assert await lecture_slide_processing.queue_question_translation_backfill(
+            session, deck_id=deck.id
+        ) == (0 if prepared else 1)
+        assert (
+            await lecture_slide_processing.queue_question_translation_backfill(session)
+            == 0
+        )
+        runs = list(await session.scalars(select(models.LectureSlideTranslationRun)))
+        assert len(runs) == (0 if prepared else 1)
+        assert question.question_text == "Explain your answer."
 
 
 async def test_tts_job_runs_four_requests_and_preserves_input_order():
