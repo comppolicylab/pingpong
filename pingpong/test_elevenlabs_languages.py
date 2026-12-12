@@ -38,8 +38,8 @@ def test_translation_language_response_follows_narration_model():
         model=schemas.ElevenLabsTTSModel.V3,
     )
 
-    assert len(flash.languages) == 33  # original + 32 Flash languages
-    assert len(v3.languages) == 75  # original + 74 v3 languages
+    assert len(flash.languages) == 32  # English is the original, not a translation.
+    assert len(v3.languages) == 74
     assert "cy" not in {language.code for language in flash.languages}
     assert "cy" in {language.code for language in v3.languages}
 
@@ -56,8 +56,10 @@ def test_translation_language_response_follows_narration_model():
 def test_all_model_language_choices(model, count, has_vietnamese, has_welsh):
     response = _lecture_slide_languages(can_prepare=False, model=model)
     codes = {language.code for language in response.languages}
-    assert len(codes) == len(response.languages) == count + 1
+    assert len(codes) == len(response.languages) == count
     assert response.languages[0].code == "original"
+    assert response.languages[0].name == "English (original)"
+    assert "en" not in codes
     assert ("vi" in codes) == has_vietnamese
     assert ("cy" in codes) == has_welsh
     assert response.can_prepare is False

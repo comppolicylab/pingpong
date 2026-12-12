@@ -6458,7 +6458,9 @@ async def get_thread_lecture_slide_languages(
     db = request.state["db"]
     thread = await _get_lecture_slide_thread_with_deck_or_404(db, class_id, thread_id)
     deck = cast(models.LectureSlideDeck, thread.lecture_slide_deck)
-    languages = [schemas.LectureSlideLanguage(code="original", name="Original")]
+    languages = [
+        schemas.LectureSlideLanguage(code="original", name="English (original)")
+    ]
     for translation in await models.LectureSlideTranslation.list_by_deck(db, deck.id):
         if await lecture_threads.translation_is_playable(db, deck, translation):
             languages.append(
@@ -12155,13 +12157,14 @@ def _lecture_slide_languages(
     return schemas.LectureSlideLanguagesResponse(
         can_prepare=can_prepare,
         languages=[
-            schemas.LectureSlideLanguage(code="original", name="Original"),
+            schemas.LectureSlideLanguage(code="original", name="English (original)"),
             *[
                 schemas.LectureSlideLanguage(
                     code=language.code,
                     name=language.name,
                 )
                 for language in supported_languages
+                if language.code != "en"
             ],
         ],
     )
@@ -12346,7 +12349,7 @@ async def _prepare_lecture_slide_translations(
     }
     languages = []
     for code in dict.fromkeys(code.strip().lower() for code in language_codes):
-        if code == "original":
+        if code in {"original", "en"}:
             raise HTTPException(
                 400, "The original lesson does not require preparation."
             )

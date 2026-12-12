@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Button, Checkbox, Heading, Modal } from 'flowbite-svelte';
+	import { Badge, Button, Checkbox, Heading, Modal } from 'flowbite-svelte';
 	import * as api from '$lib/api';
 	import { sadToast } from '$lib/toast';
 
@@ -32,14 +32,13 @@
 	let pollTimer: ReturnType<typeof setTimeout> | null = null;
 	let generation = 0;
 
-	const translatable = $derived(languages.filter((language) => language.code !== 'original'));
-
 	function isPreparing(code: string) {
 		const status = statuses[code]?.status;
 		return status === 'queued' || status === 'processing';
 	}
 
 	function canSelect(code: string) {
+		if (code === 'original') return false;
 		const status = statuses[code]?.status ?? 'not_started';
 		return status === 'not_started' || status === 'failed';
 	}
@@ -155,7 +154,7 @@
 		<p class="text-sm text-gray-600">You don't have permission to prepare translations.</p>
 	{:else}
 		<ul class="max-h-96 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200">
-			{#each translatable as language (language.code)}
+			{#each languages as language (language.code)}
 				<li class="flex items-center justify-between gap-3 px-4 py-2">
 					<Checkbox
 						class="text-sm font-medium text-gray-900"
@@ -168,15 +167,19 @@
 					>
 						{language.name}
 					</Checkbox>
-					<span
-						class="shrink-0 text-xs {statuses[language.code]?.status === 'failed'
-							? 'text-red-600'
-							: statuses[language.code]?.status === 'ready'
-								? 'text-green-700'
-								: 'text-gray-500'}"
-						title={statuses[language.code]?.error_message ?? undefined}
-						>{statusLabel(language.code)}</span
-					>
+					{#if language.code === 'original'}
+						<Badge color="blue">Original</Badge>
+					{:else}
+						<span
+							class="shrink-0 text-xs {statuses[language.code]?.status === 'failed'
+								? 'text-red-600'
+								: statuses[language.code]?.status === 'ready'
+									? 'text-green-700'
+									: 'text-gray-500'}"
+							title={statuses[language.code]?.error_message ?? undefined}
+							>{statusLabel(language.code)}</span
+						>
+					{/if}
 				</li>
 			{/each}
 		</ul>

@@ -195,7 +195,9 @@
 	let lessonThumbnailAspectRatio = '';
 	let lessonThumbnailAssistantId: number | undefined;
 	let translationAssistantId: number | undefined;
-	let lectureSlideLanguages: api.LectureSlideLanguage[] = [{ code: 'original', name: 'Original' }];
+	let lectureSlideLanguages: api.LectureSlideLanguage[] = [
+		{ code: 'original', name: 'English (original)' }
+	];
 	let canPrepareLectureTranslation = false;
 	let selectedLectureLanguageCode = 'original';
 	let lectureTranslationStatus: api.LectureSlideTranslationStatusResponse | null = null;
@@ -283,7 +285,7 @@
 		const generation = ++translationRequestGeneration;
 		stopTranslationPolling();
 		translationPollAttempts = 0;
-		lectureSlideLanguages = [{ code: 'original', name: 'Original' }];
+		lectureSlideLanguages = [{ code: 'original', name: 'English (original)' }];
 		canPrepareLectureTranslation = false;
 		lectureTranslationStatus = null;
 		lectureLanguageError = null;
