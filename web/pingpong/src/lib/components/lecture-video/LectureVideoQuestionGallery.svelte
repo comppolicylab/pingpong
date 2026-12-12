@@ -28,6 +28,7 @@
 		showContinue = false,
 		continueDisabled = false,
 		scrollToQuestionId = null,
+		contentHeight = $bindable(0),
 		onselectOption,
 		oncontinue,
 		onskip,
@@ -59,6 +60,7 @@
 		showContinue?: boolean;
 		continueDisabled?: boolean;
 		scrollToQuestionId: number | null;
+		contentHeight?: number;
 		onselectOption: (optionId: number) => void | Promise<void>;
 		oncontinue?: () => void;
 		onskip?: () => void | Promise<void>;
@@ -215,7 +217,7 @@
 			<div
 				class="min-w-0 flex-1 xl:min-h-0 xl:[scrollbar-width:thin] xl:self-stretch xl:overflow-y-auto"
 			>
-				<div>
+				<div bind:offsetHeight={contentHeight}>
 					{#if activeQuestion}
 						{#if activeAnsweredQuestion && !isCurrentFeedback}
 							<LectureVideoQuestionCard
