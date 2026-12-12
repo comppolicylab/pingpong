@@ -1655,6 +1655,52 @@ def test_streaming_markdown_sanitizer_sanitizes_markdown_across_streamed_deltas(
     assert flushed == ["a link."]
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (
+            "Claim [hks.harvard.edu](https://hks.harvard.edu/research) supports this.",
+            "Claim supports this.",
+        ),
+        (
+            "See [Harvard research](https://hks.harvard.edu/research).",
+            "See Harvard research.",
+        ),
+        ("See <https://hks.harvard.edu/research> for details.", "See for details."),
+        ("See https://hks.harvard.edu/research for details.", "See for details."),
+        ("See hks.harvard.edu for details.", "See for details."),
+        ("See www.example.com for details.", "See for details."),
+        ("Use `os.path` here.", "Use os.path here."),
+        ("Read [hks.harvard.edu](https://hks.harvard.edu/research).", "Read ."),
+        (
+            "It costs $5.99 and x.y stays the same.",
+            "It costs $5.99 and x.y stays the same.",
+        ),
+    ],
+)
+def test_streaming_tts_omits_urls_at_every_delta_boundary(text, expected):
+    # A domain or scheme must not leak when its characters arrive separately.
+    for split in range(len(text) + 1):
+        sanitizer = elevenlabs_module.StreamingMarkdownSanitizer(strip_urls=True)
+        chunks = sanitizer.add(text[:split]) + sanitizer.add(text[split:])
+        spoken = "".join(chunks) + (sanitizer.flush() or "")
+        assert " ".join(spoken.split()) == expected
+    sanitizer = elevenlabs_module.StreamingMarkdownSanitizer(strip_urls=True)
+    chunks = [chunk for char in text for chunk in sanitizer.add(char)]
+    assert " ".join(("".join(chunks) + (sanitizer.flush() or "")).split()) == expected
+
+
+def test_url_sanitizer_flushes_complete_speech_before_silent_diagram():
+    sanitizer = elevenlabs_module.StreamingMarkdownSanitizer(strip_urls=True)
+    assert sanitizer.add("Here is the diagram.") == ["Here is the "]
+    assert sanitizer.drain_ready(text_boundary=True) == ["diagram."]
+    assert sanitizer.add(" See [Harvard") == [" See "]
+    assert sanitizer.drain_ready(text_boundary=True) == []
+    spoken = "".join(sanitizer.add(" research](https://hks.harvard.edu) next."))
+    spoken += sanitizer.flush() or ""
+    assert spoken == "Harvard research next."
+
+
 def test_streaming_markdown_sanitizer_streams_plain_prose_immediately():
     sanitizer = elevenlabs_module.StreamingMarkdownSanitizer()
 

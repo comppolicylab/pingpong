@@ -776,12 +776,39 @@ _MARKDOWN_AUTOLINK_START_RE = re.compile(r"<(?:https?|mailto):", re.IGNORECASE)
 _MARKDOWN_WHITESPACE_RE = re.compile(r"[ \t]+")
 _MARKDOWN_BLANK_LINES_RE = re.compile(r"\n{3,}")
 
+_TTS_URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>]+", re.IGNORECASE)
+_TTS_DOMAIN_RE = re.compile(
+    r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}"
+    r"(?::[0-9]+)?(?:[/#?][^\s<>]*)?",
+    re.IGNORECASE,
+)
 
-def strip_markdown_for_tts(text: str, *, strip_latex_delimiters: bool = False) -> str:
+
+def _strip_spoken_url(token: str) -> str:
+    prefix = len(token) - len(token.lstrip("([{\"'"))
+    address = token[prefix:].rstrip(".,;:!?)]}\"'")
+    if _TTS_URL_RE.fullmatch(address) or _TTS_DOMAIN_RE.fullmatch(address):
+        return token[:prefix] + token[prefix + len(address) :]
+    return token
+
+
+def strip_markdown_for_tts(
+    text: str, *, strip_latex_delimiters: bool = False, strip_urls: bool = False
+) -> str:
     """Reduce common Markdown formatting to cleaner spoken text."""
     if not text:
         return ""
 
+    # Code identifiers such as `os.path` are not bare website references.
+    code_words = (
+        {
+            word
+            for match in _MARKDOWN_CODE_RE.finditer(text)
+            for word in match.group(1).split()
+        }
+        if strip_urls
+        else set()
+    )
     plain_text = text
     plain_text = _MARKDOWN_FENCE_RE.sub(
         lambda match: match.group(1).strip(), plain_text
@@ -817,6 +844,15 @@ def strip_markdown_for_tts(text: str, *, strip_latex_delimiters: bool = False) -
     plain_text = plain_text.replace("\\[", "[").replace("\\]", "]")
     plain_text = plain_text.replace("\\(", "(").replace("\\)", ")")
     plain_text = unescape(plain_text)
+    if strip_urls:
+        plain_text = re.sub(
+            r"\S+",
+            lambda match: match.group()
+            if match.group().rstrip(".,;:!?") in code_words
+            and not _TTS_URL_RE.fullmatch(match.group())
+            else _strip_spoken_url(match.group()),
+            plain_text,
+        )
     plain_text = _MARKDOWN_WHITESPACE_RE.sub(" ", plain_text)
     plain_text = _MARKDOWN_BLANK_LINES_RE.sub("\n\n", plain_text)
     return plain_text
@@ -830,9 +866,12 @@ class StreamingMarkdownSanitizer:
     Plain prose is passed through as soon as it is safe to speak.
     """
 
-    def __init__(self, *, strip_latex_delimiters: bool = False) -> None:
+    def __init__(
+        self, *, strip_latex_delimiters: bool = False, strip_urls: bool = False
+    ) -> None:
         self._pending = ""
         self.strip_latex_delimiters = strip_latex_delimiters
+        self.strip_urls = strip_urls
 
     def add(self, text: str) -> list[str]:
         """Append streamed text and return any snippets safe for TTS."""
@@ -841,29 +880,40 @@ class StreamingMarkdownSanitizer:
         self._pending += text
         return self._drain_ready()
 
-    def drain_ready(self) -> list[str]:
-        """Return currently safe text without clearing incomplete markdown state."""
-        return self._drain_ready()
+    def drain_ready(self, *, text_boundary: bool = False) -> list[str]:
+        """Drain safe text, optionally treating the current word as complete."""
+        return self._drain_ready(text_boundary=text_boundary)
 
     def flush(self) -> str | None:
         """Return any remaining text after best-effort markdown cleanup."""
         if not self._pending:
             return None
         chunk = strip_markdown_for_tts(
-            self._pending, strip_latex_delimiters=self.strip_latex_delimiters
+            self._pending,
+            strip_latex_delimiters=self.strip_latex_delimiters,
+            strip_urls=self.strip_urls,
         )
         self._pending = ""
         return chunk or None
 
-    def _drain_ready(self) -> list[str]:
+    def _drain_ready(self, *, text_boundary: bool = False) -> list[str]:
         snippets: list[str] = []
         while self._pending:
             safe_end = self._find_safe_prefix_end(self._pending)
+            if self.strip_urls and not text_boundary:
+                # A partial word may still become a URL in the next delta.
+                boundary = re.search(r"\S+$", self._pending)
+                if boundary is not None:
+                    safe_end = min(
+                        safe_end,
+                        self._find_safe_prefix_end(self._pending[: boundary.start()]),
+                    )
             if safe_end <= 0:
                 break
             chunk = strip_markdown_for_tts(
                 self._pending[:safe_end],
                 strip_latex_delimiters=self.strip_latex_delimiters,
+                strip_urls=self.strip_urls,
             )
             self._pending = self._pending[safe_end:]
             if chunk:
