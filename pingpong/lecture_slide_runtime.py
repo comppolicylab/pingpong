@@ -41,6 +41,7 @@ class _TranslatedQuestionOption:
     option_text: str
     continue_offset_ms: int
     continue_slide_offset_ms: int
+    post_answer_text: str | None
 
     def __getattr__(self, name: str) -> Any:
         if name == "source":
@@ -56,6 +57,7 @@ class _TranslatedQuestion:
     slide_offset_ms: int
     options: list[_TranslatedQuestionOption]
     correct_option: _TranslatedQuestionOption | None
+    intro_text: str
 
     def __getattr__(self, name: str) -> Any:
         if name == "source":
@@ -149,6 +151,10 @@ class LectureSlideAdapter:
         if translation is not None:
             texts = getattr(translation, "question_texts", None) or {}
             translated_pages = {page.position: page for page in translation.pages}
+            translated_speech = {
+                narration.source_narration_id: narration.text
+                for narration in translation.narrations
+            }
             translated_questions: list[_TranslatedQuestion] = []
             for question in thread.lecture_slide_deck.questions:
                 if (
@@ -181,6 +187,9 @@ class LectureSlideAdapter:
                             source=option,
                             option_text=texts.get(f"option:{option.id}")
                             or option.option_text,
+                            post_answer_text=translated_speech.get(
+                                option.post_narration_id, option.post_answer_text
+                            ),
                             continue_offset_ms=continue_page.end_offset_ms,
                             continue_slide_offset_ms=(
                                 continue_page.end_offset_ms
@@ -204,6 +213,9 @@ class LectureSlideAdapter:
                         source=question,
                         question_text=texts.get(f"question:{question.id}")
                         or question.question_text,
+                        intro_text=translated_speech.get(
+                            question.intro_narration_id, question.intro_text
+                        ),
                         stop_offset_ms=page.end_offset_ms,
                         slide_offset_ms=slide_offset_ms,
                         options=options,

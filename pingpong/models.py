@@ -3799,6 +3799,9 @@ class LectureSlideTranslation(Base):
         cascade="all, delete-orphan",
         order_by="LectureSlideTranslationPage.position",
     )
+    narrations: Mapped[list["LectureSlideTranslationNarration"]] = relationship(
+        cascade="all, delete-orphan"
+    )
     runs: Mapped[list["LectureSlideTranslationRun"]] = relationship(
         "LectureSlideTranslationRun",
         back_populates="translation",
@@ -3890,6 +3893,7 @@ class LectureSlideTranslation(Base):
             .options(
                 selectinload(cls.pages),
                 selectinload(cls.runs),
+                selectinload(cls.narrations),
             )
         )
         if for_update:
@@ -4798,6 +4802,7 @@ def _thread_lecture_slide_base_loaders() -> tuple[Load, ...]:
             ),
         ),
         selectinload(Thread.lecture_slide_translation).options(
+            selectinload(LectureSlideTranslation.narrations),
             selectinload(LectureSlideTranslation.pages).selectinload(
                 LectureSlideTranslationPage.narration_stored_object
             ),
