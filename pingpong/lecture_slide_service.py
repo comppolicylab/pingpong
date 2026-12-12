@@ -19,6 +19,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from starlette.datastructures import Headers
 
 import pingpong.models as models
 import pingpong.schemas as schemas
@@ -256,6 +257,53 @@ async def create_lecture_slide_media_upload(
         height_px=probe.height_px,
         has_audio=probe.has_audio,
     )
+
+
+async def create_lecture_slide_pdf_media_uploads(
+    session: AsyncSession,
+    *,
+    class_id: int,
+    uploader_id: int,
+    upload: UploadFile,
+) -> list[models.LectureSlideMediaStoredObject]:
+    from pingpong.lecture_slide_processing import extract_slide_assets_from_pdf
+
+    if get_upload_size(upload) >= OPENAI_INPUT_FILE_MAX_BYTES:
+        raise HTTPException(413, "Lecture slide PDFs must be under 50 MB.")
+    assets = []
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as source:
+            upload.file.seek(0)
+            await asyncio.to_thread(shutil.copyfileobj, upload.file, source)
+            source.flush()
+            try:
+                assets = await asyncio.to_thread(
+                    extract_slide_assets_from_pdf, source.name
+                )
+            except Exception as exc:
+                raise HTTPException(400, "Could not read the slide PDF.") from exc
+        if not assets:
+            raise HTTPException(
+                400, "Lecture slide PDFs must contain at least one page."
+            )
+        pages = []
+        for asset in assets:
+            image_bytes = await asyncio.to_thread(Path(asset.image_path).read_bytes)
+            image = UploadFile(
+                file=io.BytesIO(image_bytes),
+                filename=f"{Path(upload.filename or 'slides.pdf').stem} - page {asset.position + 1}.png",
+                size=len(image_bytes),
+                headers=Headers({"content-type": "image/png"}),
+            )
+            pages.append(
+                await create_lecture_slide_media_upload(
+                    session, class_id=class_id, uploader_id=uploader_id, upload=image
+                )
+            )
+        return pages
+    finally:
+        for directory in {str(Path(asset.image_path).parent) for asset in assets}:
+            shutil.rmtree(directory, ignore_errors=True)
 
 
 async def delete_unattached_lecture_slide_media(

@@ -61,7 +61,7 @@
 				</span>
 				<span>
 					<span class="block text-sm font-semibold text-gray-900">Add material</span>
-					<span class="block text-xs text-gray-500">Image, GIF, or video</span>
+					<span class="block text-xs text-gray-500">PDF, image, GIF, or video</span>
 				</span>
 			</DropdownItem>
 		{/if}

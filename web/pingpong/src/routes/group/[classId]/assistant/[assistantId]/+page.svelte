@@ -108,6 +108,7 @@
 		lecturePronunciationError
 	} from '$lib/lecturePronunciation';
 	import { deriveLectureSlideProcessingTriggers } from '$lib/lectureSlideProcessing';
+	import { replaceLectureSlideVisual } from '$lib/lectureSlideReplacement';
 	import {
 		defaultLectureSlideContextFileMetadata,
 		lectureSlideContextFileInstructionsLabel,
@@ -759,6 +760,7 @@
 	let uploadingLectureSlideMedia = false;
 	let lectureSlideMediaInput: HTMLInputElement;
 	let lectureSlideMediaInsertIndex = 0;
+	let lectureSlideMediaReplaceId: number | null = null;
 	let lectureSlideUploadedMediaIds = new SvelteSet<number>();
 	const lectureSlideMediaUploadTasks = new SvelteSet<Promise<void>>();
 	let lectureSlideQuestionDrafts: LectureSlideQuestionDraft[] = [];
@@ -3878,8 +3880,18 @@
 	};
 
 	const openLectureSlideMediaPicker = (insertIndex: number) => {
+		lectureSlideMediaReplaceId = null;
+		lectureSlideMediaInput.multiple = true;
 		lectureSlideMediaInsertIndex = insertIndex;
 		lectureSlideMediaInput?.click();
+	};
+
+	const openLectureSlideReplacementPicker = () => {
+		if (!selectedLectureSlidePage || uploadingLectureSlideMedia) return;
+		lectureSlideMediaReplaceId = selectedLectureSlidePage.id;
+		lectureSlideMediaInsertIndex = selectedLectureSlidePage.position;
+		lectureSlideMediaInput.multiple = false;
+		lectureSlideMediaInput.click();
 	};
 
 	const insertLectureSlideMediaDraft = (
@@ -3922,6 +3934,10 @@
 		const files = Array.from(target.files || []);
 		target.value = '';
 		if (!files.length) return;
+		let replaceId = lectureSlideMediaReplaceId;
+		lectureSlideMediaReplaceId = null;
+		const replacing = replaceId !== null;
+		let replacementPosition: number | null = null;
 		const uploadTask = (async () => {
 			uploadingLectureSlideMedia = true;
 			try {
@@ -3937,10 +3953,41 @@
 					if (api.isFileUploadFailure(result)) {
 						throw new Error(result.error.detail || 'Could not upload media.');
 					}
-					insertLectureSlideMediaDraft(result, URL.createObjectURL(file), insertIndex);
-					insertIndex += 1;
+					const mediaPages = 'pages' in result ? result.pages : [result];
+					for (const media of mediaPages) lectureSlideUploadedMediaIds.add(media.id);
+					for (const media of mediaPages) {
+						const mediaPath = data.isCreating
+							? `class/${data.class.id}/lecture-slides/media/${media.id}`
+							: `class/${data.class.id}/assistant/${data.assistantId}/lecture-slides/media/${media.id}`;
+						const previewUrl =
+							'pages' in result
+								? api.withMediaAuthQuery(api.fullPath(mediaPath))
+								: URL.createObjectURL(file);
+						if (replaceId !== null) {
+							const previous = lectureSlidePageDrafts.find((page) => page.id === replaceId);
+							if (!previous) throw new Error('The slide to replace is no longer available.');
+							insertIndex = previous.position;
+							replacementPosition = previous.position;
+							lectureSlidePageDrafts = lectureSlidePageDrafts.map((page) =>
+								page.id === replaceId ? replaceLectureSlideVisual(page, media, previewUrl) : page
+							);
+							if (
+								previous.media_stored_object_id != null &&
+								lectureSlideUploadedMediaIds.has(previous.media_stored_object_id)
+							) {
+								await cleanupLectureSlideMediaUploads([previous.media_stored_object_id]);
+							}
+							selectedLectureSlidePosition = insertIndex;
+							selectedLectureSlideQuestionClientId = null;
+							replaceId = null;
+						} else {
+							insertLectureSlideMediaDraft(media, previewUrl, insertIndex);
+						}
+						insertIndex += 1;
+					}
 				}
-				happyToast(files.length === 1 ? 'Media added' : `${files.length} media items added`);
+				if (replacementPosition !== null) selectedLectureSlidePosition = replacementPosition;
+				happyToast(replacing ? 'Slide replaced' : 'Material added');
 			} catch (error) {
 				sadToast(
 					`Could not add lecture slide media:\n${formatErrorMessage(error, 'Unknown error')}`
@@ -5053,7 +5100,7 @@
 		bind:this={lectureSlideMediaInput}
 		type="file"
 		multiple
-		accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+		accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
 		class="hidden"
 		onchange={handleLectureSlideMediaFileChange}
 	/>
@@ -5777,10 +5824,21 @@
 				>
 					<div class="flex items-center justify-between px-1 pb-1.5">
 						<span class="text-xs font-semibold text-gray-500 uppercase">Slides</span>
-						<span class="text-xs text-gray-400">
-							{lectureSlidePages.length}
-							{lectureSlidePages.length === 1 ? 'slide' : 'slides'}
-						</span>
+						<div class="flex items-center gap-3">
+							{#if !preventEdits && selectedLectureSlidePage && !selectedLectureSlideQuestionClientId}
+								<Button
+									type="button"
+									color="light"
+									size="xs"
+									disabled={uploadingLectureSlideMedia}
+									onclick={openLectureSlideReplacementPicker}>Replace slide</Button
+								>
+							{/if}
+							<span class="text-xs text-gray-400">
+								{lectureSlidePages.length}
+								{lectureSlidePages.length === 1 ? 'slide' : 'slides'}
+							</span>
+						</div>
 					</div>
 					<LectureSlideFilmstrip
 						sourceUrl={lectureSlideSourceUrl}
