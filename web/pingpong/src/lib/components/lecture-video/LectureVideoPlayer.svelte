@@ -313,13 +313,13 @@
 	let lastCaptionsSrc: string | null = null;
 
 	function getStoredCaptionsPreference(): boolean {
-		if (typeof localStorage === 'undefined') return false;
+		if (typeof localStorage === 'undefined') return true;
 		try {
 			const storedPreference = localStorage.getItem(CAPTIONS_PREFERENCE_STORAGE_KEY);
-			if (storedPreference == null) return false;
+			if (storedPreference == null) return true;
 			return storedPreference === 'true';
 		} catch {
-			return false;
+			return true;
 		}
 	}
 
