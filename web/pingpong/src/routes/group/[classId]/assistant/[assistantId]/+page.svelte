@@ -1815,7 +1815,9 @@
 			? api.lectureSlideSourceUrl(
 					data.class.id,
 					selectedLectureSlideDeck.id,
-					data.isCreating ? null : data.assistantId
+					data.isCreating || selectedLectureSlideDeck.id !== currentLectureSlideDeck?.id
+						? null
+						: data.assistantId
 				)
 			: '';
 	$: selectedLectureSlideIndex = lectureSlidePages.findIndex(

@@ -4,6 +4,7 @@ import {
 	expandResponse,
 	getClassUploadInfo,
 	getThread,
+	lectureSlideSourceUrl,
 	withMediaAuthQuery,
 	type Fetcher
 } from '$lib/api';
@@ -36,6 +37,17 @@ describe('withMediaAuthQuery', () => {
 			'/api/v1/media?variant=poster&anonymous_share_token=share-token'
 		);
 	});
+});
+
+describe('lectureSlideSourceUrl', () => {
+	it.each([undefined, 7])(
+		'changes the PDF URL when the deck is replaced (assistant: %s)',
+		(assistantId) => {
+			expect(lectureSlideSourceUrl(1, 20, assistantId)).not.toBe(
+				lectureSlideSourceUrl(1, 21, assistantId)
+			);
+		}
+	);
 });
 
 describe('getThread', () => {
