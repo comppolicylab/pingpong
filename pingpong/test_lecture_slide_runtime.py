@@ -373,6 +373,25 @@ def _slide_transcript_data() -> dict:
     }
 
 
+@pytest.mark.parametrize("position, start", [(2, 40_000), (1, 35_000)])
+async def test_slide_context_skips_incompatible_timelines(position, start):
+    deck = models.LectureSlideDeck(
+        context_version=5,
+        context_data=_slide_context_data_v5(),
+        pages=[
+            models.LectureSlidePage(
+                position=0, start_offset_ms=0, end_offset_ms=40_000
+            ),
+            models.LectureSlidePage(
+                position=position, start_offset_ms=start, end_offset_ms=90_000
+            ),
+        ],
+    )
+    context = lecture_slide_chat.lecture_slide_context_v5_from_model(deck)
+    assert not lecture_slide_runtime.realign_slide_context(context, deck)
+    assert context.model_dump() == _slide_context_data_v5()
+
+
 def _slide_context_data_v5() -> dict:
     return {
         "version": 5,
