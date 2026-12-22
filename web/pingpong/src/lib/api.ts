@@ -1964,6 +1964,7 @@ export type ElevenLabsTTSProfile = {
 	model: ElevenLabsTTSModel;
 	stability: number;
 	similarity_boost: number;
+	clone_strength?: number;
 	use_speaker_boost: boolean;
 	style: number;
 	speed: number;

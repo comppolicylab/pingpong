@@ -52,7 +52,7 @@
 		profile = { ...profile, model };
 	};
 	const updateNumber = (
-		field: 'stability' | 'similarity_boost' | 'style' | 'speed',
+		field: 'stability' | 'similarity_boost' | 'clone_strength' | 'style' | 'speed',
 		value: number
 	) => {
 		if (Number.isNaN(value)) return;
@@ -140,7 +140,25 @@
 				oninput={(event) => updateNumber('similarity_boost', event.currentTarget.valueAsNumber)}
 			/>
 		</div>
-		{#if !isV4}
+		{#if isV4}
+			<div>
+				<Label for={`${id}-clone-strength`}>Clone strength</Label>
+				<Input
+					id={`${id}-clone-strength`}
+					type="number"
+					min="0"
+					max="1"
+					step="0.05"
+					value={profile.clone_strength ?? 0}
+					{disabled}
+					oninput={(event) => updateNumber('clone_strength', event.currentTarget.valueAsNumber)}
+				/>
+				<Helper class="pt-1">
+					Only applies to Professional Voice Clones fine-tuned for this model. Higher values match
+					the training samples more closely.
+				</Helper>
+			</div>
+		{:else}
 			<div>
 				<Label for={`${id}-speed`}>Voice speed</Label>
 				<Input

@@ -64,6 +64,9 @@ class ElevenLabsTTSProfile(BaseModel):
     model: ElevenLabsTTSModel = ElevenLabsTTSModel.V3
     stability: float = Field(DEFAULT_ELEVENLABS_STABILITY, ge=0.0, le=1.0)
     similarity_boost: float = Field(DEFAULT_ELEVENLABS_SIMILARITY_BOOST, ge=0.0, le=1.0)
+    clone_strength: float = Field(
+        0.0, ge=0.0, le=1.0, exclude_if=lambda value: value == 0
+    )
     use_speaker_boost: bool = DEFAULT_ELEVENLABS_USE_SPEAKER_BOOST
     style: float = Field(DEFAULT_ELEVENLABS_STYLE, ge=0.0, le=1.0)
     speed: float = Field(DEFAULT_ELEVENLABS_SPEED, ge=0.7, le=1.2)
