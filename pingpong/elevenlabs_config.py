@@ -105,6 +105,7 @@ def voice_settings_for_profile(
         return {
             "stability": profile.stability,
             "similarity_boost": profile.similarity_boost,
+            "clone_strength": profile.clone_strength,
         }
     return {
         "stability": profile.stability,

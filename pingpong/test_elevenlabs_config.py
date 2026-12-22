@@ -76,11 +76,12 @@ def test_voice_settings_include_every_setting_for_both_models():
 @pytest.mark.parametrize("model", ["eleven_v4", "eleven_v4_turbo"])
 def test_v4_profiles_only_send_supported_voice_settings(model):
     profile = schemas.ElevenLabsTTSProfile(
-        model=model, stability=0.7, similarity_boost=0.3
+        model=model, stability=0.7, similarity_boost=0.3, clone_strength=0.6
     )
     assert voice_settings_for_profile(profile) == {
         "stability": 0.7,
         "similarity_boost": 0.3,
+        "clone_strength": 0.6,
     }
 
 
