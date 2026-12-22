@@ -468,23 +468,15 @@ def _select_summary_checkpoint_v5(
 def _select_moment_context_v5(
     moments: list[schemas.LectureSlideContextMomentV5],
     playback_position_ms: int,
+    current_slide_position: int | None,
 ) -> schemas.LectureSlideContextMomentV5 | None:
-    containing = [
-        moment
-        for moment in moments
-        if moment.start_offset_ms <= playback_position_ms <= moment.end_offset_ms
-    ]
-    if containing:
-        return min(
-            containing,
-            key=lambda moment: abs(moment.center_offset_ms - playback_position_ms),
-        )
-    if not moments:
-        return None
-    return min(
-        moments,
-        key=lambda moment: abs(moment.center_offset_ms - playback_position_ms),
-    )
+    selected = None
+    for moment in moments:
+        if moment.center_offset_ms > playback_position_ms:
+            break
+        if moment.slide_position == current_slide_position:
+            selected = moment
+    return selected
 
 
 def _slide_at_offset(
@@ -521,9 +513,11 @@ def _format_moment_context_v5(
     moment: schemas.LectureSlideContextMomentV5,
 ) -> str:
     return (
-        f"Before this moment:\n{moment.before}\n\n"
-        f"At this moment:\n{moment.at}\n\n"
-        f"After this moment:\n{moment.after}"
+        f"Before this moment: ({moment.start_offset_ms}-{moment.center_offset_ms}ms)\n"
+        f"{moment.before}\n\n"
+        f"At this moment: ({moment.center_offset_ms}ms)\n{moment.at}\n\n"
+        f"After this moment: ({moment.center_offset_ms}-{moment.end_offset_ms}ms)\n"
+        f"{moment.after}"
     )
 
 
@@ -567,10 +561,6 @@ def _build_context_text_v5(
     deck = thread.lecture_slide_deck
     current_question = _get_current_question(thread, state)
     furthest_offset_ms = max(furthest_offset_ms, playback_position_ms, 0)
-    moment_context = _select_moment_context_v5(
-        context.moment_contexts,
-        playback_position_ms,
-    )
     current_slide_position = None
     furthest_slide_position = None
     if deck is not None:
@@ -582,10 +572,13 @@ def _build_context_text_v5(
         furthest_slide_position = (
             furthest_slide.position if furthest_slide is not None else None
         )
-    if current_slide_position is None and moment_context is not None:
-        current_slide_position = moment_context.slide_position
     summary_checkpoint = _select_summary_checkpoint_v5(
         context.summary_checkpoints, furthest_offset_ms, furthest_slide_position
+    )
+    moment_context = _select_moment_context_v5(
+        context.moment_contexts,
+        playback_position_ms,
+        current_slide_position,
     )
 
     slides_by_position = _slide_context_by_position(context)
