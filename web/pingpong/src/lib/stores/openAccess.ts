@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { writable } from 'svelte/store';
 
 export const OPEN_ACCESS_PATH_PREFIX = '/oa/';
 export const OPEN_ACCESS_MARKER_HEADER = 'X-PingPong-OA';
@@ -35,6 +36,9 @@ export type OpenAccessSession = {
 	threadId: number;
 	sessionId: string;
 };
+
+// Null when the embedding site cannot show the lesson full screen.
+export const openAccessFullscreen = writable<{ active: boolean; toggle: () => void } | null>(null);
 
 type ErrorListener = (errorCode: string) => void;
 

@@ -62,8 +62,10 @@
 	onDestroy(() => stop?.());
 </script>
 
-<div class="oa-player h-dvh w-full p-4">
-	<div class="h-full overflow-y-auto rounded-4xl bg-white">
+<div
+	class="oa-player h-dvh w-full min-[900px]:p-4 [@media(height<500px)_and_(pointer:coarse)]:p-0!"
+>
+	<div class="h-full overflow-y-auto bg-white min-[900px]:rounded-4xl oa-mobile:rounded-none">
 		{#if lessonData && !failed}
 			<ThreadDetailPage data={lessonData} />
 		{:else if failed}

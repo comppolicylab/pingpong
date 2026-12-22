@@ -2185,7 +2185,11 @@
 					{@const displayOffsetMs = visiblePage
 						? getLectureSlideDisplayOffsetMs(visiblePage, offsetMs, questionBoundaryMs)
 						: offsetMs}
-					<div class="flex h-full w-full items-center justify-center bg-black">
+					<div
+						class="flex h-full w-full items-center justify-center bg-black {visiblePage
+							? 'oa-mobile:bg-white'
+							: ''}"
+					>
 						{#if visiblePage}
 							<LectureSlideVisual
 								contentData={{ visiblePage, visiblePageIndex, slideImageUrl, displayOffsetMs }}

@@ -9,11 +9,12 @@
 </script>
 
 <script lang="ts">
+	import { isOpenAccessPage, openAccessFullscreen } from '$lib/stores/openAccess';
 	import { lectureChatBreakOffset } from '$lib/utils/lecture-chat-break';
 	import { browser } from '$app/environment';
 	import { beforeNavigate } from '$app/navigation';
 	import type { Snippet } from 'svelte';
-	import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher, untrack } from 'svelte';
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -35,9 +36,16 @@
 	import { hasVisiblePostAnswerFeedback } from '$lib/lectureVideoFeedback';
 	import { createLessonInteractionQueue } from '$lib/lessonInteractionQueue';
 	import { mergeQuestionOptions } from '$lib/utils/lecture-video';
-	import { ArchiveOutline, ChevronDownOutline, InfoCircleOutline } from 'flowbite-svelte-icons';
+	import {
+		ArchiveOutline,
+		ChevronDownOutline,
+		InfoCircleOutline,
+		MessageDotsOutline,
+		QuestionCircleOutline
+	} from 'flowbite-svelte-icons';
 	import { LECTURE_NARRATION_VOLUME_SCALE } from './audio-levels';
 	import LectureVideoPlayer from './LectureVideoPlayer.svelte';
+	import OpenAccessPanelHeader from './OpenAccessPanelHeader.svelte';
 	import LectureVideoQuestionGallery from './LectureVideoQuestionGallery.svelte';
 	import LectureVideoCompletedView from './LectureVideoCompletedView.svelte';
 
@@ -203,6 +211,31 @@
 	let resizeStartY = 0;
 	let resizeStartPercent = 40;
 	let isDesktopLayout: boolean = $state(false);
+	let compactPlayer = $derived(!isDesktopLayout && isOpenAccessPage());
+	let panelPosition = $state<'closed' | 'split' | 'expanded'>('closed');
+	let panelClosed = $derived(compactPlayer && panelPosition === 'closed');
+	let layoutWidth = $state(0);
+	let lessonPageHeight = $state(0);
+	let sheetElement: HTMLDivElement | null = $state(null);
+	let sheetSettling = $state(false);
+	let settledPosition: 'closed' | 'split' | 'expanded' = 'closed';
+	let sheetDragTop = $state<number | null>(null);
+	let sideBySide = $derived(
+		compactPlayer &&
+			!groupArchived &&
+			!lessonUpdated &&
+			layoutWidth >= 560 &&
+			layoutWidth > layoutHeight * 1.6
+	);
+	let wasSideBySide = false;
+	let wasAsking = false;
+	let panelOpenedByUser = false;
+	let sheetSplitTop = $derived(Math.max(0, layoutHeight - lessonPageHeight));
+	let sheetRestTop = $derived(
+		panelPosition === 'closed' ? layoutHeight : panelPosition === 'expanded' ? 0 : sheetSplitTop
+	);
+	let sheetTop = $derived(sheetDragTop ?? sheetRestTop);
+
 	let activeMobilePanel: 'checks' | 'chat' | null = $state('checks');
 	let historyLoaded: boolean = $state(false);
 	let historyInteractions: LessonInteractionHistoryItem[] = $state([]);
@@ -274,8 +307,22 @@
 			: playerVolume) * LECTURE_NARRATION_VOLUME_SCALE
 	);
 	let safePlayerMediaAspectRatio = $derived(playerMediaAspectRatio ?? DEFAULT_MEDIA_ASPECT_RATIO);
+	let captionHeight = $derived(sideBySide ? '3.5rem' : compactPlayer ? '3rem' : '4.5rem');
+	// Widens past its minimum to meet a slide that already fills the height.
+	let sidePanelWidth = $derived.by(() => {
+		const reserved = `${captionsVisible ? captionHeight : '0px'} - ${showStandaloneContinue ? '3.5rem' : '0px'}`;
+		const slideWidth = `(${layoutHeight}px - ${reserved}) * ${safePlayerMediaAspectRatio}`;
+		return `max(max(34%, 20rem) + var(--oa-inset-right, 0px), min(50%, 100% - var(--oa-inset-left, 0px) - ${slideWidth}))`;
+	});
+	let sheetStyle = $derived(
+		!compactPlayer
+			? undefined
+			: sideBySide
+				? `width: ${sidePanelWidth}; top: 0; transform: translateX(${panelClosed ? '100%' : '0'});`
+				: `width: 100%; top: ${Math.min(sheetTop, sheetSplitTop)}px; transform: translateY(${Math.max(0, sheetTop - sheetSplitTop)}px);`
+	);
 	let playerFrameStyle = $derived(
-		`--lecture-media-aspect-ratio: ${safePlayerMediaAspectRatio}; --lecture-player-frame-chrome: ${PLAYER_FRAME_CHROME_WIDTH}; --lecture-subtitle-height: ${captionsVisible ? '4.5rem' : '0px'};`
+		`--lecture-player-min-height: ${compactPlayer ? '4rem' : '8rem'}; --lecture-media-aspect-ratio: ${safePlayerMediaAspectRatio}; --lecture-player-frame-chrome: ${compactPlayer ? '0px' : PLAYER_FRAME_CHROME_WIDTH}; --lecture-subtitle-height: ${captionsVisible ? captionHeight : '0px'};`
 	);
 	function shouldShowContinuePrompt(): boolean {
 		return (
@@ -394,7 +441,20 @@
 	let playerInteractionDisabled = $derived(
 		!canParticipate || (playbackLocked && !questionReviewPlaybackAllowed)
 	);
-	let hasMobileChecksPanel = $derived(showQuestionGallery || (isCompleted && !canParticipate));
+	let hasMobileChecksPanel = $derived(
+		compactPlayer || showQuestionGallery || (isCompleted && !canParticipate)
+	);
+	let showStandaloneContinue = $derived.by(
+		() =>
+			continuePromptProps.showContinue &&
+			(!showQuestionGallery || panelClosed || (compactPlayer && activeMobilePanel === 'chat'))
+	);
+	let captionRepeatsQuestion = $derived.by(
+		() =>
+			compactPlayer &&
+			subtitleText != null &&
+			subtitleText.trim() === currentQuestion?.question_text.trim()
+	);
 	let hasMobileChatPanel = $derived(chatAvailable);
 	let activeQuestionIds = $derived(
 		isCompleted
@@ -586,7 +646,11 @@
 	$effect(() => {
 		if (!browser) return;
 
-		const mediaQuery = window.matchMedia('(min-width: 900px)');
+		const mediaQuery = window.matchMedia(
+			isOpenAccessPage()
+				? '(width >= 900px) and ((height >= 500px) or (not (pointer: coarse)))'
+				: '(min-width: 900px)'
+		);
 		const updateLayout = () => {
 			isDesktopLayout = mediaQuery.matches;
 		};
@@ -601,6 +665,7 @@
 
 	$effect(() => {
 		if (showQuestionGallery && hasMobileChecksPanel) {
+			panelPosition = 'split';
 			activeMobilePanel = 'checks';
 			return;
 		}
@@ -621,6 +686,63 @@
 			showQuestionGallery = false;
 		}
 	});
+
+	// Lessons start on the slide alone; learning checks open the panel and then put it away.
+	$effect(() => {
+		const landscape = sideBySide;
+		const asking = hasQuestionPrompt;
+		untrack(() => {
+			if (landscape !== wasSideBySide) {
+				panelPosition = asking || panelOpenedByUser ? 'split' : 'closed';
+				settledPosition = panelPosition;
+			} else if (compactPlayer && wasAsking && !asking && !panelOpenedByUser) {
+				panelPosition = 'closed';
+			}
+			wasSideBySide = landscape;
+			wasAsking = asking;
+		});
+	});
+
+	$effect.pre(() => {
+		if (panelPosition === settledPosition) return;
+		settledPosition = panelPosition;
+		sheetSettling = true;
+		setTimeout(() => (sheetSettling = false), 350);
+	});
+
+	$effect(() => {
+		if (!panelClosed) return;
+		panelOpenedByUser = false;
+		const focused = document.activeElement;
+		if (focused instanceof HTMLElement && sheetElement?.contains(focused)) focused.blur();
+	});
+
+	function dragSheet(deltaY: number) {
+		sheetSettling = false;
+		sheetDragTop = Math.max(0, Math.min(layoutHeight, sheetRestTop + deltaY));
+	}
+
+	function releaseSheet(velocityY: number) {
+		if (sheetDragTop == null) return;
+		const landing = sheetDragTop + velocityY * 180;
+		const position =
+			landing < sheetSplitTop / 2
+				? 'expanded'
+				: landing > sheetSplitTop + (layoutHeight - sheetSplitTop) * 0.4
+					? 'closed'
+					: 'split';
+		sheetSettling = true;
+		sheetDragTop = null;
+		if (position !== panelPosition) panelPosition = position;
+		else setTimeout(() => (sheetSettling = false), 350);
+	}
+
+	function openPanel(panel: 'checks' | 'chat') {
+		activeMobilePanel = panel;
+		if (panelPosition !== 'closed') return;
+		panelPosition = 'split';
+		panelOpenedByUser = true;
+	}
 
 	function resizeQuestions(event: PointerEvent) {
 		const divider = event.currentTarget as HTMLElement;
@@ -1646,8 +1768,10 @@
 		if (session.check_outcome && session.current_question?.type === 'open_ended')
 			checkOutcomes.set(session.current_question.id, session.check_outcome);
 		currentQuestion = session.current_question;
-		if (currentQuestion?.type === 'open_ended' && session.state === 'awaiting_answer')
+		if (currentQuestion?.type === 'open_ended' && session.state === 'awaiting_answer') {
+			panelPosition = 'split';
 			activeMobilePanel = 'chat';
+		}
 		currentContinuation = session.current_continuation;
 		sessionQuestionMarkers = session.question_markers ?? [];
 		if (session.controller.has_control) {
@@ -2597,6 +2721,7 @@
 	}
 
 	function handleQuestionClick(markerId: number) {
+		panelPosition = 'split';
 		if (isCheckQuestion(markerId)) {
 			void scrollToCheckInChat(markerId);
 			return;
@@ -2670,7 +2795,8 @@
 		<div
 			bind:this={layoutElement}
 			bind:clientHeight={layoutHeight}
-			class={`lecture-layout mx-auto flex h-full w-full max-w-screen-2xl flex-col gap-6 px-4 py-4 min-[900px]:grid min-[900px]:grid-cols-5 min-[900px]:items-stretch min-[900px]:justify-center min-[900px]:gap-8 min-[900px]:py-6 lg:px-6 ${groupArchived || lessonUpdated ? 'min-[900px]:grid-rows-[auto_minmax(0,1fr)]' : ''}`}
+			bind:clientWidth={layoutWidth}
+			class={`lecture-layout mx-auto flex h-full w-full max-w-screen-2xl flex-col gap-6 px-4 py-4 min-[900px]:grid min-[900px]:grid-cols-5 min-[900px]:items-stretch min-[900px]:justify-center min-[900px]:gap-8 min-[900px]:py-6 lg:px-6 oa-mobile:relative oa-mobile:gap-0 oa-mobile:overflow-hidden oa-mobile:p-0 ${sideBySide ? 'oa-mobile:flex-row' : ''} ${groupArchived || lessonUpdated ? 'min-[900px]:grid-rows-[auto_minmax(0,1fr)]' : ''}`}
 		>
 			{#if groupArchived || lessonUpdated}
 				<div
@@ -2712,9 +2838,17 @@
 				bind:clientHeight={mediaColumnHeight}
 				class="lecture-media-col col-span-3 flex min-h-0 min-w-0 flex-1 flex-col min-[900px]:h-full"
 				class:resizing-questions={resizingQuestions}
-				style:flex={!isDesktopLayout && showQuestionGallery && activeMobilePanel === 'checks'
-					? `0 1 ${100 - questionPanelPercent}%`
-					: undefined}
+				class:oa-media-settling={sideBySide && sheetSettling}
+				style:padding-left={sideBySide ? 'var(--oa-inset-left, 0px)' : undefined}
+				style:padding-right={sideBySide && panelClosed ? 'var(--oa-inset-right, 0px)' : undefined}
+				inert={compactPlayer && panelPosition === 'expanded' && !sideBySide}
+				style:flex={sideBySide
+					? `0 0 ${panelClosed ? '100%' : `calc(100% - ${sidePanelWidth})`}`
+					: compactPlayer
+						? `0 0 min(55%, max(8rem, 100% - 16rem), calc(100vw / ${safePlayerMediaAspectRatio} + ${captionsVisible ? captionHeight : '0px'} + ${showStandaloneContinue ? '3.5rem' : '0px'}))`
+						: !isDesktopLayout && showQuestionGallery && activeMobilePanel === 'checks'
+							? `0 1 ${100 - questionPanelPercent}%`
+							: undefined}
 			>
 				{#if !canParticipate && showParticipantNotice}
 					<div
@@ -2731,10 +2865,14 @@
 						initialInteractions={historyInteractions}
 					/>
 				{:else if !isCompleted || canParticipate}
-					<div class="lecture-video-stage [container-type:size] min-h-0 flex-1">
+					<div
+						class="lecture-video-stage [container-type:size] min-h-0 flex-1"
+						class:grid={sideBySide}
+						class:items-center={sideBySide}
+					>
 						{#if lessonUpdated}
 							<div
-								class="mx-auto flex min-h-0 w-full max-w-[calc(max(8rem,100cqh_-_var(--lecture-player-frame-chrome)_-_var(--lecture-subtitle-height))_*_var(--lecture-media-aspect-ratio)_+_var(--lecture-player-frame-chrome))] shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-6 text-center shadow-sm"
+								class="mx-auto flex min-h-0 w-full max-w-[calc(max(var(--lecture-player-min-height),100cqh_-_var(--lecture-player-frame-chrome)_-_var(--lecture-subtitle-height))_*_var(--lecture-media-aspect-ratio)_+_var(--lecture-player-frame-chrome))] shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-6 text-center shadow-sm"
 								style={playerFrameStyle}
 							>
 								<div class="text-sm leading-6 text-slate-600">
@@ -2744,7 +2882,7 @@
 							</div>
 						{:else}
 							<div
-								class="mx-auto min-h-0 w-full max-w-[calc(max(8rem,100cqh_-_var(--lecture-player-frame-chrome)_-_var(--lecture-subtitle-height))_*_var(--lecture-media-aspect-ratio)_+_var(--lecture-player-frame-chrome))] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-xl"
+								class="mx-auto min-h-0 w-full max-w-[calc(max(var(--lecture-player-min-height),100cqh_-_var(--lecture-player-frame-chrome)_-_var(--lecture-subtitle-height))_*_var(--lecture-media-aspect-ratio)_+_var(--lecture-player-frame-chrome))] shrink-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-xl oa-mobile:rounded-none oa-mobile:border-0 oa-mobile:p-0 oa-mobile:shadow-none"
 								style={playerFrameStyle}
 							>
 								<LectureVideoPlayer
@@ -2752,6 +2890,10 @@
 									src={lectureVideoSrc}
 									{captionsSrc}
 									fullscreenTarget={lectureContainerElement}
+									hostFullscreen={compactPlayer ? $openAccessFullscreen : null}
+									landscape={sideBySide}
+									actions={sideBySide && panelClosed ? landscapeActions : undefined}
+									actionsPinned={hasQuestionPrompt}
 									{mediaKind}
 									{audioSegments}
 									{durationMsOverride}
@@ -2765,10 +2907,13 @@
 									{questionMarkers}
 									subtitleText={sessionState === 'awaiting_post_answer_resume'
 										? currentContinuation?.post_answer_text || null
-										: subtitleText}
+										: captionRepeatsQuestion
+											? null
+											: subtitleText}
 									bind:subtitlesExpanded
 									bind:captionsVisible
-									subtitlesCollapsed={questionPlaybackLocked && !introNarrationPending}
+									subtitlesCollapsed={questionPlaybackLocked &&
+										(!introNarrationPending || captionRepeatsQuestion)}
 									disabled={playerInteractionDisabled}
 									{activeQuestionIds}
 									{questionPresentationVersion}
@@ -2808,8 +2953,12 @@
 							</div>
 						{/if}
 					</div>
-					<div class="flex shrink-0 items-center gap-3 py-2">
-						{#if !showQuestionGallery && continuePromptProps.showContinue}
+					<div
+						class={compactPlayer && !showStandaloneContinue
+							? 'hidden'
+							: 'flex shrink-0 items-center gap-3 py-2 oa-mobile:justify-center'}
+					>
+						{#if showStandaloneContinue}
 							<button
 								type="button"
 								class="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
@@ -2819,7 +2968,7 @@
 								Continue
 							</button>
 						{/if}
-						{#if showQuestionGallery && (isDesktopLayout || activeMobilePanel === 'checks')}
+						{#if !compactPlayer && showQuestionGallery && (isDesktopLayout || activeMobilePanel === 'checks')}
 							<div
 								role="slider"
 								tabindex="0"
@@ -2854,7 +3003,7 @@
 						{/if}
 						<button
 							type="button"
-							class="mx-auto inline-flex shrink-0 items-center justify-center gap-2 self-center rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+							class="mx-auto inline-flex shrink-0 items-center justify-center gap-2 self-center rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 oa-mobile:hidden"
 							aria-expanded={showQuestionGallery}
 							onclick={() => (showQuestionGallery = !showQuestionGallery)}
 						>
@@ -2898,8 +3047,56 @@
 					{@render chat?.(videoAtEnd)}
 				</div>
 			{:else if hasMobileChecksPanel || hasMobileChatPanel}
-				<div class="flex min-h-0 flex-1 flex-col gap-4">
-					{#if hasMobileChecksPanel && hasMobileChatPanel}
+				{#if compactPlayer && !sideBySide}
+					<div
+						bind:clientHeight={lessonPageHeight}
+						inert={!panelClosed}
+						class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-white px-3.5 py-3"
+					>
+						<div class="mt-auto flex flex-col gap-2">
+							{#if hasMobileChatPanel}
+								<button
+									type="button"
+									class="flex min-h-13 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 text-left text-sm text-slate-700 active:bg-sky-50"
+									onclick={() => openPanel('chat')}
+								>
+									<MessageDotsOutline class="size-5 shrink-0 text-slate-500" />
+									Ask about this lesson
+								</button>
+							{/if}
+							<button
+								type="button"
+								class="flex min-h-13 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 text-left text-sm text-slate-700 active:bg-sky-50"
+								onclick={() => openPanel('checks')}
+							>
+								<QuestionCircleOutline class="size-5 shrink-0 text-slate-500" />
+								Learning Checks
+							</button>
+						</div>
+					</div>
+				{/if}
+				<div
+					bind:this={sheetElement}
+					class={compactPlayer
+						? `oa-sheet absolute right-0 bottom-0 z-20 flex flex-col bg-white ${sideBySide ? 'overflow-hidden rounded-l-2xl border-l border-slate-200' : ''}`
+						: 'flex min-h-0 flex-1 flex-col gap-4'}
+					class:settling={sheetSettling}
+					style={sheetStyle}
+					inert={panelClosed}
+				>
+					{#if compactPlayer && sideBySide && layoutHeight < 240}
+						<!-- The keyboard leaves no room for the header. -->
+					{:else if compactPlayer}
+						<OpenAccessPanelHeader
+							panel={activeMobilePanel}
+							chatAvailable={hasMobileChatPanel}
+							bind:position={panelPosition}
+							draggable={!sideBySide}
+							onselect={openPanel}
+							ondrag={dragSheet}
+							ondragend={releaseSheet}
+						/>
+					{:else if hasMobileChecksPanel && hasMobileChatPanel}
 						<div class="shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-1">
 							<div class="grid grid-cols-2 gap-1" role="tablist" aria-label="Lecture panels">
 								<button
@@ -2925,8 +3122,10 @@
 					{/if}
 					{#if hasMobileChecksPanel && (!hasMobileChatPanel || activeMobilePanel === 'checks')}
 						<div
-							class="h-full min-h-0 flex-[0_1_auto] overflow-y-auto"
-							transition:slide={{ duration: prefersReducedMotion.current ? 0 : 250 }}
+							class="h-full min-h-0 flex-[0_1_auto] overflow-y-auto oa-mobile:overscroll-contain oa-mobile:pr-[var(--oa-inset-right,0px)] oa-mobile:pb-[var(--oa-inset-bottom,0px)]"
+							transition:slide={{
+								duration: compactPlayer || prefersReducedMotion.current ? 0 : 250
+							}}
 						>
 							{#if isCompleted && !canParticipate}
 								<LectureVideoCompletedView
@@ -2955,8 +3154,8 @@
 							{/if}
 						</div>
 					{/if}
-					{#if hasMobileChatPanel && (!hasMobileChecksPanel || activeMobilePanel === 'chat')}
-						<div class="min-h-0 flex-1">
+					{#if hasMobileChatPanel && (compactPlayer || !hasMobileChecksPanel || activeMobilePanel === 'chat')}
+						<div hidden={compactPlayer && activeMobilePanel === 'checks'} class="min-h-0 flex-1">
 							{@render chat?.(videoAtEnd)}
 						</div>
 					{/if}
@@ -2966,7 +3165,53 @@
 	</div>
 {/if}
 
+{#snippet landscapeActions()}
+	{#if hasMobileChatPanel}
+		<button
+			type="button"
+			class="flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-slate-700 shadow-md active:bg-sky-50"
+			onclick={(event) => {
+				event.stopPropagation();
+				openPanel('chat');
+			}}
+		>
+			<MessageDotsOutline class="size-5 text-slate-500" />
+			Chat
+		</button>
+	{/if}
+	<button
+		type="button"
+		class="flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-slate-700 shadow-md active:bg-sky-50"
+		onclick={(event) => {
+			event.stopPropagation();
+			openPanel('checks');
+		}}
+	>
+		<QuestionCircleOutline class="size-5 text-slate-500" />
+		Learning Checks
+	</button>
+{/snippet}
+
 <style>
+	.oa-sheet.settling {
+		transition:
+			top 320ms cubic-bezier(0.32, 0.72, 0, 1),
+			transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+	}
+
+	.oa-media-settling {
+		transition:
+			flex-basis 320ms cubic-bezier(0.32, 0.72, 0, 1),
+			padding 320ms cubic-bezier(0.32, 0.72, 0, 1);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.oa-sheet.settling,
+		.oa-media-settling {
+			transition: none;
+		}
+	}
+
 	.resizing-questions {
 		cursor: row-resize;
 		user-select: none;

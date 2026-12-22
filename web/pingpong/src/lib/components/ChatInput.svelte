@@ -22,6 +22,7 @@
 </script>
 
 <script lang="ts">
+	import { isOpenAccessPage } from '$lib/stores/openAccess';
 	import { createEventDispatcher } from 'svelte';
 	import { writable } from 'svelte/store';
 	import type { Writable } from 'svelte/store';
@@ -42,6 +43,7 @@
 	import type { FileUploadPurpose } from '$lib/api';
 	import {
 		ArrowUpOutline,
+		PaperPlaneOutline,
 		BanOutline,
 		CloseOutline,
 		CheckOutline,
@@ -308,17 +310,20 @@
 		(tooManyAttachments || tooManyFileSearchFiles || tooManyCodeInterpreterFiles) &&
 		tooManyVisionFiles;
 
-	const focusMessage = () => {
+	const isMobileLesson = () => isOpenAccessPage() && window.matchMedia('(width < 900px)').matches;
+
+	const focusMessage = (automatic = false) => {
 		if (!browser) {
 			return;
 		}
+		if (automatic && isMobileLesson()) return;
 		realRef?.focus();
 	};
 
-	export const focus = focusMessage;
+	export const focus = () => focusMessage();
 
 	$: if (!loading || !uploading) {
-		focusMessage();
+		focusMessage(true);
 	}
 
 	// Fix the height of the textarea to match the content.
@@ -337,7 +342,7 @@
 		ref.value = el.value;
 		messageLength = el.value.length;
 		const scrollHeight = ref.scrollHeight;
-		el.style.height = `${scrollHeight + 8}px`;
+		el.style.height = `${isMobileLesson() ? scrollHeight : scrollHeight + 8}px`;
 		if (scrollHeight > 80) {
 			containerRef.classList.toggle('rounded-[16px]', true);
 			containerRef.classList.toggle('rounded-full', false);
@@ -351,10 +356,10 @@
 	// native DOM elements, we need to wrap the textarea in a div and then
 	// access its child to imperatively focus it.
 	const init: Action<HTMLElement> = () => {
-		focusMessage();
+		focusMessage(true);
 		return {
 			update: () => {
-				focusMessage();
+				focusMessage(true);
 			}
 		};
 	};
@@ -461,7 +466,7 @@
 			revokedOptimisticVisionFiles = true;
 		};
 		$allFiles = [];
-		focusMessage();
+		focusMessage(true);
 		ref.value = '';
 		realRef.value = '';
 		messageLength = 0;
@@ -740,7 +745,7 @@
 		</div>
 	</div>
 	<div
-		class="relative z-20 flex flex-col items-stretch gap-2 rounded-2xl border border-melon bg-seasalt py-2.5 pr-3 pl-4 shadow-[0_0.25rem_1.25rem_rgba(254,184,175,0.15)] transition-all duration-200 focus-within:border-coral-pink focus-within:shadow-[0_0.25rem_1.25rem_rgba(253,148,134,0.25)] hover:border-coral-pink"
+		class="relative z-20 flex flex-col items-stretch gap-2 rounded-2xl border border-melon bg-seasalt py-2.5 pr-3 pl-4 shadow-[0_0.25rem_1.25rem_rgba(254,184,175,0.15)] transition-all duration-200 focus-within:border-coral-pink focus-within:shadow-[0_0.25rem_1.25rem_rgba(253,148,134,0.25)] hover:border-coral-pink oa-mobile:mr-11 oa-mobile:py-1.5 oa-mobile:pr-11 oa-mobile:pl-3.5 oa-mobile:shadow-none oa-mobile:focus-within:shadow-none"
 	>
 		<div class="flex flex-row gap-4" bind:this={containerRef}>
 			<textarea
@@ -748,7 +753,7 @@
 				id="message"
 				rows="1"
 				name="message"
-				class="mt-1 w-full resize-none border-none bg-transparent p-0 !outline-hidden focus:ring-0"
+				class="mt-1 w-full resize-none border-none bg-transparent p-0 !outline-hidden focus:ring-0 oa-mobile:max-h-[min(18dvh,6rem)]!"
 				placeholder={canSubmit && !groupArchived
 					? isUsingOlderAssistantVersion
 						? 'Start a new chat to continue.'
@@ -772,6 +777,7 @@
 				style={`max-height: ${maxHeight}px; font-size: 1rem; line-height: 1.5rem;`}></textarea>
 			<textarea
 				bind:this={ref}
+				class="oa-mobile:border-0 oa-mobile:p-0 oa-mobile:text-base"
 				style="position: absolute; visibility: hidden; height: 0px; left: -1000px; top: -1000px"
 			></textarea>
 			<div class="flex flex-row gap-1">
@@ -870,15 +876,18 @@
 						>
 					{/if}
 				{/if}
-				<div>
+				<div class="oa-mobile:absolute oa-mobile:-right-11 oa-mobile:bottom-0">
 					<Button
+						aria-label="Send message"
 						onclick={submit}
 						ontouchstart={submit}
 						onkeydown={maybeSubmit}
-						class={`${loading ? 'animate-pulse cursor-progress' : ''} h-8 w-8 bg-orange p-1 hover:bg-orange-dark `}
+						class={`${loading ? 'animate-pulse cursor-progress' : ''} h-8 w-8 bg-orange p-1 hover:bg-orange-dark oa-mobile:size-11 oa-mobile:bg-transparent oa-mobile:text-orange oa-mobile:hover:bg-transparent `}
 						disabled={uploading || loading || disabled || isUsingOlderAssistantVersion || overLimit}
 					>
-						<ArrowUpOutline class="h-6 w-6" />
+						<ArrowUpOutline class="h-6 w-6 oa-mobile:hidden" /><PaperPlaneOutline
+							class="hidden size-6 oa-mobile:block oa-mobile:rotate-90"
+						/>
 					</Button>
 				</div>
 			</div>

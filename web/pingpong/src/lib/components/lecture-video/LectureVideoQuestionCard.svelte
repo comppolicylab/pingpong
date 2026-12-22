@@ -65,7 +65,8 @@
 	}: Props = $props();
 
 	const showAnswerFeedback = false;
-	const cardClass = 'rounded-lg border border-slate-200 bg-white p-4';
+	const cardClass =
+		'rounded-lg border border-slate-200 bg-white p-4 oa-mobile:rounded-none oa-mobile:border-0 oa-mobile:px-1';
 	const questionLabelClass = 'text-xs font-semibold uppercase tracking-widest text-slate-400';
 	const questionTextClass = 'mt-1 text-sm font-medium text-slate-900';
 	const actionButtonClass =

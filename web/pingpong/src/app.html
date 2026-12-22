@@ -23,6 +23,9 @@
 				if (location.pathname.replace(/\/+$/, '') === '/lti/register') {
 					document.documentElement.classList.add('lti-register');
 				}
+				if (location.pathname.indexOf('/oa/') === 0) {
+					document.documentElement.classList.add('open-access');
+				}
 				var isLTIContext = !!params.get('lti_session') || !!sessionStorage.getItem('lti_session');
 				var isLTIAssistantLaunch =
 					isLTIContext &&
@@ -47,6 +50,20 @@
 			html.simple-view #loading-screen-spinner {
 				border-color: rgba(0, 0, 0, 0.1) !important;
 				border-top-color: #fc624d !important;
+			}
+			/* Safari tints its toolbar and landscape margins with these backgrounds. */
+			@media (width < 900px), ((height < 500px) and (pointer: coarse)) {
+				html.open-access body,
+				html.open-access #loading-screen {
+					background: #ffffff !important;
+				}
+				html.open-access #loading-screen img {
+					display: none !important;
+				}
+				html.open-access #loading-screen-spinner {
+					border-color: rgba(0, 0, 0, 0.1) !important;
+					border-top-color: #fc624d !important;
+				}
 			}
 			html.lti-register #app-shell {
 				margin-top: 0 !important;

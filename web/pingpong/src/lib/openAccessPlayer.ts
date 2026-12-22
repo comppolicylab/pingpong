@@ -3,6 +3,7 @@ import {
 	getOpenAccessSession,
 	isFatalOpenAccessError,
 	onOpenAccessError,
+	openAccessFullscreen,
 	setOpenAccessSession,
 	type OpenAccessSession
 } from '$lib/stores/openAccess';
@@ -101,6 +102,17 @@ export const startOpenAccessPlayer = async (
 		if (event.data?.type === `${MESSAGE_PREFIX}code` && typeof event.data.code === 'string') {
 			const session = await exchange(event.data.code);
 			if (session && !started) start(session);
+		} else if (event.data?.type === `${MESSAGE_PREFIX}fullscreen`) {
+			const active = event.data.active === true;
+			for (const side of ['left', 'right', 'bottom']) {
+				const inset = Number(event.data.insets?.[side]) || 0;
+				document.documentElement.style.setProperty(`--oa-inset-${side}`, `${inset}px`);
+			}
+			openAccessFullscreen.set(
+				event.data.available === true
+					? { active, toggle: () => post('fullscreen', { active: !active }) }
+					: null
+			);
 		}
 	};
 
@@ -133,5 +145,6 @@ export const startOpenAccessPlayer = async (
 		window.removeEventListener('online', onWake);
 		document.removeEventListener('visibilitychange', onWake);
 		onOpenAccessError(null);
+		openAccessFullscreen.set(null);
 	};
 };

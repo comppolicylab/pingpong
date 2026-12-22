@@ -5,6 +5,9 @@
 	import { Button, Tooltip, Avatar } from 'flowbite-svelte';
 	import {
 		RefreshOutline,
+		ListOutline,
+		LightbulbOutline,
+		QuestionCircleOutline,
 		ServerOutline,
 		MessageDotsOutline,
 		VolumeUpSolid,
@@ -399,10 +402,10 @@
 </script>
 
 <div
-	class="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl"
+	class="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl oa-mobile:rounded-none oa-mobile:border-0 oa-mobile:shadow-none"
 >
 	<div
-		class="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+		class="min-h-0 flex-1 overflow-y-auto px-4 py-4 oa-mobile:overscroll-contain oa-mobile:py-3 oa-mobile:pr-[calc(0.875rem+var(--oa-inset-right,0px))] oa-mobile:pl-3.5"
 		bind:this={messagesContainer}
 		use:scroll={{
 			messages: displayMessages,
@@ -419,31 +422,44 @@
 			</div>
 		{/if}
 		{#if !canFetchMore && displayMessages.length === 0}
-			<div class="flex h-full min-h-48 items-center justify-center px-4 py-8">
-				<div class="flex w-full max-w-sm flex-col items-center text-center">
+			<div
+				class="flex h-full min-h-48 items-center justify-center px-4 py-8 oa-mobile:min-h-0 oa-mobile:overflow-y-auto oa-mobile:p-0"
+			>
+				<div
+					class="flex w-full max-w-sm flex-col items-center text-center oa-mobile:max-w-none oa-mobile:self-start"
+				>
 					<div
-						class="mb-3 flex size-12 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400"
+						class="mb-3 flex size-12 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 oa-mobile:hidden"
 					>
 						<MessageDotsOutline class="size-6" />
 					</div>
-					<h2 class="text-sm font-semibold text-slate-900">Ask about this lecture</h2>
-					<p class="mt-1 text-sm text-slate-500">Try a starter question or type your own.</p>
+					<h2 class="text-sm font-semibold text-slate-900 oa-mobile:hidden">
+						Ask about this lecture
+					</h2>
+					<p class="mt-1 text-sm text-slate-500 oa-mobile:hidden">
+						Try a starter question or type your own.
+					</p>
 					{#if canShowStarterQuestions}
 						<div
-							class="mt-4 flex w-full flex-col gap-1.5"
+							class="mt-4 flex w-full flex-col gap-1.5 oa-mobile:mt-0 oa-mobile:gap-2"
 							role="group"
 							aria-label="Starter questions"
 						>
-							{#each starterQuestions as question (question)}
+							{#each starterQuestions as question, index (question)}
 								<button
 									type="button"
-									class="group flex w-full items-center justify-between gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-left text-sm text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+									class="group flex w-full items-center justify-between gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-left text-sm text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 oa-mobile:min-h-13 oa-mobile:justify-start oa-mobile:gap-3 oa-mobile:rounded-2xl"
 									disabled={!canSubmitChatText}
 									onclick={() => submitChatText(question)}
 								>
+									<span class="hidden shrink-0 text-slate-500 oa-mobile:block" aria-hidden="true">
+										{#if index === 0}<ListOutline class="size-5" />
+										{:else if index === 1}<LightbulbOutline class="size-5" />
+										{:else}<QuestionCircleOutline class="size-5" />{/if}
+									</span>
 									<span>{question}</span>
 									<ReplyOutline
-										class="size-3.5 shrink-0 -scale-x-100 text-slate-400 transition group-hover:text-sky-600"
+										class="size-3.5 shrink-0 -scale-x-100 text-slate-400 transition group-hover:text-sky-600 oa-mobile:hidden"
 										aria-hidden="true"
 									/>
 								</button>
@@ -485,18 +501,24 @@
 			{/if}
 			<div
 				class="mx-auto flex max-w-4xl gap-x-3 py-4 {checkAttemptId
-					? `border-x border-slate-200 bg-slate-100 px-3 ${checkStarts ? 'rounded-t-2xl border-t pt-6' : ''} ${checkEnds ? 'rounded-b-2xl border-b pb-6' : ''}`
-					: 'px-2'}"
+					? `border-x border-slate-200 bg-slate-100 px-3 oa-mobile:px-3.5 oa-mobile:[&_.markdown_p:last-child]:mb-0! ${checkStarts ? 'rounded-t-2xl border-t pt-6' : 'oa-mobile:pt-2'} ${checkEnds ? 'rounded-b-2xl border-b pb-6' : 'oa-mobile:pb-2'}`
+					: 'px-2 oa-mobile:px-0 oa-mobile:py-2'}"
 			>
-				<div class="shrink-0">
+				<div class="shrink-0 oa-mobile:hidden">
 					{#if message.data.role === 'user'}
 						<Avatar size="sm" src={getImage(message.data)} />
 					{:else}
 						<AssistantAvatar src={assistantIconSrc} size={8} showFallback />
 					{/if}
 				</div>
-				<div class="w-full max-w-full">
-					<div class="mt-1 mb-2 flex flex-wrap items-center gap-2 font-semibold text-blue-dark-40">
+				<div
+					class="w-full max-w-full oa-mobile:min-w-0 {message.data.role === 'user'
+						? `${checkAttemptId ? 'oa-mobile:bg-white' : 'oa-mobile:bg-slate-100'} oa-mobile:ml-auto oa-mobile:w-fit oa-mobile:max-w-[88%] oa-mobile:rounded-2xl oa-mobile:px-3.5 oa-mobile:py-2 oa-mobile:[&_.markdown_p:last-child]:mb-0!`
+						: ''}"
+				>
+					<div
+						class="mt-1 mb-2 flex flex-wrap items-center gap-2 font-semibold text-blue-dark-40 oa-mobile:sr-only"
+					>
 						<span class="flex items-center gap-2">{getName(message.data)}</span>
 						<span
 							class="ml-1 text-xs font-normal text-gray-500 hover:underline"
@@ -619,14 +641,14 @@
 					{#each [{ key: message.data.id, suggestions: getVisibleFollowupSuggestions(message) }] as followupGroup (followupGroup.key)}
 						{#if followupGroup.suggestions.length > 0}
 							<div
-								class="mt-1 flex flex-col items-stretch"
+								class="mt-1 flex flex-col items-stretch oa-mobile:-mx-3.5 oa-mobile:[scrollbar-width:none] oa-mobile:flex-row oa-mobile:gap-2 oa-mobile:overflow-x-auto oa-mobile:px-3.5 oa-mobile:py-2"
 								role="group"
 								aria-label="Suggested follow-up responses"
 							>
 								{#each followupGroup.suggestions as suggestion, i (i)}
 									<button
 										type="button"
-										class="group flex items-center gap-1.5 py-1.5 text-left text-sm text-gray-500 transition hover:text-gray-700 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 {i >
+										class="group flex items-center gap-1.5 py-1.5 text-left text-sm text-gray-500 transition hover:text-gray-700 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 oa-mobile:max-w-[85%] oa-mobile:shrink-0 oa-mobile:rounded-2xl oa-mobile:border oa-mobile:border-slate-200 oa-mobile:px-3.5 oa-mobile:text-slate-700 {i >
 										0
 											? 'border-t border-gray-200'
 											: ''}"
@@ -634,7 +656,7 @@
 										onclick={() => submitChatText(suggestion)}
 									>
 										<ReplyOutline
-											class="h-3.5 w-3.5 shrink-0 -scale-x-100 text-gray-400 transition group-hover:text-gray-700"
+											class="h-3.5 w-3.5 shrink-0 -scale-x-100 text-gray-400 transition group-hover:text-gray-700 oa-mobile:hidden"
 											aria-hidden="true"
 										/>
 										<span>{suggestion}</span>
@@ -701,7 +723,11 @@
 		{/if}
 	</div>
 	{#if showInput}
-		<div class="border-t border-slate-200 px-4 pt-1 pb-3 {activeCheck ? 'bg-slate-100' : ''}">
+		<div
+			class="border-t border-slate-200 px-4 pt-1 pb-3 oa-mobile:border-0 oa-mobile:pt-1 oa-mobile:pr-[calc(0.625rem+var(--oa-inset-right,0px))] oa-mobile:pb-[max(0.75rem,var(--oa-inset-bottom,0px))] oa-mobile:pl-2.5 {activeCheck
+				? 'bg-slate-100 oa-mobile:pt-2'
+				: ''}"
+		>
 			{#if activeCheck}
 				<div
 					class="mx-auto flex w-full max-w-4xl items-center justify-between gap-2 px-1 pt-1 pb-1"
@@ -721,11 +747,20 @@
 					{/if}
 				</div>
 			{/if}
+			{#if !activeCheck}
+				<p
+					class="hidden pb-1.5 text-center text-xs text-slate-500 oa-mobile:block [@media(height<240px)]:hidden! [@media(height<500px)_and_(width>=560px)]:text-[0.6875rem]"
+				>
+					Assistants can make mistakes. Check important info.
+				</p>
+			{/if}
 			<div class="relative mx-auto flex w-full max-w-4xl flex-col">
 				{#if ttsAvailable && !activeCheck}
-					<div class="flex items-center justify-end gap-2 px-1 pb-1">
+					<div
+						class="flex items-center justify-end gap-2 px-1 pb-1 oa-mobile:absolute oa-mobile:right-11 oa-mobile:bottom-0 oa-mobile:z-30 oa-mobile:p-0"
+					>
 						<button
-							class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-colors {ttsMuted
+							class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-colors oa-mobile:size-11 oa-mobile:justify-center oa-mobile:bg-transparent {ttsMuted
 								? 'bg-gray-100 text-gray-500'
 								: 'bg-sky-50 text-sky-600'}"
 							onclick={() => {
@@ -734,11 +769,11 @@
 							title={ttsMuted ? 'Unmute voice' : 'Mute voice'}
 						>
 							{#if ttsMuted}
-								<VolumeMuteSolid class="h-3.5 w-3.5" />
-								<span>Muted</span>
+								<VolumeMuteSolid class="h-3.5 w-3.5 oa-mobile:size-5" />
+								<span class="oa-mobile:sr-only">Muted</span>
 							{:else}
-								<VolumeUpSolid class="h-3.5 w-3.5" />
-								<span>{ttsPlaying ? 'Speaking' : 'Voice on'}</span>
+								<VolumeUpSolid class="h-3.5 w-3.5 oa-mobile:size-5" />
+								<span class="oa-mobile:sr-only">{ttsPlaying ? 'Speaking' : 'Voice on'}</span>
 							{/if}
 						</button>
 					</div>
