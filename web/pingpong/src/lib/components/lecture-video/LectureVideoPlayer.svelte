@@ -20,6 +20,7 @@
 		VolumeMuteSolid
 	} from 'flowbite-svelte-icons';
 	import { browser } from '$app/environment';
+	import { isOpenAccessPage } from '$lib/stores/openAccess';
 	import LectureVideoControlButton from '$lib/components/lecture-video/LectureVideoControlButton.svelte';
 	import {
 		audioPlaylistSegmentIndexAtOffset,
@@ -161,6 +162,10 @@
 		visualQuestionBoundaryMs = null,
 		visual = undefined,
 		fullscreenTarget = null,
+		hostFullscreen = null,
+		landscape = false,
+		actions = undefined,
+		actionsPinned = false,
 		languages = [],
 		languageCode = null,
 		onlanguagechange
@@ -211,6 +216,10 @@
 		visualQuestionBoundaryMs?: number | null;
 		visual?: Snippet<[number, boolean, HTMLMediaElement | null, number | null, number]>;
 		fullscreenTarget?: HTMLElement | null;
+		hostFullscreen?: { active: boolean; toggle: () => void } | null;
+		landscape?: boolean;
+		actions?: Snippet;
+		actionsPinned?: boolean;
 	} = $props();
 
 	let showControls = $state(false);
@@ -218,6 +227,7 @@
 	let durationMs = $state(0);
 	let hoveringLockedSeek = $state(false);
 	let pointerInsidePlayer = $state(false);
+	let touchPress: { controlsWereVisible: boolean } | null = null;
 	let startedPlaybackOnce = $state(false);
 	let condensedMarkerMode = $state(false);
 	let condensedMarkerIds: number[] = $state([]);
@@ -275,12 +285,14 @@
 	let playbackSpeedButtonElement: HTMLButtonElement | null = $state(null);
 	let playbackSpeedMenuElement: HTMLDivElement | null = $state(null);
 	let activeCaptionLines: string[] = $state([]);
-	let isFullscreen = $state(false);
+	let isNativeFullscreen = $state(false);
+	let isFullscreen = $derived(hostFullscreen?.active ?? isNativeFullscreen);
 	let isFullscreenSupported = $derived(
-		browser &&
-			document.fullscreenEnabled &&
-			fullscreenTarget !== null &&
-			'requestFullscreen' in fullscreenTarget
+		hostFullscreen !== null ||
+			(browser &&
+				document.fullscreenEnabled &&
+				fullscreenTarget !== null &&
+				'requestFullscreen' in fullscreenTarget)
 	);
 	let playbackRatePolicy: PlaybackRatePolicy | null = $derived.by(() => {
 		if (
@@ -688,6 +700,10 @@
 	}
 
 	function toggleFullscreen() {
+		if (hostFullscreen) {
+			hostFullscreen.toggle();
+			return;
+		}
 		if (!isFullscreenSupported || typeof document === 'undefined' || !fullscreenTarget) return;
 
 		// check this rather than `isFullscreen` because `document.fullscreenElement` is
@@ -899,7 +915,7 @@
 	$effect(() => {
 		if (typeof document === 'undefined') return;
 		const onFullscreenChange = () => {
-			isFullscreen = document.fullscreenElement === fullscreenTarget;
+			isNativeFullscreen = document.fullscreenElement === fullscreenTarget;
 		};
 		document.addEventListener('fullscreenchange', onFullscreenChange);
 		return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
@@ -1346,7 +1362,18 @@
 			startPlaybackFromUserGesture();
 			return;
 		}
+		if (touchPress && startedPlaybackOnce && !endedPlayback) {
+			showControls = !touchPress.controlsWereVisible;
+			return;
+		}
 		togglePlayPause();
+	}
+
+	function handlePointerDown(event: PointerEvent) {
+		touchPress =
+			event.pointerType === 'touch' && isOpenAccessPage()
+				? { controlsWereVisible: visibleControls }
+				: null;
 	}
 
 	function startPlaybackFromUserGesture() {
@@ -1524,6 +1551,7 @@
 	}
 
 	function handleSeekHover(event: MouseEvent) {
+		if (touchPress) return;
 		const track = event.currentTarget;
 		if (!(track instanceof HTMLDivElement)) {
 			hoveringLockedSeek = false;
@@ -1706,7 +1734,7 @@
 
 	function handleMouseEnter() {
 		if (disabled) return;
-		pointerInsidePlayer = true;
+		pointerInsidePlayer = !touchPress;
 		showControls = true;
 		scheduleHide();
 	}
@@ -1852,10 +1880,11 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={playerContainerElement}
-	class="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-black"
+	class="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-black oa-mobile:rounded-none oa-mobile:border-0 oa-mobile:bg-white"
 	class:aspect-video={measuredMediaAspectRatio == null}
 	style:aspect-ratio={measuredMediaAspectRatio ? String(measuredMediaAspectRatio) : undefined}
 	onkeydown={handleKeydown}
+	onpointerdowncapture={handlePointerDown}
 	onmousemove={handleMouseMove}
 	onmouseenter={handleMouseEnter}
 	onmouseleave={handleMouseLeave}
@@ -1968,23 +1997,25 @@
 	{#if manualPlaybackPrompt}
 		<div class="absolute inset-0 z-10 flex items-center justify-center px-6">
 			<button
-				class="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-2xl backdrop-blur-md transition duration-150 hover:scale-105 hover:bg-black/70"
+				class="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-2xl backdrop-blur-md transition duration-150 hover:scale-105 hover:bg-black/70 oa-mobile:size-16"
 				onclick={(event: MouseEvent) => {
 					event.stopPropagation();
 					startPlaybackFromUserGesture();
 				}}
 				aria-label="Play lecture video"
 			>
-				<PlaySolid class="size-11 translate-x-0.5 text-white" />
+				<PlaySolid class="size-11 translate-x-0.5 text-white oa-mobile:size-8" />
 			</button>
 		</div>
 	{/if}
 
-	{#if !disabled && visibleControls && subtitleText == null}
+	{#if !disabled && visibleControls && (subtitleText == null || landscape)}
 		<div
-			class="pointer-events-none absolute inset-x-0 top-4 z-[11] hidden justify-center px-4 sm:flex"
+			class="pointer-events-none absolute inset-x-0 top-4 z-[11] hidden justify-center px-4 sm:flex oa-mobile:top-1 oa-mobile:justify-start oa-mobile:pr-48 oa-mobile:pl-0"
 		>
-			<div class="pointer-events-auto rounded-full bg-black/30 p-1">
+			<div
+				class="pointer-events-auto rounded-full bg-black/30 p-1 oa-mobile:min-w-0 oa-mobile:bg-transparent"
+			>
 				<div
 					class="flex h-8 items-center rounded-full px-3 text-sm font-medium text-white"
 					style={OVERLAY_TEXT_SHADOW}
@@ -1995,14 +2026,23 @@
 		</div>
 	{/if}
 
+	{#if actions && (visibleControls || manualPlaybackPrompt || actionsPinned)}
+		<div class="absolute bottom-2 left-3 z-20 flex gap-2">
+			{@render actions()}
+		</div>
+	{/if}
+
 	{#if (!disabled || questionPendingControls) && !manualPlaybackPrompt}
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-200 ease-out select-none"
+			class="pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-200 ease-out select-none oa-mobile:top-0 oa-mobile:flex oa-mobile:flex-col oa-mobile:justify-end oa-mobile:bg-black/45 oa-mobile:transition-[opacity,visibility] {questionPendingControls &&
+			disabled
+				? 'oa-mobile:hidden'
+				: ''} {visibleControls ? '' : 'oa-mobile:invisible'}"
 			style="opacity: {visibleControls ? 1 : 0};"
 		>
-			<div class="px-4 pt-10">
+			<div class="px-4 pt-10 oa-mobile:px-3 oa-mobile:pt-0 {actions ? 'oa-mobile:pb-12' : ''}">
 				<div
-					class="pointer-events-none relative mb-1 transition-all duration-200 ease-out"
+					class="pointer-events-none relative mb-1 transition-all duration-200 ease-out oa-mobile:hidden"
 					style="opacity: {knowledgeChecksVisible
 						? 1
 						: 0}; transform: translateY({knowledgeChecksVisible ? 0 : 6}px);"
@@ -2169,10 +2209,13 @@
 				</div>
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<div class="pointer-events-auto cursor-default pb-4" onclick={(e) => e.stopPropagation()}>
+				<div
+					class="pointer-events-auto cursor-default pb-4 oa-mobile:flex oa-mobile:flex-col-reverse oa-mobile:pb-0"
+					onclick={(e) => e.stopPropagation()}
+				>
 					<div
 						bind:clientWidth={trackWidth}
-						class="pointer-events-auto relative py-2 {hoveringLockedSeek
+						class="pointer-events-auto relative touch-none py-2 {hoveringLockedSeek
 							? 'cursor-not-allowed'
 							: 'cursor-pointer'}"
 						onclick={(event: MouseEvent) => {
@@ -2278,10 +2321,13 @@
 							{/if}
 						</div>
 					</div>
-					<div class="relative mt-1.5 flex items-center gap-2">
+					<div
+						class="relative mt-1.5 flex items-center gap-2 oa-mobile:static oa-mobile:mt-0 oa-mobile:gap-0"
+					>
 						<LectureVideoControlButton
 							label={endedPlayback ? 'Restart' : paused ? 'Play' : 'Pause'}
 							locked={questionControlsLocked}
+							class="oa-mobile:absolute oa-mobile:top-1/2 oa-mobile:left-1/2 oa-mobile:-translate-1/2 oa-mobile:bg-black/40"
 							onclick={togglePlayPause}
 						>
 							{#if endedPlayback}
@@ -2322,7 +2368,7 @@
 						</div>
 						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<div
-							class="relative shrink-0 rounded-full bg-black/30 p-1 {questionControlsLocked
+							class="relative shrink-0 rounded-full bg-black/30 p-1 oa-mobile:bg-transparent oa-mobile:p-0 {questionControlsLocked
 								? 'pointer-events-none invisible'
 								: 'pointer-events-auto'}"
 							onmouseenter={() => {
@@ -2338,7 +2384,7 @@
 								class="flex h-8 items-center rounded-full transition-colors duration-200 ease-out hover:bg-white/10"
 							>
 								<button
-									class="flex h-8 w-8 shrink-0 items-center justify-center text-white"
+									class="flex h-8 w-8 shrink-0 items-center justify-center text-white oa-mobile:size-10"
 									onclick={(e: MouseEvent) => {
 										e.stopPropagation();
 										toggleMute();
@@ -2354,7 +2400,7 @@
 									{/if}
 								</button>
 								<div
-									class="flex h-8 items-center overflow-hidden transition-all duration-200 ease-out"
+									class="flex h-8 items-center overflow-hidden transition-all duration-200 ease-out oa-mobile:hidden"
 									style="width: {showVolumeSlider || draggingVolume
 										? `${VOLUME_SLIDER_EXPANDED_WIDTH_PX}px`
 										: '0px'};"
@@ -2391,12 +2437,12 @@
 							</div>
 						</div>
 						<div
-							class="shrink-0 rounded-full bg-black/30 p-1 {questionControlsLocked
+							class="shrink-0 rounded-full bg-black/30 p-1 oa-mobile:bg-transparent oa-mobile:p-0 {questionControlsLocked
 								? 'pointer-events-none invisible'
 								: 'pointer-events-auto'}"
 						>
 							<button
-								class="flex h-8 items-center rounded-full px-3 text-sm font-medium text-white tabular-nums hover:bg-white/10"
+								class="flex h-8 items-center rounded-full px-3 text-sm font-medium text-white tabular-nums hover:bg-white/10 oa-mobile:h-10 oa-mobile:px-1"
 								style={`transition: background-color 0.2s; ${OVERLAY_TEXT_SHADOW}`}
 								onclick={(e: MouseEvent) => {
 									e.stopPropagation();
@@ -2409,11 +2455,11 @@
 						</div>
 						{#if !questionControlsLocked || isFullscreenSupported || captionsAvailable}
 							<div
-								class="relative ml-auto flex shrink-0 items-center gap-1 rounded-full bg-black/30 p-1"
+								class="relative ml-auto flex shrink-0 items-center gap-1 rounded-full bg-black/30 p-1 oa-mobile:absolute oa-mobile:top-1 oa-mobile:right-1 oa-mobile:bg-transparent"
 							>
 								{#if languageSwitchAvailable}
 									<div
-										class="relative flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10"
+										class="relative flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 oa-mobile:size-10"
 									>
 										<LanguageOutline class="size-5 text-white" />
 										<select
@@ -2432,7 +2478,7 @@
 								{/if}
 								{#if captionsAvailable}
 									<button
-										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 {captionsEnabled
+										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 oa-mobile:size-10 {captionsEnabled
 											? 'bg-white/15'
 											: ''}"
 										onclick={(event: MouseEvent) => {
@@ -2453,7 +2499,7 @@
 								{#if playbackRatePolicy && !questionControlsLocked}
 									<button
 										bind:this={playbackSpeedButtonElement}
-										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 {showPlaybackSpeedMenu
+										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 oa-mobile:size-10 {showPlaybackSpeedMenu
 											? 'bg-white/15'
 											: ''}"
 										onclick={(event: MouseEvent) => {
@@ -2470,7 +2516,7 @@
 									{#if showPlaybackSpeedMenu}
 										<div
 											bind:this={playbackSpeedMenuElement}
-											class="pointer-events-auto absolute right-0 bottom-12 z-30 w-60 max-w-[calc(100vw-3rem)] rounded-xl bg-black/45 p-2 text-white shadow-lg backdrop-blur-sm sm:bottom-20 sm:w-64 sm:p-3"
+											class="pointer-events-auto absolute right-0 bottom-12 z-30 w-60 max-w-[calc(100vw-3rem)] rounded-xl bg-black/45 p-2 text-white shadow-lg backdrop-blur-sm sm:bottom-20 sm:w-64 sm:p-3 oa-mobile:top-11 oa-mobile:bottom-auto oa-mobile:bg-black/80"
 											role="dialog"
 											aria-label="Playback speed"
 											tabindex={-1}
@@ -2546,7 +2592,7 @@
 								{/if}
 								{#if isFullscreenSupported}
 									<button
-										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10"
+										class="flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 oa-mobile:size-10"
 										onclick={(event: MouseEvent) => {
 											event.stopPropagation();
 											toggleFullscreen();
@@ -2575,7 +2621,9 @@
 	<div
 		onintrostart={() => (subtitlesExpanded = false)}
 		onintroend={() => (subtitlesExpanded = true)}
-		class="-mb-3 flex h-[calc(3lh+0.5rem)] flex-col overflow-y-auto px-3 py-1 text-center text-sm leading-[1.4] font-medium text-slate-700 sm:text-base"
+		class="-mb-3 flex h-[calc(3lh+0.5rem)] flex-col overflow-y-auto px-3 py-1 text-center text-sm leading-[1.4] font-medium text-slate-700 sm:text-base oa-mobile:mb-0 oa-mobile:text-sm {landscape
+			? 'oa-mobile:h-14 oa-mobile:pb-3'
+			: 'oa-mobile:h-12'}"
 		tabindex={0}
 		role="region"
 		aria-label="Lecture captions"

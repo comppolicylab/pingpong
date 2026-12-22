@@ -7,6 +7,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant lti-compact (@media (max-height: 750px));
 
+@custom-variant oa-mobile {
+	@media (width < 900px), ((height < 500px) and (pointer: coarse)) {
+		&:is(.oa-player *) {
+			@slot;
+		}
+	}
+}
+
 @theme {
 	--default-ring-width: 3px;
 	--default-ring-color: var(--color-blue-500);

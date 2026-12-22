@@ -31,7 +31,7 @@
 		: 'pointer-events-auto'} {className}"
 >
 	<button
-		class="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 {active
+		class="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 oa-mobile:size-12 {active
 			? 'bg-white/15'
 			: ''}"
 		style="transition: background-color 0.2s;"
