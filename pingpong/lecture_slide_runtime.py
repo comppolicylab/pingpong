@@ -116,6 +116,42 @@ def _remap_offset(
     return new_start + round(fraction * (new_end - new_start))
 
 
+def realign_slide_context(
+    context: schemas.LectureSlideContextV5, deck: models.LectureSlideDeck
+) -> bool:
+    """Retime a parsed context in place when narration changes on the same slides."""
+    old = [
+        (slide.slide_position, slide.start_offset_ms, slide.end_offset_ms)
+        for slide in context.slides
+        if slide.start_offset_ms is not None and slide.end_offset_ms is not None
+    ]
+    new = _timeline(deck.pages)
+    if not old or old == new:
+        return False
+    if [p for p, _, _ in old] != [p for p, _, _ in new]:
+        return False
+
+    for timeline in (old, new):
+        previous_end = 0
+        for _, start, end in timeline:
+            if start != previous_end or end <= start:
+                return False
+            previous_end = end
+
+    # A moment can span several slides. Map each boundary on its own slide.
+    for moment in context.moment_contexts:
+        moment.start_offset_ms = _remap_offset(old, new, moment.start_offset_ms)
+        moment.center_offset_ms = _remap_offset(old, new, moment.center_offset_ms)
+        moment.end_offset_ms = _remap_offset(old, new, moment.end_offset_ms)
+    for checkpoint in context.summary_checkpoints:
+        checkpoint.end_offset_ms = _remap_offset(old, new, checkpoint.end_offset_ms)
+    ranges = {position: (start, end) for position, start, end in new}
+    for slide in context.slides:
+        if slide.slide_position in ranges:
+            slide.start_offset_ms, slide.end_offset_ms = ranges[slide.slide_position]
+    return True
+
+
 def to_source_offset(thread: models.Thread, offset_ms: int) -> int:
     deck = thread.lecture_slide_deck
     if deck is None or usable_lecture_slide_translation(thread) is None:

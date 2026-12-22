@@ -63,7 +63,9 @@ def lecture_slide_context_v5_from_model(
 ) -> schemas.LectureSlideContextV5 | None:
     if deck.context_version != 5 or deck.context_data is None:
         return None
-    return _V5_CONTEXT_ADAPTER.validate_python(deck.context_data)
+    context = _V5_CONTEXT_ADAPTER.validate_python(deck.context_data)
+    lecture_slide_runtime.realign_slide_context(context, deck)
+    return context
 
 
 def transcript_from_model(

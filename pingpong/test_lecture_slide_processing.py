@@ -3729,8 +3729,16 @@ async def test_synthesize_slide_audio_deletes_uploaded_audio_when_db_lookup_rais
 
 
 async def test_persist_slide_audio_timings_offsets_words(db):
-    await _create_class_and_deck(db)
+    await _create_class_and_deck(db, slide_count=2)
     async with db.async_session() as session:
+        deck = await session.get(models.LectureSlideDeck, 1)
+        deck.context_version = 5
+        deck.context_data = {
+            **schemas.LectureSlideContextV5(
+                **_generated_slide_context_kwargs()
+            ).model_dump(),
+            "extra": "preserved",
+        }
         pages = [
             models.LectureSlidePage(lecture_slide_deck_id=1, position=0),
             models.LectureSlidePage(lecture_slide_deck_id=1, position=1),
@@ -3794,6 +3802,12 @@ async def test_persist_slide_audio_timings_offsets_words(db):
         )
         assert deck is not None
         assert deck.total_duration_ms == 3000
+        assert deck.context_data["extra"] == "preserved"
+        assert deck.context_data["slides"][1]["start_offset_ms"] == 1000
+        assert deck.context_data["summary_checkpoints"][1]["end_offset_ms"] == 3000
+        moment = deck.context_data["moment_contexts"][0]
+        assert moment["center_offset_ms"] == 1000
+        assert moment["end_offset_ms"] == 2429
         assert [page.start_offset_ms for page in deck.pages] == [0, 1000]
         assert [page.end_offset_ms for page in deck.pages] == [1000, 3000]
         assert deck.transcript_data is not None

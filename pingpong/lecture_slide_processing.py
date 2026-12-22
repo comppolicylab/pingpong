@@ -42,7 +42,7 @@ from sqlalchemy.orm import selectinload, undefer
 
 import pingpong.models as models
 import pingpong.schemas as schemas
-from pingpong import lecture_slide_service
+from pingpong import lecture_slide_runtime, lecture_slide_service
 from pingpong import lecture_video_processing
 from pingpong.ai import get_openai_client_by_class_id
 from pingpong.caption_text import caption_token_spans
@@ -4469,6 +4469,18 @@ async def _persist_slide_audio_timings(
             current_offset_ms += duration_ms
 
         deck.total_duration_ms = current_offset_ms
+        try:
+            context = _validated_existing_slide_context_v5(deck)
+        except ValidationError:
+            logger.warning("Skipping invalid slide context for deck %s", deck.id)
+        else:
+            if context is not None and lecture_slide_runtime.realign_slide_context(
+                context, deck
+            ):
+                deck.context_data = {
+                    **(deck.context_data or {}),
+                    **context.model_dump(),
+                }
         transcript_data = transcript_data_from_words(words)
         if deck.transcript_data != transcript_data:
             # Captions must be rebuilt even when the underlying audio is reused.
@@ -5904,6 +5916,7 @@ async def _persist_slide_manifest(
                 existing_context_v5 = None
 
         if context_v5 is not None:
+            lecture_slide_runtime.realign_slide_context(context_v5, deck)
             deck.context_data = context_v5.model_dump()
             deck.context_version = 5
             deck.lecture_slide_chat_available = True
