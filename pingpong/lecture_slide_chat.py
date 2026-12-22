@@ -452,13 +452,16 @@ def _build_context_text(
 def _select_summary_checkpoint_v5(
     checkpoints: list[schemas.LectureSlideContextSummaryCheckpointV5],
     furthest_offset_ms: int,
+    furthest_slide_position: int | None,
 ) -> schemas.LectureSlideContextSummaryCheckpointV5 | None:
+    if furthest_slide_position is None:
+        return None
     selected = None
     for checkpoint in checkpoints:
-        if checkpoint.end_offset_ms <= furthest_offset_ms:
-            selected = checkpoint
-        else:
+        if checkpoint.end_offset_ms > furthest_offset_ms:
             break
+        if checkpoint.end_slide_position <= furthest_slide_position:
+            selected = checkpoint
     return selected
 
 
@@ -564,10 +567,6 @@ def _build_context_text_v5(
     deck = thread.lecture_slide_deck
     current_question = _get_current_question(thread, state)
     furthest_offset_ms = max(furthest_offset_ms, playback_position_ms, 0)
-    summary_checkpoint = _select_summary_checkpoint_v5(
-        context.summary_checkpoints,
-        furthest_offset_ms,
-    )
     moment_context = _select_moment_context_v5(
         context.moment_contexts,
         playback_position_ms,
@@ -585,8 +584,9 @@ def _build_context_text_v5(
         )
     if current_slide_position is None and moment_context is not None:
         current_slide_position = moment_context.slide_position
-    if furthest_slide_position is None and summary_checkpoint is not None:
-        furthest_slide_position = summary_checkpoint.end_slide_position
+    summary_checkpoint = _select_summary_checkpoint_v5(
+        context.summary_checkpoints, furthest_offset_ms, furthest_slide_position
+    )
 
     slides_by_position = _slide_context_by_position(context)
     current_slide_context = (
