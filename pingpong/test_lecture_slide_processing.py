@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from pingpong import lecture_slide_processing, lecture_slide_service, models, schemas
 from pingpong.config import config
+from pingpong.migrations.m22_realign_slide_context import backfill_slide_context
 from pingpong.now import utcnow
 
 pytestmark = pytest.mark.asyncio
@@ -3726,6 +3727,43 @@ async def test_synthesize_slide_audio_deletes_uploaded_audio_when_db_lookup_rais
         await lecture_slide_processing._synthesize_slide_audio(run_id, "lease", 1)
 
     assert deleted_keys
+
+
+async def test_backfill_slide_context_is_scoped_and_idempotent(db):
+    async with db.async_session() as session:
+        session.add(models.Class(id=1, name="Slide Class", api_key="sk-test"))
+        for deck_id in (1, 2):
+            deck = _deck(
+                deck_id=deck_id,
+                slide_count=2,
+                status=schemas.LectureSlideDeckStatus.READY,
+            )
+            deck.context_version = 5
+            deck.context_data = schemas.LectureSlideContextV5(
+                **_generated_slide_context_kwargs()
+            ).model_dump()
+            deck.pages = [
+                models.LectureSlidePage(
+                    position=0, start_offset_ms=0, end_offset_ms=1000
+                ),
+                models.LectureSlidePage(
+                    position=1, start_offset_ms=1000, end_offset_ms=3000
+                ),
+            ]
+            session.add(deck)
+        await session.commit()
+
+        assert await backfill_slide_context(session) == 2
+        assert await backfill_slide_context(session, deck_id=1, apply=True) == 1
+        assert await backfill_slide_context(session, apply=True) == 1
+        assert await backfill_slide_context(session, apply=True) == 0
+
+    async with db.async_session() as session:
+        saved = await models.LectureSlideDeck.get_by_id_with_processing_context(
+            session, 1
+        )
+        assert saved.context_data["moment_contexts"][0]["center_offset_ms"] == 1000
+        assert saved.context_data["summary_checkpoints"][1]["end_offset_ms"] == 3000
 
 
 async def test_persist_slide_audio_timings_offsets_words(db):

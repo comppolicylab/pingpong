@@ -4469,18 +4469,7 @@ async def _persist_slide_audio_timings(
             current_offset_ms += duration_ms
 
         deck.total_duration_ms = current_offset_ms
-        try:
-            context = _validated_existing_slide_context_v5(deck)
-        except ValidationError:
-            logger.warning("Skipping invalid slide context for deck %s", deck.id)
-        else:
-            if context is not None and lecture_slide_runtime.realign_slide_context(
-                context, deck
-            ):
-                deck.context_data = {
-                    **(deck.context_data or {}),
-                    **context.model_dump(),
-                }
+        realign_stored_slide_context(deck)
         transcript_data = transcript_data_from_words(words)
         if deck.transcript_data != transcript_data:
             # Captions must be rebuilt even when the underlying audio is reused.
@@ -5014,6 +5003,20 @@ def _validated_slide_context_v5(
             ],
         }
     )
+
+
+def realign_stored_slide_context(deck: models.LectureSlideDeck) -> bool:
+    try:
+        context = _validated_existing_slide_context_v5(deck)
+    except ValidationError:
+        logger.warning("Skipping invalid slide context for deck %s", deck.id)
+        return False
+    if context is None or not lecture_slide_runtime.realign_slide_context(
+        context, deck
+    ):
+        return False
+    deck.context_data = {**(deck.context_data or {}), **context.model_dump()}
+    return True
 
 
 def _validated_existing_slide_context_v5(

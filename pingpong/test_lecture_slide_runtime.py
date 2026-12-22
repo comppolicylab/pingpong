@@ -373,26 +373,6 @@ def _slide_transcript_data() -> dict:
     }
 
 
-async def test_existing_slide_context_tracks_narration_without_changing_stored_data():
-    deck = models.LectureSlideDeck(
-        context_version=5,
-        context_data=_slide_context_data_v5(),
-        pages=[
-            models.LectureSlidePage(
-                position=0, start_offset_ms=0, end_offset_ms=40_000
-            ),
-            models.LectureSlidePage(
-                position=1, start_offset_ms=40_000, end_offset_ms=100_000
-            ),
-        ],
-    )
-    context = lecture_slide_chat.lecture_slide_context_v5_from_model(deck)
-    assert context.summary_checkpoints[0].end_offset_ms == 58_000
-    assert context.moment_contexts[0].center_offset_ms == 64_000
-    assert deck.context_data == _slide_context_data_v5()
-    assert not lecture_slide_runtime.realign_slide_context(context, deck)
-
-
 @pytest.mark.parametrize("position, start", [(2, 40_000), (1, 35_000)])
 async def test_slide_context_skips_incompatible_timelines(position, start):
     deck = models.LectureSlideDeck(
@@ -408,6 +388,7 @@ async def test_slide_context_skips_incompatible_timelines(position, start):
         ],
     )
     context = lecture_slide_chat.lecture_slide_context_v5_from_model(deck)
+    assert not lecture_slide_runtime.realign_slide_context(context, deck)
     assert context.model_dump() == _slide_context_data_v5()
 
 

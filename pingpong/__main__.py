@@ -99,6 +99,7 @@ from pingpong.migrations.m21_finalize_v2_threads_to_v3 import (
     revert_finalized_v3_threads_to_v2,
 )
 from pingpong.migrations.m21_check_v2_threads_to_v3 import check_v2_threads_to_v3
+from pingpong.migrations.m22_realign_slide_context import backfill_slide_context
 from pingpong.now import _get_next_run_time, croner, utcnow
 from pingpong.schemas import LMSType, RunStatus
 from pingpong.lti.course_bridge import course_bridge_sync_all
@@ -1369,6 +1370,22 @@ def m21_revert_finalized_v3_threads_to_v2() -> None:
             logger.info("Done!")
 
     asyncio.run(_m21_revert_finalized_v3_threads_to_v2())
+
+
+@db.command("m22_realign_slide_context")
+@click.option("--deck-id", type=click.IntRange(min=1), help="Limit to one deck.")
+@click.option("--apply", is_flag=True, help="Save changes. Defaults to a dry run.")
+def m22_realign_slide_context(deck_id: int | None, apply: bool) -> None:
+    """Realign v5 slide context timestamps with the recorded narration."""
+
+    async def run() -> None:
+        async with config.db.driver.async_session() as session:
+            changed = await backfill_slide_context(
+                session, deck_id=deck_id, apply=apply
+            )
+            click.echo(f"{'Updated' if apply else 'Would update'} decks: {changed}")
+
+    asyncio.run(run())
 
 
 @db.command("m02_remove_responses_threads")
