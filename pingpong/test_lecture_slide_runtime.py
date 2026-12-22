@@ -424,6 +424,22 @@ def _slide_context_data_v5() -> dict:
     }
 
 
+async def test_slide_summary_requires_both_time_and_slide_progress():
+    first = schemas.LectureSlideContextSummaryCheckpointV5(
+        end_offset_ms=10_000, end_slide_position=0, summary="Introduction"
+    )
+    second = schemas.LectureSlideContextSummaryCheckpointV5(
+        end_offset_ms=20_000, end_slide_position=1, summary="Example"
+    )
+    checkpoints = [first, second]
+    select = lecture_slide_chat._select_summary_checkpoint_v5
+
+    assert select(checkpoints, 20_000, None) is None
+    assert select(checkpoints, 20_000, 0) == first
+    assert select(checkpoints, 19_999, 1) == first
+    assert select(checkpoints, 20_000, 1) == second
+
+
 @with_user(123)
 @with_institution(11, "Test Institution")
 async def test_initialize_thread_state_and_acquire_control_for_lecture_slides(
