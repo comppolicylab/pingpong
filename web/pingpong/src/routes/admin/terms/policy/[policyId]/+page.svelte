@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { loading } from '$lib/stores/general';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { loading } from '#lib/stores/general.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import {
 		Button,
 		Heading,
@@ -18,7 +18,7 @@
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, LockSolid } from 'flowbite-svelte-icons';
 	import { writable } from 'svelte/store';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -90,7 +90,7 @@
 		}
 		happyToast('Agreement policy saved successfully!');
 		await invalidateAll();
-		await goto(resolve(`/admin/terms`));
+		await goto(resolve(`admin/terms`));
 		$loading = false;
 	};
 
@@ -117,10 +117,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin/terms`)}
+					href={resolve(`admin/terms`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>All Agreements <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					All Agreements
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -143,10 +145,12 @@
 						changes, create a new Policy.
 					</span>
 					<a
-						href={resolve(`/admin/terms/policy/new`)}
+						href={resolve(`admin/terms/policy/new`)}
 						class="flex shrink-0 items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-gray-800 hover:text-white"
-						>Create Policy <ArrowRightOutline size="md" class="text-orange" /></a
 					>
+						Create Policy
+						<ArrowRightOutline size="md" class="text-orange" />
+					</a>
 				</div>
 			</div>
 		{/if}
@@ -193,8 +197,9 @@
 						value="2"
 						bind:group={selectedTargetGroupValue}
 						disabled={preventEdits || $loading}
-						>Only display to users of specific External Login Providers.</Radio
 					>
+						Only display to users of specific External Login Providers.
+					</Radio>
 				</div>
 			</div>
 			{#if selectedTargetGroupValue === '2'}
@@ -216,7 +221,7 @@
 			<div class="flex flex-row justify-end gap-4">
 				<Button
 					disabled={$loading}
-					href={resolve(`/admin/terms`)}
+					href={resolve(`admin/terms`)}
 					pill
 					class="rounded-full border border-blue-dark-40 bg-blue-light-50 text-blue-dark-50 hover:bg-blue-light-40"
 					>Cancel</Button

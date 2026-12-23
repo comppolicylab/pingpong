@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { Button, Heading, Input, Label, Modal, P, Textarea } from 'flowbite-svelte';
 	import { ArrowRightOutline } from 'flowbite-svelte-icons';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 	$: externalProviders = data.externalProviders;
@@ -69,10 +69,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin`)}
+					href={resolve(`admin`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Admin page <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					Admin page
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -130,7 +132,8 @@
 <Modal bind:open={editModalOpen} size="sm" onclose={() => (providerToEdit = null)}>
 	<form class="flex flex-col space-y-6 pb-4" action="#" onsubmit={handleSubmit}>
 		<h3 class="mb-2 text-xl font-medium text-gray-900 dark:text-white">
-			Editing properties for <span class="font-mono">{providerToEdit?.name}</span>
+			Editing properties for
+			<span class="font-mono">{providerToEdit?.name}</span>
 		</h3>
 		<Label class="space-y-2">
 			<span>Display Name</span>

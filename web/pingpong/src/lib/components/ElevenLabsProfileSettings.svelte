@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button, Checkbox, Helper, Input, Label } from 'flowbite-svelte';
-	import type { ElevenLabsTTSModel, ElevenLabsTTSProfile } from '$lib/api';
+	import type { ElevenLabsTTSModel, ElevenLabsTTSProfile } from '#lib/api.ts';
 
 	export let id: string;
 	export let title: string;

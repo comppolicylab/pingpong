@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/PageHeader.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import {
 		Heading,
 		Input,
@@ -15,16 +15,16 @@
 		Checkbox
 	} from 'flowbite-svelte';
 	import dayjs from 'dayjs';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import {
 		BellActiveAltSolid,
 		CogOutline,
 		QuestionCircleOutline,
 		TrashBinSolid
 	} from 'flowbite-svelte-icons';
-	import { sadToast, happyToast } from '$lib/toast';
+	import { sadToast, happyToast } from '#lib/toast.ts';
 	import { invalidateAll } from '$app/navigation';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 

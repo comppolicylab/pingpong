@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { lectureChatBreakOffset } from '$lib/utils/lecture-chat-break';
+	import { lectureChatBreakOffset } from '#lib/utils/lecture-chat-break.ts';
 	import {
 		CaptionOutline,
 		CaptionSolid,
@@ -19,18 +19,18 @@
 		VolumeUpSolid,
 		VolumeMuteSolid
 	} from 'flowbite-svelte-icons';
-	import { browser } from '$app/environment';
-	import { isOpenAccessPage } from '$lib/stores/openAccess';
-	import LectureVideoControlButton from '$lib/components/lecture-video/LectureVideoControlButton.svelte';
+	import { browser } from '$app/env';
+	import { isOpenAccessPage } from '#lib/stores/openAccess.ts';
+	import LectureVideoControlButton from '#lib/components/lecture-video/LectureVideoControlButton.svelte';
 	import {
 		audioPlaylistSegmentIndexAtOffset,
 		playAudioPlaylistSegment,
 		isAudioPlaylistSegmentEndPause,
 		shouldForwardDeferredAudioPlaylistPause,
 		type AudioPlaylistSegment
-	} from '$lib/utils/audio-playlist';
-	import SkipForwardIcon from '$lib/assets/icons/SkipForwardIcon.svelte';
-	import SkipBackwardIcon from '$lib/assets/icons/SkipBackwardIcon.svelte';
+	} from '#lib/utils/audio-playlist.ts';
+	import SkipForwardIcon from '#lib/assets/icons/SkipForwardIcon.svelte';
+	import SkipBackwardIcon from '#lib/assets/icons/SkipBackwardIcon.svelte';
 	import { tick, type Snippet } from 'svelte';
 	import { fade, fly, slide } from 'svelte/transition';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
@@ -294,6 +294,7 @@
 				fullscreenTarget !== null &&
 				'requestFullscreen' in fullscreenTarget)
 	);
+
 	let playbackRatePolicy: PlaybackRatePolicy | null = $derived.by(() => {
 		if (
 			playbackRateMin == null ||
@@ -440,30 +441,37 @@
 		draggingSeek ? (dragPreviewOffsetMs ?? currentTimeMs) : currentTimeMs
 	);
 	let progress = $derived(durationMs > 0 ? (effectiveOffsetMs / durationMs) * 100 : 0);
+
 	let unboundedSeekLimitOffsetMs = $derived(
 		allowFullSeek && durationMs > 0 ? durationMs : Math.max(currentTimeMs, furthestOffsetMs ?? 0)
 	);
+
 	let seekLimitOffsetMs = $derived(
 		maxSeekOffsetMs == null
 			? unboundedSeekLimitOffsetMs
 			: Math.min(unboundedSeekLimitOffsetMs, maxSeekOffsetMs)
 	);
+
 	let seekLimitProgress = $derived(
 		durationMs > 0 ? Math.min((seekLimitOffsetMs / durationMs) * 100, 100) : 0
 	);
+
 	let computedEndedPlayback = $derived(playbackCompleted);
 	$effect(() => {
 		endedPlayback = computedEndedPlayback;
 	});
 	let questionPendingControls = $derived(Boolean(activeQuestionIds?.length));
+
 	let questionPresentationKey = $derived(
 		activeQuestionIds?.[0] == null ? null : `${activeQuestionIds[0]}:${questionPresentationVersion}`
 	);
+
 	let visibleControls = $derived(
 		!manualPlaybackPrompt &&
 			(!disabled || questionPendingControls) &&
 			(endedPlayback || (!startedPlaybackOnce && !questionPendingControls) || showControls)
 	);
+
 	let visibleMarkers = $derived(
 		condensedMarkerMode && condensedMarkerIds.length > 0
 			? questionMarkers.filter((m) => condensedMarkerIds.includes(m.id))
@@ -486,10 +494,12 @@
 				const lastMarkerPx = (lastMarkerPct / 100) * trackWidth;
 				if (Math.abs(px - lastMarkerPx) < MARKER_CLUSTER_THRESHOLD_PX) {
 					last.markers.push(marker);
+
 					const sumPct = last.markers.reduce(
 						(s, m) => s + clamp((m.offsetMs / durationMs) * 100, 0, 100),
 						0
 					);
+
 					last.centerPct = sumPct / last.markers.length;
 					last.key = last.markers.map((m) => m.id).join('-');
 					continue;
@@ -513,9 +523,11 @@
 	let clampedPreviewX = $derived(
 		clamp(seekPreviewX, PREVIEW_WIDTH / 2, trackWidth - PREVIEW_WIDTH / 2)
 	);
+
 	let displayedOffsetMs = $derived(
 		startedPlaybackOnce ? effectiveOffsetMs : Math.max(effectiveOffsetMs, startOffsetMs)
 	);
+
 	let timeReadoutText = $derived(
 		durationMs > 0
 			? showRemainingTime
@@ -544,6 +556,7 @@
 	let subtitlesVisible = $derived(
 		(captionsShown && subtitleText != null) || (customCaptionsVisible && !subtitlesCollapsed)
 	);
+
 	$effect(() => {
 		captionsVisible = subtitlesVisible;
 		if (!subtitlesVisible) {

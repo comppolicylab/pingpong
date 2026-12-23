@@ -1,4 +1,4 @@
-import type { Message } from '$lib/stores/thread';
+import type { Message } from '#lib/stores/thread.ts';
 
 export type ScrollParams = {
 	messages: Message[];

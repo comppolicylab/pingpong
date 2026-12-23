@@ -6,7 +6,7 @@ import {
 	type MCPServerCallItem,
 	type Text,
 	type WebSearchSource
-} from '$lib/api';
+} from '#lib/api.ts';
 
 type Replacement = {
 	start: number;

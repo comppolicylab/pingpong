@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '#lib/stores/page.ts';
 	import { copy } from 'svelte-copy';
 	import {
 		Button,
@@ -33,12 +33,12 @@
 		FilePdfOutline,
 		LanguageOutline
 	} from 'flowbite-svelte-icons';
-	import ConfirmationModal from '$lib/components/ConfirmationModal.svelte';
-	import LectureSlideTranslationsModal from '$lib/components/LectureSlideTranslationsModal.svelte';
-	import type { Assistant, AppUser } from '$lib/api';
+	import ConfirmationModal from '#lib/components/ConfirmationModal.svelte';
+	import LectureSlideTranslationsModal from '#lib/components/LectureSlideTranslationsModal.svelte';
+	import type { Assistant, AppUser } from '#lib/api.ts';
 	import dayjs from 'dayjs';
-	import { happyToast, sadToast } from '$lib/toast';
-	import * as api from '$lib/api';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import * as api from '#lib/api.ts';
 	import { resolve } from '$app/paths';
 	import {
 		checkCopyPermission as sharedCheckCopyPermission,
@@ -46,10 +46,10 @@
 		parseTargetClassId,
 		performCopyAssistant,
 		performDeleteAssistant
-	} from '$lib/assistantHelpers';
+	} from '#lib/assistantHelpers.ts';
 	import { invalidateAll } from '$app/navigation';
-	import { loading, loadingMessage } from '$lib/stores/general';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
+	import { loading, loadingMessage } from '#lib/stores/general.ts';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
 
 	export let assistant: Assistant;
 	export let creator: AppUser;
@@ -311,7 +311,7 @@
 				<TableHeadCell>Description</TableHeadCell>
 				<TableHeadCell>Status</TableHeadCell>
 				<TableHeadCell>Last Updated</TableHeadCell>
-				<TableHeadCell></TableHeadCell>
+				<TableHeadCell />
 			</TableHead>
 			<TableBody>
 				{#each shareLinks as link (link.id)}
@@ -323,15 +323,15 @@
 								value={link.name}
 								placeholder="Shared Link"
 								onchange={(e) => submitInputForm(e, link.id)}
-							/></TableBodyCell
-						>
+							/>
+						</TableBodyCell>
+
 						<TableBodyCell
 							class="py-2 text-sm font-normal font-semibold whitespace-normal uppercase {!link.active
 								? 'text-gray-700'
-								: 'text-green-700'}"
+								: 'text-green-700'}">{link.active ? 'Active' : 'Inactive'}</TableBodyCell
 						>
-							{link.active ? 'Active' : 'Inactive'}
-						</TableBodyCell>
+
 						<TableBodyCell class="py-2 font-normal whitespace-normal">
 							{link.revoked_at
 								? dayjs.utc(link.revoked_at).fromNow()
@@ -605,16 +605,16 @@
 				>
 				<a
 					class="text-blue-dark-30 hover:text-blue-dark-50"
-					href={resolve(`/group/${assistant.class_id}/assistant/${assistant.id}`)}
+					href={resolve(`group/${assistant.class_id}/assistant/${assistant.id}`)}
 					><PenSolid size="md" /></a
 				>
 			{/if}
 
-			<button onclick={() => {}} use:copy={{ text: assistantLink, onCopy: showCopiedLink }}
-				><LinkOutline
+			<button onclick={() => {}} use:copy={{ text: assistantLink, onCopy: showCopiedLink }}>
+				<LinkOutline
 					class="inline-block h-6 w-6 text-blue-dark-30 hover:text-blue-dark-50 active:animate-ping"
-				/></button
-			>
+				/>
+			</button>
 
 			{#if editable && shareable && assistant.published}
 				<button
@@ -622,10 +622,11 @@
 						event.preventDefault();
 						sharedAssistantModalOpen = true;
 					}}
-					><GlobeOutline
-						class="inline-block h-6 w-6 text-blue-dark-30 hover:text-blue-dark-50 active:animate-ping"
-					/></button
 				>
+					<GlobeOutline
+						class="inline-block h-6 w-6 text-blue-dark-30 hover:text-blue-dark-50 active:animate-ping"
+					/>
+				</button>
 			{/if}
 		</div>
 	</Heading>
@@ -702,8 +703,11 @@
 		<a
 			href={assistantLink}
 			class="hover:text-blue-dark-100 flex w-36 items-center gap-2 rounded-full bg-orange p-2 px-4 text-sm font-medium text-white transition-all hover:bg-blue-dark-40 hover:text-white"
-			>Start a chat <CirclePlusSolid size="sm" class="inline" /></a
 		>
+			Start a chat
+			<CirclePlusSolid size="sm" class="inline" />
+		</a>
+
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</div>
 </div>
@@ -769,6 +773,7 @@
 	</div>
 	<div class="flex justify-end gap-3">
 		<Button color="light" onclick={() => (copyAssistantModalOpen = false)}>Cancel</Button>
+
 		<Button
 			color="blue"
 			disabled={copyPermissionLoading || copyPermissionAllowed !== true}

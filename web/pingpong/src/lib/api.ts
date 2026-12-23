@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { TextLineStream, JSONStream } from '$lib/streams';
-import { getAnonymousSessionToken, getAnonymousShareToken } from '$lib/stores/anonymous';
+import { browser } from '$app/env';
+import { TextLineStream, JSONStream } from '#lib/streams.ts';
+import { getAnonymousSessionToken, getAnonymousShareToken } from '#lib/stores/anonymous.ts';
 import {
 	OPEN_ACCESS_CHAT_CLOSED_CODES,
 	OPEN_ACCESS_MARKER_HEADER,
@@ -8,7 +8,7 @@ import {
 	getOpenAccessToken,
 	isOpenAccessPage,
 	reportOpenAccessResponse
-} from '$lib/stores/openAccess';
+} from '#lib/stores/openAccess.ts';
 
 /**
  * HTTP methods.
@@ -897,13 +897,8 @@ export type CreateInstitutionRequest = {
 	name: string;
 };
 
-export type UpdateInstitutionRequest = {
-	name?: string;
-};
-
-export type CopyInstitutionRequest = {
-	name: string;
-};
+export type UpdateInstitutionRequest = { name?: string };
+export type CopyInstitutionRequest = { name: string };
 
 /**
  * Create a new institution.
@@ -998,15 +993,8 @@ export const removeInstitutionAdmin = async (f: Fetcher, instId: number, userId:
 	return await DELETE<never, GenericStatus>(f, `institution/${instId}/admin/${userId}`);
 };
 
-export type LectureLessonAccessUsers = {
-	users: InstitutionAdmin[];
-};
-
-export type LectureLessonAccessResponse = {
-	user_id: number;
-	email: string;
-	added_access: boolean;
-};
+export type LectureLessonAccessUsers = { users: InstitutionAdmin[] };
+export type LectureLessonAccessResponse = { user_id: number; email: string; added_access: boolean };
 
 export const getLectureLessonAccessUsers = async (f: Fetcher) => {
 	return await GET<never, LectureLessonAccessUsers>(f, 'admin/lecture-lessons/access');
@@ -1083,13 +1071,8 @@ export type UpdateLTIRegistrationRequest = {
 	review_notes?: string | null;
 };
 
-export type SetLTIRegistrationStatusRequest = {
-	review_status: LTIRegistrationReviewStatus;
-};
-
-export type SetLTIRegistrationEnabledRequest = {
-	enabled: boolean;
-};
+export type SetLTIRegistrationStatusRequest = { review_status: LTIRegistrationReviewStatus };
+export type SetLTIRegistrationEnabledRequest = { enabled: boolean };
 
 export const getLTIRegistrations = async (f: Fetcher) => {
 	return await GET<never, LTIRegistrations>(f, 'admin/lti/registrations');
@@ -1261,27 +1244,11 @@ export type LTILinkableGroup = {
 	institution_name: string;
 };
 
-export type LTILinkableGroupsResponse = {
-	groups: LTILinkableGroup[];
-};
-
-export type LTISetupCreateRequest = {
-	institution_id: number;
-	name: string;
-	term: string;
-};
-
-export type LTISetupCreateResponse = {
-	class_id: number;
-};
-
-export type LTISetupLinkRequest = {
-	class_id: number;
-};
-
-export type LTISetupLinkResponse = {
-	class_id: number;
-};
+export type LTILinkableGroupsResponse = { groups: LTILinkableGroup[] };
+export type LTISetupCreateRequest = { institution_id: number; name: string; term: string };
+export type LTISetupCreateResponse = { class_id: number };
+export type LTISetupLinkRequest = { class_id: number };
+export type LTISetupLinkResponse = { class_id: number };
 
 export type LTIDeepLinkAssistant = {
 	id: number;
@@ -1699,14 +1666,8 @@ export const updateExternalLoginProvider = async (
 	return await PUT<ExternalLoginProviderUpdateRequest, GenericStatus>(f, url, data);
 };
 
-export type ConnectorService = {
-	slug: string;
-	display_name: string;
-};
-
-export type ConnectorServices = {
-	services: ConnectorService[];
-};
+export type ConnectorService = { slug: string; display_name: string };
+export type ConnectorServices = { services: ConnectorService[] };
 
 export type ConnectorConfig = {
 	id: number;
@@ -1859,17 +1820,8 @@ export type LectureVideoManifestQuestion = {
 	options: LectureVideoManifestOption[];
 };
 
-export type LectureVideoManifestV1 = {
-	version: 1;
-	questions: LectureVideoManifestQuestion[];
-};
-
-export type LectureVideoManifestWordV2 = {
-	id: string;
-	word: string;
-	start: number;
-	end: number;
-};
+export type LectureVideoManifestV1 = { version: 1; questions: LectureVideoManifestQuestion[] };
+export type LectureVideoManifestWordV2 = { id: string; word: string; start: number; end: number };
 
 export type LectureVideoManifestV2 = {
 	version: 2;
@@ -2060,12 +2012,10 @@ export type InteractiveLessonControlAcquireResponse = {
 export type InteractiveLessonControlReleaseResponse = {
 	interactive_lesson_session: InteractiveLessonSession;
 };
-
 export type InteractiveLessonControlRenewResponse = {
 	lease_expires_at: string;
 	lease_duration_ms: number;
 };
-
 export type InteractiveLessonInteractionResponse = {
 	interactive_lesson_session: InteractiveLessonSession;
 };
@@ -2210,11 +2160,8 @@ export type LectureSlideAdditionalContextFileMetadata = {
 	usage_mode: string;
 	usage_note?: string;
 };
-
 export type LectureSlideAdditionalContextFileMetadataInput =
-	LectureSlideAdditionalContextFileMetadata & {
-		id: number;
-	};
+	LectureSlideAdditionalContextFileMetadata & { id: number };
 
 export type LectureSlidePageNotes = {
 	position: number;
@@ -2354,18 +2301,12 @@ export type LectureVideoControlAcquireResponse = {
 	lecture_video_session: LectureVideoSession;
 };
 
-export type LectureVideoControlReleaseResponse = {
-	lecture_video_session: LectureVideoSession;
-};
-
+export type LectureVideoControlReleaseResponse = { lecture_video_session: LectureVideoSession };
 export type LectureVideoControlRenewResponse = {
 	lease_expires_at: string;
 	lease_duration_ms: number;
 };
-
-export type LectureVideoInteractionResponse = {
-	lecture_video_session: LectureVideoSession;
-};
+export type LectureVideoInteractionResponse = { lecture_video_session: LectureVideoSession };
 
 export type LectureVideoInteractionRequestBase = {
 	controller_session_id: string;
@@ -2478,11 +2419,12 @@ export const updateApiKey = async (
 	apiKeyId?: number | null
 ) => {
 	const url = `class/${classId}/api_key`;
+
 	return await PUT<UpdateApiKeyRequest, ApiKeyResponse>(f, url, {
 		api_key: apiKey,
 		api_key_id: apiKeyId,
-		provider: provider,
-		endpoint: endpoint
+		provider,
+		endpoint
 	});
 };
 
@@ -3761,6 +3703,7 @@ export interface FileUploadFailure {
 export const isFileUploadFailure = (value: unknown): value is FileUploadFailure => {
 	if (!value || typeof value !== 'object' || !('error' in value)) return false;
 	const error = value.error;
+
 	return (
 		!!error && typeof error === 'object' && 'detail' in error && typeof error.detail === 'string'
 	);
@@ -3988,14 +3931,8 @@ export const getClassUsers = async (f: Fetcher, classId: number, opts?: GetClass
 	};
 };
 
-export type ClassSupervisors = {
-	users: SupervisorUser[];
-};
-
-export type SupervisorUser = {
-	name: string | null;
-	email: string;
-};
+export type ClassSupervisors = { users: SupervisorUser[] };
+export type SupervisorUser = { name: string | null; email: string };
 
 /**
  * Fetch teachers in a class.
@@ -4036,13 +3973,8 @@ export type EmailValidationResult = {
 	error: string | null;
 };
 
-export type EmailValidationRequest = {
-	emails: string;
-};
-
-export type EmailValidationResults = {
-	results: EmailValidationResult[];
-};
+export type EmailValidationRequest = { emails: string };
+export type EmailValidationResults = { results: EmailValidationResult[] };
 
 export const validateEmails = async (f: Fetcher, classId: number, data: EmailValidationRequest) => {
 	const url = `class/${classId}/user/validate`;
@@ -4157,11 +4089,7 @@ export type CreateLectureThreadRequest = {
 	language_code?: string;
 };
 
-export type LectureSlideLanguage = {
-	code: string;
-	name: string;
-};
-
+export type LectureSlideLanguage = { code: string; name: string };
 export type LectureSlideLanguagesResponse = {
 	languages: LectureSlideLanguage[];
 	can_prepare: boolean;
@@ -4427,18 +4355,9 @@ export type OpenAIRun = {
 	// usage: unknown | null;
 };
 
-export type AttachmentTool = {
-	type: 'file_search' | 'code_interpreter';
-};
-
-export type OpenAIAttachment = {
-	file_id: string;
-	tools: AttachmentTool[] | null;
-};
-
-export type TextAnnotationFilePathFilePath = {
-	file_id: string;
-};
+export type AttachmentTool = { type: 'file_search' | 'code_interpreter' };
+export type OpenAIAttachment = { file_id: string; tools: AttachmentTool[] | null };
+export type TextAnnotationFilePathFilePath = { file_id: string };
 
 export type TextAnnotationFilePath = {
 	end_index: number;
@@ -4473,28 +4392,16 @@ export type TextAnnotationURLCitation = {
 export type TextAnnotation =
 	TextAnnotationFilePath | TextAnnotationFileCitation | TextAnnotationURLCitation;
 
-export type Text = {
-	annotations: TextAnnotation[];
-	value: string;
-};
-
-export type ContentSource = {
-	source_message_id?: string;
-};
-
-export type MessageContentText = ContentSource & {
-	text: Text;
-	type: 'text';
-};
+export type Text = { annotations: TextAnnotation[]; value: string };
+export type ContentSource = { source_message_id?: string };
+export type MessageContentText = ContentSource & { text: Text; type: 'text' };
 
 export type MessageContentFollowupSuggestions = ContentSource & {
 	suggestions: string[];
 	type: 'followup_suggestions';
 };
 
-export type ImageFile = {
-	file_id: string;
-};
+export type ImageFile = { file_id: string };
 
 export type MessageContentImageFile = ContentSource & {
 	image_file: ImageFile;
@@ -4519,11 +4426,7 @@ export type MessageContentCodeOutputLogs = ContentSource & {
 	logs: string;
 	type: 'code_output_logs';
 };
-
-export type MessageContentCode = ContentSource & {
-	code: string;
-	type: 'code';
-};
+export type MessageContentCode = ContentSource & { code: string; type: 'code' };
 
 export type CodeInterpreterCallPlaceholder = ContentSource & {
 	run_id: string;
@@ -4699,6 +4602,7 @@ export const getThread = async (
 	if (controllerSessionId) {
 		headers['X-Lecture-Video-Controller-Session'] = controllerSessionId;
 	}
+
 	return await _fetchJSON<ThreadWithMeta>(
 		f,
 		'GET',
@@ -4709,14 +4613,8 @@ export const getThread = async (
 	);
 };
 
-export type CodeInterpreterMessages = {
-	ci_messages: OpenAIMessage[];
-};
-
-export type GetCIMessagesOpts = {
-	run_id: string;
-	step_id: string;
-};
+export type CodeInterpreterMessages = { ci_messages: OpenAIMessage[] };
+export type GetCIMessagesOpts = { run_id: string; step_id: string };
 
 /**
  * Get code interpreter messages based on placeholder.
@@ -4729,13 +4627,11 @@ export const getCIMessages = async (
 	step_id: string
 ) => {
 	const url = `class/${classId}/thread/${threadId}/ci_messages`;
-	const opts = {
-		run_id: run_id,
-		step_id: step_id
-	};
+	const opts = { run_id, step_id };
 	const expanded = expandResponse(
 		await GET<GetCIMessagesOpts, CodeInterpreterMessages>(f, url, opts)
 	);
+
 	if (expanded.error) {
 		return {
 			ci_messages: [],
@@ -4903,16 +4799,8 @@ export type WebSearchActionSearch = {
 	sources: WebSearchActionSearchSource[];
 };
 
-export type WebSearchActionOpenPage = {
-	type: 'open_page';
-	url: string;
-};
-
-export type WebSearchActionFind = {
-	type: 'find';
-	pattern: string;
-	url: string;
-};
+export type WebSearchActionOpenPage = { type: 'open_page'; url: string };
+export type WebSearchActionFind = { type: 'find'; pattern: string; url: string };
 
 export type WebSearchAction = WebSearchActionSearch | WebSearchActionOpenPage | WebSearchActionFind;
 
@@ -4980,11 +4868,7 @@ export type ThreadStreamToolCallCreatedChunk = {
 	type: 'tool_call_created';
 	tool_call: ToolCallDelta;
 };
-
-export type ThreadStreamToolCallDeltaChunk = {
-	type: 'tool_call_delta';
-	delta: ToolCallDelta;
-};
+export type ThreadStreamToolCallDeltaChunk = { type: 'tool_call_delta'; delta: ToolCallDelta };
 
 export type ThreadStreamReasoningStepCreatedChunk = {
 	type: 'reasoning_step_created';
@@ -5010,61 +4894,21 @@ export type ThreadStreamReasoningStepCompletedChunk = {
 	thought_for?: string | null;
 };
 
-export type ThreadStreamErrorChunk = {
-	type: 'error';
-	detail: string;
-	read_only?: boolean;
-};
-
+export type ThreadStreamErrorChunk = { type: 'error'; detail: string; read_only?: boolean };
 export type ThreadPreSendErrorChunk = {
 	type: 'presend_error';
 	detail: string;
 	read_only?: boolean;
 };
-
-export type ThreadServerErrorChunk = {
-	type: 'server_error';
-	detail: string;
-};
-
-export type ThreadRunActiveErrorChunk = {
-	type: 'run_active_error';
-	detail: string;
-};
-
-export type ThreadStreamDoneChunk = {
-	type: 'done';
-};
-
-export type ThreadStreamAudioStartedChunk = {
-	type: 'audio_started';
-};
-
-export type ThreadStreamAudioDeltaChunk = {
-	type: 'audio_delta';
-	audio: string;
-	index: number;
-};
-
-export type ThreadStreamAudioDoneChunk = {
-	type: 'audio_done';
-};
-
-export type ThreadStreamAudioErrorChunk = {
-	type: 'audio_error';
-};
-
-export type ThreadHTTPErrorChunk = {
-	detail: string;
-};
-
-export type ThreadValidationError = {
-	detail: {
-		loc: string[];
-		msg: string;
-		type: string;
-	}[];
-};
+export type ThreadServerErrorChunk = { type: 'server_error'; detail: string };
+export type ThreadRunActiveErrorChunk = { type: 'run_active_error'; detail: string };
+export type ThreadStreamDoneChunk = { type: 'done' };
+export type ThreadStreamAudioStartedChunk = { type: 'audio_started' };
+export type ThreadStreamAudioDeltaChunk = { type: 'audio_delta'; audio: string; index: number };
+export type ThreadStreamAudioDoneChunk = { type: 'audio_done' };
+export type ThreadStreamAudioErrorChunk = { type: 'audio_error' };
+export type ThreadHTTPErrorChunk = { detail: string };
+export type ThreadValidationError = { detail: { loc: string[]; msg: string; type: string }[] };
 
 export type ThreadStreamChunk =
 	| ThreadStreamMessageDeltaChunk
@@ -5145,6 +4989,7 @@ const streamThreadChunks = (res: Response) => {
 				const closed =
 					error_?.error_code === 'conversation_closed' ||
 					OPEN_ACCESS_CHAT_CLOSED_CODES.has(error_?.error_code ?? '');
+
 				yield {
 					type: 'presend_error',
 					detail: closed
@@ -5657,6 +5502,7 @@ export const uploadInfoFrom = <T extends UploadInfo>(info: T = noUploads as T) =
 				if (!support) {
 					return false;
 				}
+
 				return (
 					(!!filters.file_search && support.file_search) ||
 					(!!filters.code_interpreter && support.code_interpreter) ||
@@ -5701,13 +5547,8 @@ export type Agreement = {
 	updated: string | null;
 };
 
-export type Agreements = {
-	agreements: Agreement[];
-};
-
-export type AgreementPolicyLite = {
-	id: number;
-};
+export type Agreements = { agreements: Agreement[] };
+export type AgreementPolicyLite = { id: number };
 
 export type AgreementDetail = {
 	id: number;
@@ -5745,19 +5586,9 @@ export type AgreementPolicyDetail = {
 	limit_to_providers: ExternalLoginProviderLite[];
 };
 
-export type AgreementPolicies = {
-	policies: AgreementPolicy[];
-};
-
-export type CreateAgreementRequest = {
-	name: string;
-	body: string;
-};
-
-export type UpdateAgreementRequest = {
-	name?: string;
-	body?: string;
-};
+export type AgreementPolicies = { policies: AgreementPolicy[] };
+export type CreateAgreementRequest = { name: string; body: string };
+export type UpdateAgreementRequest = { name?: string; body?: string };
 
 export type CreateAgreementPolicyRequest = {
 	name: string;

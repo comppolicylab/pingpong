@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { afterNavigate, replaceState } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/stores';
-	import * as api from '$lib/api';
-	import ThreadDetailPage from '$lib/components/ThreadDetailPage.svelte';
-	import { startOpenAccessPlayer, takeLaunchCode } from '$lib/openAccessPlayer';
-	import type { OpenAccessSession } from '$lib/stores/openAccess';
+	import { page } from '#lib/stores/page.ts';
+	import * as api from '#lib/api.ts';
+	import ThreadDetailPage from '#lib/components/ThreadDetailPage.svelte';
+	import { startOpenAccessPlayer, takeLaunchCode } from '#lib/openAccessPlayer.ts';
+	import type { OpenAccessSession } from '#lib/stores/openAccess.ts';
 
 	export let data;
 
@@ -45,8 +45,10 @@
 		};
 	};
 
-	afterNavigate(() => {
-		if (window.location.hash) replaceState(resolve('/oa/lesson'), $page.state);
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+		if (window.location.hash)
+			goto(resolve('oa/lesson'), { shallow: true, replace: true, state: $page.state });
 	});
 
 	onMount(async () => {

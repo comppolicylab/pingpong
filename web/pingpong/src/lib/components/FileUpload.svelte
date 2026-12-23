@@ -139,8 +139,8 @@
 	import { createEventDispatcher } from 'svelte';
 	import { writable, type Writable } from 'svelte/store';
 	import { Button } from 'flowbite-svelte';
-	import type { FileUploader, FileUploadInfo, FileUploadPurpose } from '$lib/api';
-	import { humanSize } from '$lib/size';
+	import type { FileUploader, FileUploadInfo, FileUploadPurpose } from '#lib/api.ts';
+	import { humanSize } from '#lib/size.ts';
 	/**
 	 * Whether to allow uploading.
 	 */

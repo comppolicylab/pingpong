@@ -26,7 +26,7 @@
 	import { slide } from 'svelte/transition';
 	import { ChevronDownOutline, CodeOutline } from 'flowbite-svelte-icons';
 	import { Spinner } from 'flowbite-svelte';
-	import type * as api from '$lib/api';
+	import type * as api from '#lib/api.ts';
 	import CodeInterpreterCallItem from './CodeInterpreterCallItem.svelte';
 
 	// Stable identity for this analysis block across placeholder/result replacement.

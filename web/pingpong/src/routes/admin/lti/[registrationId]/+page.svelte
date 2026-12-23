@@ -20,12 +20,12 @@
 		DownloadOutline,
 		FileCopyOutline
 	} from 'flowbite-svelte-icons';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import * as api from '$lib/api';
-	import { happyToast, sadToast } from '$lib/toast';
-	import { loading } from '$lib/stores/general';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as api from '#lib/api.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import { loading } from '#lib/stores/general.ts';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -47,7 +47,6 @@
 	let savingInstitutions = false;
 	let acceptingManualRegistration = false;
 	let draftClientId = registration.client_id || '';
-
 	const actionButtonClass =
 		'flex items-center gap-2 rounded-full border border-blue-dark-40 bg-white px-3 py-1.5 text-xs font-medium text-blue-dark-40 transition-all hover:bg-blue-dark-40 hover:text-white';
 
@@ -55,7 +54,6 @@
 		value: inst.id,
 		name: inst.name
 	}));
-
 	$: isNewHeaderLayout = data.forceCollapsedLayout && data.forceShowSidebarButton;
 
 	// Update props reactively when data changes
@@ -313,10 +311,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve('/admin/lti')}
+					href={resolve('admin/lti')}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>All Registrations <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					All Registrations
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}

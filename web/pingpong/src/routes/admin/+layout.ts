@@ -1,6 +1,6 @@
 import type { LayoutLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 export const load: LayoutLoad = async ({ fetch, parent }) => {
 	const parentData = await parent();

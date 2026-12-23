@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from 'flowbite-svelte';
 	import { InfoCircleSolid } from 'flowbite-svelte-icons';
-	import AboutPage from '$lib/components/AboutPage.svelte';
+	import AboutPage from '#lib/components/AboutPage.svelte';
 </script>
 
 <AboutPage nonAuthed={true} linksOpenInNewTab={true}>

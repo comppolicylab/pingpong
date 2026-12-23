@@ -12,12 +12,12 @@
 		Badge
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, PenSolid, PlusOutline } from 'flowbite-svelte-icons';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import type { LTIRegistration } from '$lib/api';
-	import * as api from '$lib/api';
-	import { happyToast, sadToast } from '$lib/toast';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import type { LTIRegistration } from '#lib/api.ts';
+	import * as api from '#lib/api.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -97,10 +97,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve('/admin')}
+					href={resolve('admin')}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Admin page <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					Admin page
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -116,10 +118,8 @@
 				pill
 				size="sm"
 				class="flex flex-row gap-2 border border-solid border-blue-dark-40 bg-white text-blue-dark-40 hover:bg-blue-dark-40 hover:text-white"
-				href={resolve('/admin/lti/manual')}
+				href={resolve('admin/lti/manual')}><PlusOutline />New manual registration</Button
 			>
-				<PlusOutline />New manual registration
-			</Button>
 		</div>
 
 		<div class="flex flex-col gap-4">
@@ -131,7 +131,7 @@
 					<TableHeadCell>Admin Contact</TableHeadCell>
 					<TableHeadCell>Created</TableHeadCell>
 					<TableHeadCell>Enabled</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#if registrations.length === 0}
@@ -189,11 +189,9 @@
 									pill
 									size="sm"
 									class="flex w-fit shrink-0 flex-row items-center justify-center gap-1.5 rounded-full border border-blue-dark-40 bg-white p-1 px-3 text-xs text-blue-dark-40 transition-all hover:bg-blue-dark-40 hover:text-white"
-									href={resolve(`/admin/lti/${registration.id}`)}
+									href={resolve(`admin/lti/${registration.id}`)}
+									><PenSolid size="sm" class="mr-1" /> Details</Button
 								>
-									<PenSolid size="sm" class="mr-1" />
-									Details
-								</Button>
 							</TableBodyCell>
 						</TableBodyRow>
 					{/each}

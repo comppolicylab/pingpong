@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { afterUpdate, mount, onDestroy, tick, unmount } from 'svelte';
-	import type { InlineWebSource } from '$lib/content';
-	import { parseMarkdownSegments, type MarkdownSegment } from '$lib/markdown-segments';
+	import type { InlineWebSource } from '#lib/content.ts';
+	import { parseMarkdownSegments, type MarkdownSegment } from '#lib/markdown-segments.ts';
 	import Diagram from './Diagram.svelte';
 	import Sanitize from './Sanitize.svelte';
 	import WebSourceChip from './WebSourceChip.svelte';

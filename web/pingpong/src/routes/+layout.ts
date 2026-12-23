@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import * as api from '$lib/api';
-import { hasAnonymousSessionToken, setAnonymousShareToken } from '$lib/stores/anonymous';
-import { OPEN_ACCESS_PATH_PREFIX } from '$lib/stores/openAccess';
+import * as api from '#lib/api.ts';
+import { hasAnonymousSessionToken, setAnonymousShareToken } from '#lib/stores/anonymous.ts';
+import { OPEN_ACCESS_PATH_PREFIX } from '#lib/stores/openAccess.ts';
 import type { LayoutLoad } from './$types';
 const LOGIN = '/login';
 const HOME = '/';

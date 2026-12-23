@@ -5,7 +5,7 @@ import {
 	LECTURE_SLIDE_CONTEXT_FILE_USAGE_GUIDE,
 	type LectureSlideAdditionalContextFileMetadata,
 	type LectureSlideAdditionalContextFileSummary
-} from '$lib/api';
+} from '#lib/api.ts';
 
 export const isTranscriptFilename = (filename: string): boolean =>
 	filename.toLowerCase().includes('transcript');

@@ -1,5 +1,5 @@
-import * as api from '$lib/api';
-import { headerState } from '$lib/stores/header';
+import * as api from '#lib/api.ts';
+import { headerState } from '#lib/stores/header.ts';
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 

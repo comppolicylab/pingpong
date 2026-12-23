@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WebSearchSource } from '$lib/api';
+	import type { WebSearchSource } from '#lib/api.ts';
 	import { Tooltip } from 'flowbite-svelte';
 	import { parse } from 'tldts';
 

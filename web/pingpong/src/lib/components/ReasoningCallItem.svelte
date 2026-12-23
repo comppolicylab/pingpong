@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { BrainOutline, ChevronDownOutline } from 'flowbite-svelte-icons';
-	import type { ReasoningCallItem } from '$lib/api';
+	import type { ReasoningCallItem } from '#lib/api.ts';
 	import Markdown from './Markdown.svelte';
 
 	export let content: ReasoningCallItem;

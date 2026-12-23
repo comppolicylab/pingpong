@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import dayjs from 'dayjs';
 	import {
 		Button,
@@ -17,7 +17,7 @@
 		TableHeadCell
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, PlusOutline } from 'flowbite-svelte-icons';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -83,10 +83,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin`)}
+					href={resolve(`admin`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Admin page <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					Admin page
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -109,7 +111,7 @@
 				<TableHead class="rounded-2xl bg-blue-light-40 p-1 tracking-wide text-blue-dark-50">
 					<TableHeadCell>Agreement Name</TableHeadCell>
 					<TableHeadCell>Last Updated</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#each agreements as agreement (agreement.id)}
@@ -157,7 +159,7 @@
 					<TableHeadCell>Status</TableHeadCell>
 					<TableHeadCell>Enabled</TableHeadCell>
 					<TableHeadCell>Archived</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#each policies as policy (policy.id)}

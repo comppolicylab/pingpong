@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import * as api from '$lib/api';
-import dayjs from '$lib/time';
+import * as api from '#lib/api.ts';
+import dayjs from '#lib/time.ts';
 
 const GRANULARITIES: api.OpenAccessGranularity[] = ['day', 'week', 'month'];
 

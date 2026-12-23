@@ -1,4 +1,4 @@
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 import {
 	getOpenAccessSession,
 	isFatalOpenAccessError,
@@ -6,7 +6,7 @@ import {
 	openAccessFullscreen,
 	setOpenAccessSession,
 	type OpenAccessSession
-} from '$lib/stores/openAccess';
+} from '#lib/stores/openAccess.ts';
 
 const MESSAGE_PREFIX = 'pingpong:oa:';
 const RENEW_BEFORE_EXPIRY_MS = 60_000;

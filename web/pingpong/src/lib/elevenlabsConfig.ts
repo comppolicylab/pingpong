@@ -1,4 +1,4 @@
-import type { Assistant, ElevenLabsConfig, ElevenLabsTTSProfile } from '$lib/api';
+import type { Assistant, ElevenLabsConfig, ElevenLabsTTSProfile } from '#lib/api.ts';
 
 export const DEFAULT_FLASH_PROFILE: ElevenLabsTTSProfile = {
 	model: 'eleven_flash_v2_5',

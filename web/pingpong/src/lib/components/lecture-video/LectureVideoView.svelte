@@ -9,9 +9,9 @@
 </script>
 
 <script lang="ts">
-	import { isOpenAccessPage, openAccessFullscreen } from '$lib/stores/openAccess';
-	import { lectureChatBreakOffset } from '$lib/utils/lecture-chat-break';
-	import { browser } from '$app/environment';
+	import { isOpenAccessPage, openAccessFullscreen } from '#lib/stores/openAccess.ts';
+	import { lectureChatBreakOffset } from '#lib/utils/lecture-chat-break.ts';
+	import { browser } from '$app/env';
 	import { beforeNavigate } from '$app/navigation';
 	import type { Snippet } from 'svelte';
 	import { createEventDispatcher, untrack } from 'svelte';
@@ -19,7 +19,7 @@
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { slide } from 'svelte/transition';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import type {
 		InteractiveLessonSession,
 		InteractiveLessonSessionState,
@@ -32,10 +32,10 @@
 		LectureVideoQuestionMarker,
 		LectureVideoContinuation,
 		LessonInteractionHistoryItem
-	} from '$lib/api';
-	import { hasVisiblePostAnswerFeedback } from '$lib/lectureVideoFeedback';
-	import { createLessonInteractionQueue } from '$lib/lessonInteractionQueue';
-	import { mergeQuestionOptions } from '$lib/utils/lecture-video';
+	} from '#lib/api.ts';
+	import { hasVisiblePostAnswerFeedback } from '#lib/lectureVideoFeedback.ts';
+	import { createLessonInteractionQueue } from '#lib/lessonInteractionQueue.ts';
+	import { mergeQuestionOptions } from '#lib/utils/lecture-video.ts';
 	import {
 		ArchiveOutline,
 		ChevronDownOutline,
@@ -438,6 +438,7 @@
 			? question.stop_offset_ms
 			: null;
 	});
+
 	let playerInteractionDisabled = $derived(
 		!canParticipate || (playbackLocked && !questionReviewPlaybackAllowed)
 	);
@@ -461,6 +462,7 @@
 			? null
 			: getActiveQuestionIds(questionPlaybackLocked, currentQuestion, currentContinuation)
 	);
+
 	let playbackRequiresManualStart = $derived(
 		canParticipate &&
 			(manualPlaybackTarget != null ||
@@ -639,7 +641,9 @@
 		};
 	});
 
-	beforeNavigate(() => {
+	beforeNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		void cleanupLectureVideoSession({ postPause: true, releaseControl: true });
 	});
 
@@ -733,6 +737,7 @@
 					: 'split';
 		sheetSettling = true;
 		sheetDragTop = null;
+
 		if (position !== panelPosition) panelPosition = position;
 		else setTimeout(() => (sheetSettling = false), 350);
 	}
@@ -751,6 +756,7 @@
 		if (!container) return;
 		const height = container.getBoundingClientRect().height;
 		if (height <= 0) return;
+
 		questionPanelPercent = Math.max(
 			20,
 			Math.min(70, resizeStartPercent - ((event.clientY - resizeStartY) / height) * 100)
@@ -1071,6 +1077,7 @@
 		setStateVersion: (version) => (stateVersion = version),
 		getResponseVersion: (expanded) =>
 			expanded.error ? null : (responseSession(expanded)?.state_version ?? null),
+
 		send: async (payload: LessonInteractionPayload) =>
 			lessonMode === 'lecture_slides'
 				? api.expandResponse(
@@ -1671,13 +1678,22 @@
 			{
 				questionText: string;
 				stopOffsetMs: number;
-				options: { id: number; option_text: string; post_answer_text?: string | null }[];
+				options: {
+					id: number;
+					option_text: string;
+					post_answer_text?: string | null;
+				}[];
 				correctOptionId: number | null;
 			}
 		>();
+
 		const answerInfo = new SvelteMap<
 			number,
-			{ optionId: number; optionText: string; postAnswerText: string | null }
+			{
+				optionId: number;
+				optionText: string;
+				postAnswerText: string | null;
+			}
 		>();
 
 		for (const item of interactions) {
@@ -1689,6 +1705,7 @@
 						item.event_type === 'question_presented'
 							? (item.offset_ms ?? existingQuestion?.stopOffsetMs ?? 0)
 							: (existingQuestion?.stopOffsetMs ?? 0),
+
 					options:
 						item.question_options && item.question_options.length > 0
 							? mergeQuestionOptions(existingQuestion?.options ?? [], item.question_options)
@@ -1729,7 +1746,7 @@
 					...allQuestions,
 					{
 						id: qId,
-						position: position,
+						position,
 						questionText: info.questionText,
 						stopOffsetMs: info.stopOffsetMs
 					}
@@ -2005,6 +2022,7 @@
 		if (usesAudioSegmentBoundaries) return;
 		const question = currentQuestion;
 		const presentingQuestion = sessionState === 'playing' && !questionPlaybackLocked;
+
 		if (
 			!question ||
 			!videoElement ||
@@ -2175,6 +2193,7 @@
 
 	async function handleSeek(toOffsetMs: number, fromOffsetMs: number) {
 		const seekControllerSessionId = controllerSessionId;
+
 		if (!seekControllerSessionId || !videoElement || (playbackLocked && !timelineBypassEnabled))
 			return;
 		if (toOffsetMs === fromOffsetMs) return;
@@ -3104,19 +3123,16 @@
 									role="tab"
 									class={mobileSegmentClass('checks')}
 									aria-selected={activeMobilePanel === 'checks'}
-									onclick={() => (activeMobilePanel = 'checks')}
+									onclick={() => (activeMobilePanel = 'checks')}>Learning Checks</button
 								>
-									Learning Checks
-								</button>
+
 								<button
 									type="button"
 									role="tab"
 									class={mobileSegmentClass('chat')}
 									aria-selected={activeMobilePanel === 'chat'}
-									onclick={() => (activeMobilePanel = 'chat')}
+									onclick={() => (activeMobilePanel = 'chat')}>Chat</button
 								>
-									Chat
-								</button>
 							</div>
 						</div>
 					{/if}

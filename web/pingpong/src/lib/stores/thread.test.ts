@@ -1,9 +1,9 @@
 import { get } from 'svelte/store';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import * as api from '$lib/api';
-import type { BaseResponse, Fetcher, ThreadWithMeta } from '$lib/api';
-import { parseTextContent } from '$lib/content';
+import * as api from '#lib/api.ts';
+import type { BaseResponse, Fetcher, ThreadWithMeta } from '#lib/api.ts';
+import { parseTextContent } from '#lib/content.ts';
 
 import { ThreadManager } from './thread';
 
@@ -13,15 +13,15 @@ const ttsMocks = vi.hoisted(() => ({
 	createPlayer: vi.fn()
 }));
 
-vi.mock('$lib/wavtools/index', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('$lib/wavtools/index')>();
+vi.mock('#lib/wavtools/index.ts', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/wavtools/index.ts')>();
 	return {
 		...actual,
 		unlockSharedAudioContext: ttsMocks.unlockSharedAudioContext,
 		getSharedAudioContext: ttsMocks.getSharedAudioContext,
 		WavStreamPlayer: function (options: unknown) {
 			return ttsMocks.createPlayer(options);
-		} as unknown as typeof import('$lib/wavtools/index').WavStreamPlayer
+		} as unknown as typeof import('#lib/wavtools/index.ts').WavStreamPlayer
 	};
 });
 

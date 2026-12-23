@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import type { Assistant } from '$lib/api';
-	import LectureGenerationPoller from '$lib/components/LectureGenerationPoller.svelte';
-	import ViewAssistant from '$lib/components/ViewAssistant.svelte';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
+	import * as api from '#lib/api.ts';
+	import type { Assistant } from '#lib/api.ts';
+	import LectureGenerationPoller from '#lib/components/LectureGenerationPoller.svelte';
+	import ViewAssistant from '#lib/components/ViewAssistant.svelte';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
 	import {
 		Heading,
 		Button,
@@ -31,11 +31,11 @@
 		InfoCircleOutline,
 		LanguageOutline
 	} from 'flowbite-svelte-icons';
-	import LectureSlideTranslationsModal from '$lib/components/LectureSlideTranslationsModal.svelte';
-	import ConfirmationModal from '$lib/components/ConfirmationModal.svelte';
-	import { happyToast, sadToast } from '$lib/toast';
+	import LectureSlideTranslationsModal from '#lib/components/LectureSlideTranslationsModal.svelte';
+	import ConfirmationModal from '#lib/components/ConfirmationModal.svelte';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { copy } from 'svelte-copy';
-	import { loading, loadingMessage } from '$lib/stores/general';
+	import { loading, loadingMessage } from '#lib/stores/general.ts';
 	import { invalidateAll } from '$app/navigation';
 	import {
 		checkCopyPermission as sharedCheckCopyPermission,
@@ -43,7 +43,7 @@
 		parseTargetClassId,
 		performCopyAssistant,
 		performDeleteAssistant
-	} from '$lib/assistantHelpers';
+	} from '#lib/assistantHelpers.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	export let data;
@@ -130,11 +130,13 @@
 		const name = (copyNames[assistantId] || '').trim() || defaultCopyName(fallbackName);
 		$loadingMessage = 'Copying assistant...';
 		$loading = true;
+
 		const result = await performCopyAssistant(fetch, data.class.id, assistantId, {
 			name,
-			fallbackName: fallbackName,
+			fallbackName,
 			targetClassId: copyTargets[assistantId]
 		});
+
 		if (result.error) {
 			$loadingMessage = '';
 			$loading = false;
@@ -283,10 +285,12 @@
 					personality, and parameters to serve as a digital assistant for this group.
 				</p>
 				<a
-					href={resolve(`/group/${data.class.id}/assistant/new`)}
+					href={resolve(`group/${data.class.id}/assistant/new`)}
 					class="hover:text-blue-dark-100 flex shrink-0 items-center justify-center rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Create new assistant <ArrowRightOutline size="md" class="orange inline-block" /></a
 				>
+					Create new assistant
+					<ArrowRightOutline size="md" class="orange inline-block" />
+				</a>
 			</div>
 		{/if}
 
@@ -354,15 +358,18 @@
 									<span>{assistant.name}</span>
 								</div>
 							</TableBodyCell>
-							<TableBodyCell class="font-light"
-								>{creators[assistant.creator_id]?.name || 'unknown'}</TableBodyCell
-							>
+
+							<TableBodyCell class="font-light">
+								{creators[assistant.creator_id]?.name || 'unknown'}
+							</TableBodyCell>
+
 							<TableBodyCell class="font-light"
 								>{assistant.published ? 'Published' : 'Private'}</TableBodyCell
 							>
-							<TableBodyCell
-								><a
-									href={resolve(`/group/${data.class.id}?assistant=${assistant.id}`)}
+
+							<TableBodyCell>
+								<a
+									href={resolve(`group/${data.class.id}?assistant=${assistant.id}`)}
 									class="hover:text-blue-dark-100 flex w-32 items-center gap-2 rounded-full bg-orange p-1 px-3 text-sm font-medium text-white transition-all hover:bg-blue-dark-40 hover:text-white"
 									>Start a chat <CirclePlusSolid size="sm" class="inline" /></a
 								></TableBodyCell
@@ -405,7 +412,7 @@
 											>
 										{/if}
 										<a
-											href={resolve(`/group/${data.class.id}/assistant/${assistant.id}`)}
+											href={resolve(`group/${data.class.id}/assistant/${assistant.id}`)}
 											class="hover:text-blue-dark-100 text-blue-dark-40"
 											aria-label="Edit assistant"><PenSolid class="h-5 w-5" /></a
 										>
@@ -441,9 +448,12 @@
 										<Heading tag="h3" class="font-serif text-2xl font-medium text-blue-dark-40"
 											>Copy Assistant</Heading
 										>
+
 										<p class="mt-3 mb-4 break-words whitespace-normal text-blue-dark-40">
-											This will create a private copy of <b>{assistant.name}</b> in the group you select.
-											You can rename it below.
+											This will create a private copy of
+											<b>{assistant.name}</b>
+
+											in the group you select. You can rename it below.
 										</p>
 										<div class="mb-6">
 											<Label
@@ -500,6 +510,7 @@
 											<Button color="light" onclick={() => closeCopyModal(assistant.id)}
 												>Cancel</Button
 											>
+
 											<Button
 												color="blue"
 												disabled={copyPermissionLoading[assistant.id] ||

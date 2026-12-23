@@ -1,8 +1,8 @@
 <script lang="ts">
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
 	import { Heading } from 'flowbite-svelte';
 	import { onMount } from 'svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	onMount(() => {
 		headerState.set({ kind: 'none' });

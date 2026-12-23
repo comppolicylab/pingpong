@@ -5,7 +5,7 @@
 		gifFrameIndexAtTime,
 		loadLectureSlideGif,
 		type DecodedLectureSlideGif
-	} from '$lib/utils/lecture-slide-gif';
+	} from '#lib/utils/lecture-slide-gif.ts';
 
 	let {
 		src,

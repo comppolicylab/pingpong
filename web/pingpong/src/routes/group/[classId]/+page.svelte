@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ThreadLandingPage from '$lib/components/ThreadLandingPage.svelte';
+	import ThreadLandingPage from '#lib/components/ThreadLandingPage.svelte';
 
 	/**
 	 * Application data.

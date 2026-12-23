@@ -22,12 +22,12 @@
 </script>
 
 <script lang="ts">
-	import { isOpenAccessPage } from '$lib/stores/openAccess';
+	import { isOpenAccessPage } from '#lib/stores/openAccess.ts';
 	import { createEventDispatcher } from 'svelte';
 	import { writable } from 'svelte/store';
 	import type { Writable } from 'svelte/store';
 	import { Button, Heading, Li, List, Modal, P, Popover } from 'flowbite-svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type {
 		MimeTypeLookupFn,
 		FileRemover,
@@ -36,11 +36,11 @@
 		ServerFile,
 		ImageProxy,
 		OptimisticVisionFile
-	} from '$lib/api';
-	import FilePlaceholder from '$lib/components/FilePlaceholder.svelte';
-	import FileUpload from '$lib/components/FileUpload.svelte';
-	import { sadToast } from '$lib/toast';
-	import type { FileUploadPurpose } from '$lib/api';
+	} from '#lib/api.ts';
+	import FilePlaceholder from '#lib/components/FilePlaceholder.svelte';
+	import FileUpload from '#lib/components/FileUpload.svelte';
+	import { sadToast } from '#lib/toast.ts';
+	import type { FileUploadPurpose } from '#lib/api.ts';
 	import {
 		ArrowUpOutline,
 		PaperPlaneOutline,
@@ -52,7 +52,7 @@
 		InfoCircleOutline,
 		QuestionCircleOutline
 	} from 'flowbite-svelte-icons';
-	import Sanitize from '$lib/components/Sanitize.svelte';
+	import Sanitize from '#lib/components/Sanitize.svelte';
 	import DropdownBadge from './DropdownBadge.svelte';
 	import type { Action } from 'svelte/action';
 
@@ -216,11 +216,11 @@
 						: finalVisionAcceptedFiles
 							? 'vision'
 							: null;
+
 	$: codeInterpreterFiles = (codeInterpreterAcceptedFiles ? $allFiles : [])
 		.filter((f) => f.state === 'success' && (f.response as ServerFile).code_interpreter_file_id)
 		.map((f) => (f.response as ServerFile).file_id);
 	$: codeInterpreterFileIds = codeInterpreterFiles.join(',');
-
 	$: fileSearchFiles = (fileSearchAcceptedFiles ? $allFiles : [])
 		.filter((f) => f.state === 'success' && (f.response as ServerFile).file_search_file_id)
 		.map((f) => (f.response as ServerFile).file_id);
@@ -262,6 +262,7 @@
 
 	// When one of the file upload types is disabled, we need to exclude it from the list of accepted files from the other types, otherwise we will still try to upload it.
 	$: fileSearchStringToExclude = !tooManyFileSearchFiles ? '' : (fileSearchAcceptedFiles ?? '');
+
 	$: codeInterpreterStringToExclude = !tooManyCodeInterpreterFiles
 		? ''
 		: (codeInterpreterAcceptedFiles ?? '');
@@ -305,7 +306,6 @@
 		currentCodeInterpreterAcceptedFiles +
 		',' +
 		currentVisionAcceptedFiles;
-
 	$: tooManyFiles =
 		(tooManyAttachments || tooManyFileSearchFiles || tooManyCodeInterpreterFiles) &&
 		tooManyVisionFiles;
@@ -703,16 +703,14 @@
 							</div>
 							<Button
 								class="-mt-px w-fit shrink-0 rounded-lg border border-blue-light-40 bg-white px-2 py-1 text-xs text-blue-dark-40 hover:bg-blue-light-50"
-								onclick={() => (bypassedSettingsModalOpen = true)}
+								onclick={() => (bypassedSettingsModalOpen = true)}>View settings</Button
 							>
-								View settings
-							</Button>
+
 							<Button
 								class="-mt-px rounded-lg p-1 text-blue-dark-40 hover:bg-blue-light-40"
 								onclick={() => (bypassedSettingsBannerDismissed = true)}
+								><CloseOutline class="cursor-pointer" /></Button
 							>
-								<CloseOutline class="cursor-pointer" />
-							</Button>
 						</div>
 					</div>
 				</div>
@@ -846,30 +844,30 @@
 							</div></Popover
 						>
 					{:else if tooManyFileSearchFiles || tooManyCodeInterpreterFiles}
-						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}
-							>You can't add any more files in this conversation{visionFiles.length < 10
+						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}>
+							You can't add any more files in this conversation{visionFiles.length < 10
 								? `. You can still upload photos${codeInterpreterAcceptedFiles && tooManyCodeInterpreterFiles ? ' (.webp only)' : ''}.`
-								: '.'}</Popover
-						>
+								: '.'}
+						</Popover>
 					{:else if tooManyAttachments}
-						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}
-							><div class="align-center flex h-fit flex-col">
-								<span class="pb-2 text-sm"
-									>You can't upload any more files {tooManyVisionFiles ? 'or photos' : ''} with this message{!tooManyVisionFiles
+						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}>
+							<div class="align-center flex h-fit flex-col">
+								<span class="pb-2 text-sm">
+									You can't upload any more files {tooManyVisionFiles ? 'or photos' : ''} with this message{!tooManyVisionFiles
 										? '. You can still add more photos to this message.'
-										: '.'}</span
-								>{#if !tooManyVisionFiles}<span class="text-sm"
-										>Photos: {visionFiles.length}/10</span
-									>{/if}
-							</div></Popover
-						>
+										: '.'}
+								</span>{#if !tooManyVisionFiles}
+									<span class="text-sm">Photos: {visionFiles.length}/10</span>
+								{/if}
+							</div>
+						</Popover>
 					{:else if tooManyVisionFiles}
-						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}
-							>Maximum number of image uploads reached.{fileSearchAcceptedFiles ||
+						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}>
+							Maximum number of image uploads reached.{fileSearchAcceptedFiles ||
 							codeInterpreterAcceptedFiles
 								? ' You can still upload documents.'
-								: ''}</Popover
-						>
+								: ''}
+						</Popover>
 					{:else}
 						<Popover defaultClass="py-2 px-3 w-52 text-sm" arrow={false}
 							>File upload is disabled</Popover
@@ -960,12 +958,15 @@
 		<div class="flex flex-col items-center gap-0">
 			<div class="relative flex h-40 items-center justify-center">
 				<BanOutline class="absolute z-10 h-40 w-40 text-amber-600" strokeWidth="1.5" />
+
 				<FileImageOutline class="h-24 w-24 text-stone-400 opacity-75" strokeWidth="1" />
 			</div>
+
 			<Heading tag="h2" class="text-center text-xl font-semibold"
 				>Vision capabilities are currently unavailable</Heading
 			>
 		</div>
+
 		<div class="flex flex-col gap-1">
 			<div class="text-base text-wrap">
 				Your group's AI Provider does not support Vision capabilities for this AI model. Assistants
@@ -992,9 +993,10 @@
 				extraClasses="border-sky-400 from-sky-100 to-sky-200 text-sky-800 text-xs uppercase"
 				><span slot="name">Experimental Feature</span></DropdownBadge
 			>
-			<Heading tag="h2" class="text-center text-3xl font-semibold"
-				>Vision capabilities through<br />image descriptions</Heading
-			>
+
+			<Heading tag="h2" class="text-center text-3xl font-semibold">
+				Vision capabilities through<br />image descriptions
+			</Heading>
 		</div>
 		<div class="flex flex-col gap-1">
 			<P class="mb-4">

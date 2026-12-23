@@ -2,7 +2,7 @@
 	import { slide } from 'svelte/transition';
 	import { ChevronDownOutline, ServerOutline } from 'flowbite-svelte-icons';
 	import { Modal } from 'flowbite-svelte';
-	import type { MCPListToolsCallItem, MCPListToolsTool, MCPToolError } from '$lib/api';
+	import type { MCPListToolsCallItem, MCPListToolsTool, MCPToolError } from '#lib/api.ts';
 
 	export let content: MCPListToolsCallItem;
 	export let forceOpen = false;

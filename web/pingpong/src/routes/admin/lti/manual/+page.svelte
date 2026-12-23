@@ -14,10 +14,10 @@
 		Textarea
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline } from 'flowbite-svelte-icons';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import * as api from '$lib/api';
-	import { headerState } from '$lib/stores/header';
-	import { happyToast, sadToast } from '$lib/toast';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as api from '#lib/api.ts';
+	import { headerState } from '#lib/stores/header.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 
 	export let data;
 
@@ -202,7 +202,7 @@
 				return;
 			}
 			happyToast('Registration created');
-			await goto(resolve(`/admin/lti/${response.data.id}`));
+			await goto(resolve(`admin/lti/${response.data.id}`));
 		} catch (err) {
 			console.error(err);
 			sadToast('Failed to create registration');
@@ -222,10 +222,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve('/admin/lti')}
+					href={resolve('admin/lti')}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>All Registrations <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					All Registrations
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -432,7 +434,7 @@
 					pill
 					outline
 					class="border-blue-dark-40 bg-white text-blue-dark-50 hover:bg-blue-light-40 hover:text-blue-dark-50"
-					href={resolve('/admin/lti')}
+					href={resolve('admin/lti')}
 					disabled={creating}>Cancel</Button
 				>
 				<Button

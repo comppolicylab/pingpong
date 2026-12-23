@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { Button, Heading, Radio } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import Sanitize from '$lib/components/Sanitize.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import Sanitize from '#lib/components/Sanitize.svelte';
 	import { ArrowLeftOutline, InfoCircleSolid } from 'flowbite-svelte-icons';
-	import * as api from '$lib/api';
-	import { loading } from '$lib/stores/general.js';
+	import * as api from '#lib/api.ts';
+	import { loading } from '#lib/stores/general.js';
 	import { resolve } from '$app/paths';
-	import { ltiSetupQuery } from '$lib/ltiDeepLink';
+	import { ltiSetupQuery } from '#lib/ltiDeepLink.ts';
 
 	export let data;
 
@@ -52,9 +52,9 @@
 			}
 
 			if (deepLinkSessionId !== null) {
-				await goto(resolve(`/lti/deep-link?deep_link_session_id=${deepLinkSessionId}`));
+				await goto(resolve(`lti/deep-link?deep_link_session_id=${deepLinkSessionId}`));
 			} else {
-				await goto(resolve(`/group/${result.class_id}/assistant`));
+				await goto(resolve(`group/${result.class_id}/assistant`));
 			}
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Failed to link group';

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Select, Label, Input, Textarea, Heading, P, Button, Modal } from 'flowbite-svelte';
-	import Sanitize from '$lib/components/Sanitize.svelte';
+	import Sanitize from '#lib/components/Sanitize.svelte';
 	import { writable } from 'svelte/store';
-	import { happyToast, sadToast } from '$lib/toast';
-	import * as api from '$lib/api';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import * as api from '#lib/api.ts';
 	import { ExclamationCircleOutline, InfoCircleSolid, LockSolid } from 'flowbite-svelte-icons';
-	import AboutPage from '$lib/components/AboutPage.svelte';
-	import { headerState } from '$lib/stores/header';
+	import AboutPage from '#lib/components/AboutPage.svelte';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 

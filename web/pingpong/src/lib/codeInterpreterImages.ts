@@ -1,4 +1,4 @@
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 export function getMessageImageUrl({
 	classId,

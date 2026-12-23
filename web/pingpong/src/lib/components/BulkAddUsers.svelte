@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import {
 		Select,
 		Helper,
@@ -19,7 +19,7 @@
 		Tooltip
 	} from 'flowbite-svelte';
 	import { writable } from 'svelte/store';
-	import { sadToast } from '$lib/toast';
+	import { sadToast } from '#lib/toast.ts';
 	import {
 		AngleDownOutline,
 		LockSolid,

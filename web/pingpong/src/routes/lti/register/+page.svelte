@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as api from '$lib/api';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import { loading } from '$lib/stores/general';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import { loading } from '#lib/stores/general.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { Button, Helper, Input, Label, Select, Modal, Checkbox, Spinner } from 'flowbite-svelte';
 	import { onMount } from 'svelte';
 	import { ExclamationCircleOutline } from 'flowbite-svelte-icons';

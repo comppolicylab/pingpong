@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DOMPurify from '$lib/purify';
+	import DOMPurify from '#lib/purify.ts';
 
 	/**
 	 * Content to render.

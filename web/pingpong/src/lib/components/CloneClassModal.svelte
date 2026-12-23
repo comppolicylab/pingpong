@@ -13,7 +13,7 @@
 	import { FileCopyOutline } from 'flowbite-svelte-icons';
 	import AzureLogo from './AzureLogo.svelte';
 	import OpenAiLogo from './OpenAILogo.svelte';
-	import type { CopyClassRequestInfo, Institution } from '$lib/api';
+	import type { CopyClassRequestInfo, Institution } from '#lib/api.ts';
 
 	export let groupName: string;
 	let displayGroupName = groupName + ' (Copy)';

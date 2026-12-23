@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Button, Dropdown, DropdownItem, Search, Span } from 'flowbite-svelte';
 	import { ChevronDownOutline, ArrowRightOutline, CogSolid } from 'flowbite-svelte-icons';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import PageHeader, { mainTextClass } from './PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import DropdownBadge from '$lib/components/DropdownBadge.svelte';
+	import DropdownBadge from '#lib/components/DropdownBadge.svelte';
 
 	export let classes: api.Class[];
 	export let isOnClassPage: boolean;
@@ -23,7 +23,7 @@
 	let classDropdownOpen = false;
 	const goToClass = async (clsId: number) => {
 		classDropdownOpen = false;
-		await goto(resolve(`/group/${clsId}`));
+		await goto(resolve(`group/${clsId}`));
 	};
 </script>
 
@@ -38,10 +38,12 @@
 				<div class="eyebrow eyebrow-dark mr-4 ml-4">Requires Login</div>
 
 				<a
-					href={resolve(`/group/${current.id}/assistant`)}
+					href={resolve(`group/${current.id}/assistant`)}
 					class="hover:text-blue-dark-100 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>View Group Page <ArrowRightOutline size="md" class="ml-1 inline-block text-orange" /></a
 				>
+					View Group Page
+					<ArrowRightOutline size="md" class="ml-1 inline-block text-orange" />
+				</a>
 			{/if}
 		</div>
 	</PageHeader>
@@ -96,16 +98,15 @@
 			{#if current}
 				{#if !isOnClassPage}
 					<a
-						href={resolve(`/group/${current.id}/assistant`)}
+						href={resolve(`group/${current.id}/assistant`)}
 						class="hover:text-blue-dark-100 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-						>View Group Page <ArrowRightOutline
-							size="md"
-							class="ml-1 inline-block text-orange"
-						/></a
 					>
+						View Group Page
+						<ArrowRightOutline size="md" class="ml-1 inline-block text-orange" />
+					</a>
 				{:else if canManage}
 					<a
-						href={resolve(`/group/${current.id}/manage`)}
+						href={resolve(`group/${current.id}/manage`)}
 						class="hover:text-blue-dark-100 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
 						>Manage Group <CogSolid
 							size="sm"

@@ -10,7 +10,7 @@ import type {
 	LectureVideoConfigResponse,
 	LectureSlideConfigResponse,
 	Error as ApiError
-} from '$lib/api';
+} from '#lib/api.ts';
 import {
 	getAssistantFiles,
 	getAssistantMCPServers,
@@ -21,8 +21,8 @@ import {
 	expandResponse,
 	getModels,
 	getGeminiModels
-} from '$lib/api';
-import { modelsPromptsStore } from '$lib/stores/general';
+} from '#lib/api.ts';
+import { modelsPromptsStore } from '#lib/stores/general.ts';
 import { get } from 'svelte/store';
 
 const DEFAULT_LECTURE_VIDEO_EDITOR_POLICY: LectureVideoEditorPolicy = {

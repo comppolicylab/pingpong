@@ -1,14 +1,14 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import * as api from '$lib/api';
-	import dayjs from '$lib/time';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as api from '#lib/api.ts';
+	import dayjs from '#lib/time.ts';
 	import { Select, Button } from 'flowbite-svelte';
-	import { page } from '$app/stores';
+	import { page } from '#lib/stores/page.ts';
 	import { resolve } from '$app/paths';
-	import { getValue, updateSearch } from '$lib/urlstate';
-	import { loading } from '$lib/stores/general';
+	import { getValue, updateSearch } from '#lib/urlstate.ts';
+	import { loading } from '#lib/stores/general.ts';
 	import { afterUpdate } from 'svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -116,8 +116,8 @@
 					<a
 						href={resolve(
 							thread.anonymous_session && isCurrentUserParticipant
-								? `/group/${thread.class_id}/shared/thread/${thread.id}`
-								: `/group/${thread.class_id}/thread/${thread.id}`
+								? `group/${thread.class_id}/shared/thread/${thread.id}`
+								: `group/${thread.class_id}/thread/${thread.id}`
 						)}
 						class="border-b border-gray-200 pt-4 pb-4 transition-all duration-300 hover:bg-gray-100 hover:pl-4"
 					>

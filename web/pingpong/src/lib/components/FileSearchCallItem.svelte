@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { ChevronDownOutline, FileSearchOutline } from 'flowbite-svelte-icons';
-	import type { FileSearchCallItem } from '$lib/api';
+	import type { FileSearchCallItem } from '#lib/api.ts';
 
 	export let content: FileSearchCallItem;
 	export let forceOpen = false;

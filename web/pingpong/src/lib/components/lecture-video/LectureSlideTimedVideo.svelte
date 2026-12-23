@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getLectureSlideVideoTimeSeconds } from '$lib/utils/lecture-video';
+	import { getLectureSlideVideoTimeSeconds } from '#lib/utils/lecture-video.ts';
 	let {
 		src,
 		onready = () => {},

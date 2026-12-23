@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DOMPurify from '$lib/purify';
+	import DOMPurify from '#lib/purify.ts';
 	import { Heading, Li, List } from 'flowbite-svelte'; // eslint-disable-line @typescript-eslint/no-unused-vars
 
 	/**

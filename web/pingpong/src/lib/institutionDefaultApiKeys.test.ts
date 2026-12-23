@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildInstitutionDefaultApiKeyUpdate } from '$lib/institutionDefaultApiKeys';
+import { buildInstitutionDefaultApiKeyUpdate } from '#lib/institutionDefaultApiKeys.ts';
 
 describe('buildInstitutionDefaultApiKeyUpdate', () => {
 	it('omits unchanged fields from the request payload', () => {

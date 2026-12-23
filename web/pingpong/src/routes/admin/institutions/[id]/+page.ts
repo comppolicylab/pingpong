@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 export const load: PageLoad = async ({ fetch, parent, params }) => {
 	const parentData = await parent();

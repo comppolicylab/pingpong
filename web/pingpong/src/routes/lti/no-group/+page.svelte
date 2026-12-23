@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button, Heading } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import { loading } from '$lib/stores/general.js';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import { loading } from '#lib/stores/general.js';
 	import { resolve } from '$app/paths';
 
 	const continueToPingPong = async () => {

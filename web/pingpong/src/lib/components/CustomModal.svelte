@@ -3,7 +3,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import SanitizeFlowbite from './SanitizeFlowbite.svelte';
 	import PingPongLogo from './PingPongLogo.svelte';
-	import { loading } from '$lib/stores/general';
+	import { loading } from '#lib/stores/general.ts';
 
 	// Props
 	export let open: boolean = false;

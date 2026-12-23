@@ -20,7 +20,7 @@ ARG origin=https://localhost
 
 COPY pingpong/src ./src
 COPY pingpong/static ./static
-COPY pingpong/postcss.config.cjs pingpong/svelte.config.js pingpong/tailwind.config.js pingpong/tsconfig.json pingpong/vite.config.ts ./
+COPY pingpong/postcss.config.cjs pingpong/tailwind.config.js pingpong/tsconfig.json pingpong/vite.config.ts ./
 ENV VITE_SENTRY_DSN=$sentry_dsn
 ENV NODE_ENV=$node_env
 ENV HOST=$host

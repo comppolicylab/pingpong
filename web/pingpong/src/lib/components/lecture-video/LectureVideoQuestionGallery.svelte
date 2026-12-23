@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { errorMessage } from '$lib/errors';
-	import { sadToast } from '$lib/toast';
+	import { errorMessage } from '#lib/errors.ts';
+	import { sadToast } from '#lib/toast.ts';
 	import {
 		ChevronLeftOutline,
 		ChevronRightOutline,

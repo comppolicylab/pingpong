@@ -1,5 +1,5 @@
-import type { Content } from '$lib/api';
-import type { Message } from '$lib/stores/thread';
+import type { Content } from '#lib/api.ts';
+import type { Message } from '#lib/stores/thread.ts';
 
 export function lectureChatContent(content: Content[]): Content[] {
 	return content.filter((item) => item.type !== 'web_search_call' && item.type !== 'reasoning');
