@@ -1,5 +1,5 @@
-import type { Assistant, CopyAssistantRequest, Fetcher } from '$lib/api';
-import * as api from '$lib/api';
+import type { Assistant, CopyAssistantRequest, Fetcher } from '#lib/api.ts';
+import * as api from '#lib/api.ts';
 
 export const defaultCopyName = (name: string) => {
 	const suffix = ' (Copy)';

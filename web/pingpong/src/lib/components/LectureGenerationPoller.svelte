@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher, onMount } from 'svelte';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 
 	export let classId: number;
 	export let assistants: api.Assistant[];

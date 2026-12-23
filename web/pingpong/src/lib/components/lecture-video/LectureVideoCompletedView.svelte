@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getLessonHistory, expandResponse } from '$lib/api';
-	import { loading as globalLoading } from '$lib/stores/general';
-	import type { LessonInteractionHistoryItem } from '$lib/api';
-	import { mergeQuestionOptions } from '$lib/utils/lecture-video';
+	import { getLessonHistory, expandResponse } from '#lib/api.ts';
+	import { loading as globalLoading } from '#lib/stores/general.ts';
+	import type { LessonInteractionHistoryItem } from '#lib/api.ts';
+	import { mergeQuestionOptions } from '#lib/utils/lecture-video.ts';
 	import { Spinner } from 'flowbite-svelte';
 	import { ClipboardListOutline } from 'flowbite-svelte-icons';
 	import { SvelteMap } from 'svelte/reactivity';

@@ -1,5 +1,5 @@
 import type { LayoutLoad } from '../$types';
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 export const load: LayoutLoad = async ({ fetch }) => {
 	let defaultKeys: api.DefaultAPIKey[] = [];

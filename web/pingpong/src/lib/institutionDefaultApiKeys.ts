@@ -1,4 +1,4 @@
-import type { Institution, SetInstitutionDefaultApiKeyRequest } from '$lib/api';
+import type { Institution, SetInstitutionDefaultApiKeyRequest } from '#lib/api.ts';
 
 function parseSelectedKeyId(value: string): number | null {
 	return value ? Number(value) : null;

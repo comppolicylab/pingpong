@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
-	import * as api from '$lib/api';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { loading } from '$lib/stores/general';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { loading } from '#lib/stores/general.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { Button, Heading, Helper, Hr, Input, Label, Textarea } from 'flowbite-svelte';
 	import { ArrowRightOutline, LockSolid } from 'flowbite-svelte-icons';
-	import Modal from '$lib/components/CustomModal.svelte';
+	import Modal from '#lib/components/CustomModal.svelte';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -54,7 +54,7 @@
 		}
 		happyToast('Agreement saved successfully!');
 		await invalidateAll();
-		await goto(resolve(`/admin/terms`));
+		await goto(resolve(`admin/terms`));
 		$loading = false;
 	};
 
@@ -77,10 +77,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin/terms`)}
+					href={resolve(`admin/terms`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>All Agreements <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					All Agreements
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -103,10 +105,12 @@
 						/>To make changes, create a new Agreement.
 					</span>
 					<a
-						href={resolve(`/admin/terms/agreement/new`)}
+						href={resolve(`admin/terms/agreement/new`)}
 						class="flex shrink-0 items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-gray-800 hover:text-white"
-						>Create Agreement <ArrowRightOutline size="md" class="text-orange" /></a
 					>
+						Create Agreement
+						<ArrowRightOutline size="md" class="text-orange" />
+					</a>
 				</div>
 			</div>
 		{/if}
@@ -134,9 +138,8 @@
 						class="flex w-fit shrink-0 flex-row items-center justify-center gap-1.5 rounded-full border border-blue-dark-40 bg-white px-3 py-0.5 text-xs text-blue-dark-40 transition-all hover:bg-blue-dark-40 hover:text-white"
 						disabled={$loading}
 						onclick={() => (showCodeModal = true)}
+						>{preventEdits ? 'Preview' : 'Edit with Preview'}</Button
 					>
-						{preventEdits ? 'Preview' : 'Edit with Preview'}
-					</Button>
 				</div>
 				<Helper class="mb-2"
 					>This is the HTML code that will be displayed to users. You can use the <a
@@ -159,7 +162,7 @@
 			<div class="flex flex-row justify-end gap-4">
 				<Button
 					disabled={$loading}
-					href={resolve(`/admin/terms`)}
+					href={resolve(`admin/terms`)}
 					pill
 					class="rounded-full border border-blue-dark-40 bg-blue-light-50 text-blue-dark-50 hover:bg-blue-light-40"
 					>Cancel</Button

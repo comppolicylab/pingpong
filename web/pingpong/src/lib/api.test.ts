@@ -7,13 +7,13 @@ import {
 	lectureSlideSourceUrl,
 	withMediaAuthQuery,
 	type Fetcher
-} from '$lib/api';
+} from '#lib/api.ts';
 import {
 	resetAnonymousSessionToken,
 	resetAnonymousShareToken,
 	setAnonymousSessionToken,
 	setAnonymousShareToken
-} from '$lib/stores/anonymous';
+} from '#lib/stores/anonymous.ts';
 
 describe('withMediaAuthQuery', () => {
 	afterEach(() => {

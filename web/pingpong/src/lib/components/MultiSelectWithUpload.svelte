@@ -2,7 +2,7 @@
 	import { Label, type SelectOptionType, Popover, Spinner, Tooltip } from 'flowbite-svelte';
 	import { autoupload, bindToForm } from './FileUpload.svelte';
 	import { writable, type Writable } from 'svelte/store';
-	import type { FileUploader, FileUploadInfo, ServerFile } from '$lib/api';
+	import type { FileUploader, FileUploadInfo, ServerFile } from '#lib/api.ts';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import {
 		CloudArrowUpOutline,

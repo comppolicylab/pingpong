@@ -1,14 +1,14 @@
 import { writable, derived, get } from 'svelte/store';
 import type { Writable, Readable } from 'svelte/store';
-import * as api from '$lib/api';
-import type { ThreadWithMeta, Error as ApiError, BaseResponse } from '$lib/api';
-import { errorMessage } from '$lib/errors';
+import * as api from '#lib/api.ts';
+import type { ThreadWithMeta, Error as ApiError, BaseResponse } from '#lib/api.ts';
+import { errorMessage } from '#lib/errors.ts';
 import {
 	WavStreamPlayer,
 	base64ToArrayBuffer,
 	getSharedAudioContext,
 	unlockSharedAudioContext
-} from '$lib/wavtools/index';
+} from '#lib/wavtools/index.ts';
 
 /**
  * Sample rate of the PCM16 audio chunks streamed by the TTS backend. The

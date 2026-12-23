@@ -4,9 +4,9 @@
 	import { writable } from 'svelte/store';
 	import type { Readable, Writable } from 'svelte/store';
 	import { resolve } from '$app/paths';
-	import dayjs from '$lib/time';
-	import * as api from '$lib/api';
-	import type { FileUploadInfo, ServerFile, LMSClass as CanvasClass } from '$lib/api';
+	import dayjs from '#lib/time.ts';
+	import * as api from '#lib/api.ts';
+	import type { FileUploadInfo, ServerFile, LMSClass as CanvasClass } from '#lib/api.ts';
 	import {
 		Button,
 		ButtonGroup,
@@ -29,12 +29,12 @@
 		Accordion,
 		AccordionItem
 	} from 'flowbite-svelte';
-	import BulkAddUsers from '$lib/components/BulkAddUsers.svelte';
-	import CanvasLogo from '$lib/components/CanvasLogo.svelte';
-	import ViewUsers from '$lib/components/ViewUsers.svelte';
-	import FileUpload from '$lib/components/FileUpload.svelte';
-	import FilePlaceholder from '$lib/components/FilePlaceholder.svelte';
-	import Info from '$lib/components/Info.svelte';
+	import BulkAddUsers from '#lib/components/BulkAddUsers.svelte';
+	import CanvasLogo from '#lib/components/CanvasLogo.svelte';
+	import ViewUsers from '#lib/components/ViewUsers.svelte';
+	import FileUpload from '#lib/components/FileUpload.svelte';
+	import FilePlaceholder from '#lib/components/FilePlaceholder.svelte';
+	import Info from '#lib/components/Info.svelte';
 	import {
 		PenOutline,
 		CloudArrowUpOutline,
@@ -63,25 +63,25 @@
 		LinkBreakOutline,
 		CloseOutline
 	} from 'flowbite-svelte-icons';
-	import { sadToast, happyToast } from '$lib/toast';
-	import { humanSize } from '$lib/size';
+	import { sadToast, happyToast } from '#lib/toast.ts';
+	import { humanSize } from '#lib/size.ts';
 	import { goto, invalidateAll, afterNavigate, onNavigate } from '$app/navigation';
-	import { browser } from '$app/environment';
-	import { submitParentForm } from '$lib/form';
-	import { page } from '$app/stores';
-	import { loading, loadingMessage } from '$lib/stores/general';
-	import DropdownContainer from '$lib/components/DropdownContainer.svelte';
-	import CanvasClassDropdownOptions from '$lib/components/CanvasClassDropdownOptions.svelte';
-	import PermissionsTable from '$lib/components/PermissionsTable.svelte';
-	import CanvasDisconnectModal from '$lib/components/CanvasDisconnectModal.svelte';
-	import ConfirmationModal from '$lib/components/ConfirmationModal.svelte';
-	import OpenAILogo from '$lib/components/OpenAILogo.svelte';
-	import AzureLogo from '$lib/components/AzureLogo.svelte';
-	import ElevenLabsLogo from '$lib/components/ElevenLabsLogo.svelte';
-	import GeminiLogo from '$lib/components/GeminiLogo.svelte';
-	import DropdownBadge from '$lib/components/DropdownBadge.svelte';
-	import CloneClassModal from '$lib/components/CloneClassModal.svelte';
-	import CourseBridgeSyncBadge from '$lib/components/CourseBridgeSyncBadge.svelte';
+	import { browser } from '$app/env';
+	import { submitParentForm } from '#lib/form.ts';
+	import { page } from '#lib/stores/page.ts';
+	import { loading, loadingMessage } from '#lib/stores/general.ts';
+	import DropdownContainer from '#lib/components/DropdownContainer.svelte';
+	import CanvasClassDropdownOptions from '#lib/components/CanvasClassDropdownOptions.svelte';
+	import PermissionsTable from '#lib/components/PermissionsTable.svelte';
+	import CanvasDisconnectModal from '#lib/components/CanvasDisconnectModal.svelte';
+	import ConfirmationModal from '#lib/components/ConfirmationModal.svelte';
+	import OpenAILogo from '#lib/components/OpenAILogo.svelte';
+	import AzureLogo from '#lib/components/AzureLogo.svelte';
+	import ElevenLabsLogo from '#lib/components/ElevenLabsLogo.svelte';
+	import GeminiLogo from '#lib/components/GeminiLogo.svelte';
+	import DropdownBadge from '#lib/components/DropdownBadge.svelte';
+	import CloneClassModal from '#lib/components/CloneClassModal.svelte';
+	import CourseBridgeSyncBadge from '#lib/components/CourseBridgeSyncBadge.svelte';
 
 	/**
 	 * Application data.
@@ -624,7 +624,7 @@
 		$loadingMessage = '';
 		$loading = false;
 		happyToast('Group deleted');
-		await goto(resolve(`/`), { invalidateAll: true });
+		await goto(resolve(`/`), { refreshAll: true });
 		return;
 	};
 
@@ -1155,14 +1155,11 @@
 		exportThreadsStartDate !== '' &&
 		exportThreadsEndDate !== '' &&
 		exportThreadsStartDate > exportThreadsEndDate;
-
 	$: exportThreadsFilterEmpty =
 		exportThreadsRange === 'filter' && !exportThreadsStartDate && !exportThreadsEndDate;
-
 	$: exportThreadsAssistantOptions = (data.exportAssistants || [])
 		.slice()
 		.sort((a, b) => a.name.localeCompare(b.name));
-
 	$: exportThreadsAssistantSelectionEmpty =
 		exportThreadsAssistantScope === 'filter' && exportThreadsSelectedAssistantIds.length === 0;
 
@@ -1302,17 +1299,26 @@
 	// Clean up state on navigation. Invalidate data so that any changes
 	// are reflected in the rest of the app. (If performance suffers here,
 	// we can be more selective about what we invalidate.)
-	onNavigate(() => {
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		uploads.set([]);
 		trashFiles.set([]);
 	});
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		invalidateAll();
 	});
 
 	$: permissions = [
-		{ name: 'View personal or published assistants', member: true, moderator: true },
+		{
+			name: 'View personal or published assistants',
+			member: true,
+			moderator: true
+		},
+
 		{
 			name: 'Create a thread and view personal or published threads',
 			member: true,
@@ -1333,7 +1339,13 @@
 			member: !!data?.class.any_can_share_assistant || false,
 			moderator: true
 		},
-		{ name: 'Publish a thread for others to view', member: anyCanPublishThread, moderator: true },
+
+		{
+			name: 'Publish a thread for others to view',
+			member: anyCanPublishThread,
+			moderator: true
+		},
+
 		{
 			name: 'View unpublished assistants created by others',
 			member: false,
@@ -1390,11 +1402,13 @@
 				rel="noopener noreferrer"
 				target="_blank"
 				class="border border-blue-dark-40 bg-white text-blue-dark-40 hover:bg-blue-dark-40 hover:text-white"
-				><div class="flex flex-row justify-between gap-2">
+			>
+				<div class="flex flex-row justify-between gap-2">
 					<FileLinesOutline />
 					<div>User Guide</div>
-				</div></Button
-			>
+				</div>
+			</Button>
+
 			<Button
 				pill
 				size="sm"
@@ -1413,9 +1427,9 @@
 						<div>Export threads</div>
 					</DropdownItem>
 					{#if makePrivate}
-						<Tooltip defaultClass="text-wrap py-2 px-3 text-sm font-normal shadow-xs" arrow={false}
-							>You can't export threads because they are private in this group.</Tooltip
-						>
+						<Tooltip defaultClass="text-wrap py-2 px-3 text-sm font-normal shadow-xs" arrow={false}>
+							You can't export threads because they are private in this group.
+						</Tooltip>
 					{/if}
 				{/if}
 				<DropdownItem
@@ -1556,18 +1570,15 @@
 												onclick={() =>
 													(exportThreadsSelectedAssistantIds = exportThreadsAssistantOptions.map(
 														(assistant) => assistant.id
-													))}
+													))}>Select all</Button
 											>
-												Select all
-											</Button>
+
 											<Button
 												pill
 												size="xs"
 												color="alternative"
-												onclick={() => (exportThreadsSelectedAssistantIds = [])}
+												onclick={() => (exportThreadsSelectedAssistantIds = [])}>Clear</Button
 											>
-												Clear
-											</Button>
 										</div>
 										<div class="space-y-2">
 											{#each exportThreadsAssistantOptions as assistant (assistant.id)}
@@ -1598,6 +1609,7 @@
 						<Button pill color="alternative" onclick={() => (exportThreadsModal = false)}
 							>Cancel</Button
 						>
+
 						<Button
 							pill
 							outline
@@ -1634,6 +1646,7 @@
 						<div class="flex justify-center gap-3">
 							<Button pill color="alternative" onclick={() => (archiveModal = false)}>Cancel</Button
 							>
+
 							<Button pill color="blue" onclick={() => setArchiveState(false)}
 								>Unarchive group</Button
 							>
@@ -1912,10 +1925,12 @@
 				<div class="flex flex-col gap-2">
 					<Info>Manage your subscription to this group's Activity Summaries.</Info>
 					<a
-						href={resolve('/profile')}
+						href={resolve('profile')}
 						class="hover:text-blue-dark-100 flex max-w-max shrink-0 flex-row items-center justify-center gap-1 rounded-full border border-gray-400 bg-white p-1 px-3 text-xs font-light text-gray-600 transition-all hover:border-blue-dark-40 hover:bg-blue-dark-40 hover:text-white"
-						>Manage All Subscriptions <ArrowRightOutline size="md" class="inline-block" /></a
 					>
+						Manage All Subscriptions
+						<ArrowRightOutline size="md" class="inline-block" />
+					</a>
 				</div>
 			</div>
 			<div class="col-span-2 flex flex-col gap-5">
@@ -1979,6 +1994,7 @@
 									<Button pill color="alternative" onclick={() => (customSummaryModal = false)}
 										>Cancel</Button
 									>
+
 									<Button pill outline color="blue" onclick={requestSummary}>Request Summary</Button
 									>
 								</div>
@@ -2082,12 +2098,14 @@
 									</Dropdown>
 								{/if}
 							</div>
-							<Helper class="mb-3"
-								>Choose the AI provider you'd like to use for your group. You'll need an API key and
-								potentially additional details to set up the connection. <b
-									>You can't change your selection later.</b
-								></Helper
-							>
+
+							<Helper class="mb-3">
+								Choose the AI provider you'd like to use for your group. You'll need an API key and
+								potentially additional details to set up the connection.
+
+								<b>You can't change your selection later.</b>
+							</Helper>
+
 							<div class="mb-5 grid w-full gap-4 md:grid-cols-2 xl:w-2/3">
 								<Radio
 									name="provider"
@@ -2406,9 +2424,10 @@
 									)}
 							>
 								<div class="flex flex-row items-center justify-between">
-									<Label for={`feature-api-key-${featureCredential.purpose}`} class="text-sm"
-										>{featureCredential.providerLabel}: {featureCredential.title}</Label
-									>
+									<Label for={`feature-api-key-${featureCredential.purpose}`} class="text-sm">
+										{featureCredential.providerLabel}: {featureCredential.title}
+									</Label>
+
 									{#if hasFeatureDefaultKeys}
 										<button
 											type="button"
@@ -2505,10 +2524,11 @@
 											type="submit"
 											disabled={updatingClassCredentialPurpose !== null}
 											class="bg-orange text-white hover:bg-orange-dark"
-											>{updatingClassCredentialPurpose === featureCredential.purpose
-												? 'Saving...'
-												: 'Save'}</Button
 										>
+											{updatingClassCredentialPurpose === featureCredential.purpose
+												? 'Saving...'
+												: 'Save'}
+										</Button>
 									</div>
 								{:else}
 									<div class="relative w-full pt-2 pb-2">
@@ -2531,10 +2551,11 @@
 												type="submit"
 												disabled={updatingClassCredentialPurpose !== null}
 												class="rounded-l-none bg-orange text-white hover:bg-orange-dark"
-												>{updatingClassCredentialPurpose === featureCredential.purpose
-													? 'Saving...'
-													: 'Save'}</Button
 											>
+												{updatingClassCredentialPurpose === featureCredential.purpose
+													? 'Saving...'
+													: 'Save'}
+											</Button>
 										</ButtonGroup>
 									</div>
 								{/if}
@@ -2816,10 +2837,11 @@
 										class="border border-blue-dark-40 bg-white px-3 text-blue-dark-40 hover:bg-blue-light-50"
 										onclick={dismissCanvasSync}
 										ontouchstart={dismissCanvasSync}
-										><div class="flex flex-row gap-2">
-											<EyeSlashOutline class="h-4 w-4" />Hide this option
-										</div></Button
 									>
+										<div class="flex flex-row gap-2">
+											<EyeSlashOutline class="h-4 w-4" />Hide this option
+										</div>
+									</Button>
 								</div>
 							</AccordionItem>
 						</Accordion>
@@ -2858,9 +2880,9 @@
 												<Tooltip
 													defaultClass="text-wrap py-2 px-3 mr-5 text-sm font-light shadow-xs"
 													arrow={false}
-													>We're verifying your access to the class roster. This shouldn't take
-													long.</Tooltip
 												>
+													We're verifying your access to the class roster. This shouldn't take long.
+												</Tooltip>
 											{:else if canvasClassVerified}
 												<CheckCircleOutline class="h-6 w-6 text-amber-800" />
 												<Tooltip
@@ -2878,9 +2900,10 @@
 												<Tooltip
 													defaultClass="text-wrap py-2 px-3 mr-5 text-sm font-light shadow-xs"
 													arrow={false}
-													>We'll verify your permissions to access the class roster. Select a class
-													to begin.</Tooltip
 												>
+													We'll verify your permissions to access the class roster. Select a class
+													to begin.
+												</Tooltip>
 											{/if}
 											<Button
 												pill
@@ -3075,23 +3098,25 @@
 										<AdjustmentsHorizontalOutline class="me-2 h-4 w-4" />Edit Canvas Sync</Button
 									>
 									<Dropdown bind:open={editDropdownOpen}>
-										<DropdownItem onclick={() => (disconnectClass = true)}
-											><div class="flex flex-row items-center gap-2">
+										<DropdownItem onclick={() => (disconnectClass = true)}>
+											<div class="flex flex-row items-center gap-2">
 												<div
 													class="flex h-8 w-8 items-center justify-center rounded-full border border-green-800 bg-green-800 text-white"
 												>
 													<SortHorizontalOutline class="m-2 h-4 w-4" />
 												</div>
 												Sync another class
-											</div></DropdownItem
-										>
-										<DropdownItem onclick={() => (disconnectCanvas = true)}
-											><div class="flex flex-row items-center gap-2">
-												{#if removingCanvasConnection}<div
-														class="flex h-8 w-8 items-center justify-center"
-													>
+											</div>
+										</DropdownItem>
+
+										<DropdownItem onclick={() => (disconnectCanvas = true)}>
+											<div class="flex flex-row items-center gap-2">
+												{#if removingCanvasConnection}
+													<div class="flex h-8 w-8 items-center justify-center">
 														<Spinner color="custom" customColor="fill-green-800" class="h-5 w-5" />
-													</div>{:else}<div
+													</div>
+												{:else}
+													<div
 														class="flex h-8 w-8 items-center justify-center rounded-full border border-green-800 bg-green-800 text-white"
 													>
 														<UserRemoveSolid class="ms-1 h-4 w-4" />
@@ -3347,10 +3372,9 @@
 							class="border border-blue-dark-40 bg-white text-blue-dark-40 hover:bg-blue-light-50"
 							onclick={enableCanvasSync}
 							ontouchstart={enableCanvasSync}
-							><div class="flex flex-row gap-2">
-								<CanvasLogo size="5" />Set up Canvas Sync
-							</div></Button
 						>
+							<div class="flex flex-row gap-2"><CanvasLogo size="5" />Set up Canvas Sync</div>
+						</Button>
 					{/if}
 				</div>
 				{#if usersModalOpen}

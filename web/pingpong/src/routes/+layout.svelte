@@ -1,13 +1,13 @@
 <script lang="ts">
 	import '../app.css';
 	import Sidebar from '../lib/components/Sidebar.svelte';
-	import Main from '$lib/components/Main.svelte';
+	import Main from '#lib/components/Main.svelte';
 	import { SvelteToast } from '@zerodevx/svelte-toast';
 	import { onMount } from 'svelte';
-	import { detectBrowser } from '$lib/stores/general';
-	import { headerState } from '$lib/stores/header';
-	import ThreadHeader from '$lib/components/ThreadHeader.svelte';
-	import NonGroupHeader from '$lib/components/NonGroupHeader.svelte';
+	import { detectBrowser } from '#lib/stores/general.ts';
+	import { headerState } from '#lib/stores/header.ts';
+	import ThreadHeader from '#lib/components/ThreadHeader.svelte';
+	import NonGroupHeader from '#lib/components/NonGroupHeader.svelte';
 
 	export let data;
 

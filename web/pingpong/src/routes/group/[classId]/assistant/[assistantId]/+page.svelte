@@ -27,22 +27,22 @@
 		MCPServerToolInput,
 		MCPAuthType,
 		LectureVideoAssistantEditorPolicy as LectureVideoEditorPolicy
-	} from '$lib/api';
+	} from '#lib/api.ts';
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { browser } from '$app/environment';
-	import * as api from '$lib/api';
-	import { setsEqual } from '$lib/set';
+	import { browser } from '$app/env';
+	import * as api from '#lib/api.ts';
+	import { setsEqual } from '#lib/set.ts';
 	import {
 		getAssistantModelModes,
 		getEffectiveReasoningEffort,
 		getEffectiveTemperature
-	} from '$lib/assistantModelModes';
+	} from '#lib/assistantModelModes.ts';
 
-	import { happyToast, sadToast } from '$lib/toast';
-	import { errorMessage as formatErrorMessage } from '$lib/errors';
-	import { normalizeNewlines } from '$lib/content.js';
-	import { humanSize } from '$lib/size';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import { errorMessage as formatErrorMessage } from '#lib/errors.ts';
+	import { normalizeNewlines } from '#lib/content.js';
+	import { humanSize } from '#lib/size.ts';
 	import {
 		CloseOutline,
 		ImageOutline,
@@ -78,37 +78,40 @@
 		WandMagicSparklesOutline,
 		MapPinAltOutline
 	} from 'flowbite-svelte-icons';
-	import MultiSelectWithUpload from '$lib/components/MultiSelectWithUpload.svelte';
+	import MultiSelectWithUpload from '#lib/components/MultiSelectWithUpload.svelte';
 	import { writable, type Writable } from 'svelte/store';
-	import { loading, loadingMessage } from '$lib/stores/general';
-	import ModelDropdownOptions from '$lib/components/ModelDropdownOptions.svelte';
-	import DropdownContainer from '$lib/components/DropdownContainer.svelte';
-	import DropdownHeader from '$lib/components/DropdownHeader.svelte';
-	import DropdownFooter from '$lib/components/DropdownFooter.svelte';
-	import ConfirmationModal from '$lib/components/ConfirmationModal.svelte';
-	import DropdownBadge from '$lib/components/DropdownBadge.svelte';
-	import StatusErrors from '$lib/components/StatusErrors.svelte';
-	import { page } from '$app/stores';
-	import { computeLatestIncidentTimestamps, filterLatestIncidentUpdates } from '$lib/statusUpdates';
+	import { loading, loadingMessage } from '#lib/stores/general.ts';
+	import ModelDropdownOptions from '#lib/components/ModelDropdownOptions.svelte';
+	import DropdownContainer from '#lib/components/DropdownContainer.svelte';
+	import DropdownHeader from '#lib/components/DropdownHeader.svelte';
+	import DropdownFooter from '#lib/components/DropdownFooter.svelte';
+	import ConfirmationModal from '#lib/components/ConfirmationModal.svelte';
+	import DropdownBadge from '#lib/components/DropdownBadge.svelte';
+	import StatusErrors from '#lib/components/StatusErrors.svelte';
+	import { page } from '#lib/stores/page.ts';
+	import {
+		computeLatestIncidentTimestamps,
+		filterLatestIncidentUpdates
+	} from '#lib/statusUpdates.ts';
 	import { tick } from 'svelte';
 	import { onDestroy } from 'svelte';
 	import { slide } from 'svelte/transition';
-	import WebSourceChip from '$lib/components/WebSourceChip.svelte';
-	import MCPServerModal from '$lib/components/MCPServerModal.svelte';
-	import PdfPageViewer from '$lib/components/PdfPageViewer.svelte';
-	import LectureSlideFilmstrip from '$lib/components/LectureSlideFilmstrip.svelte';
+	import WebSourceChip from '#lib/components/WebSourceChip.svelte';
+	import MCPServerModal from '#lib/components/MCPServerModal.svelte';
+	import PdfPageViewer from '#lib/components/PdfPageViewer.svelte';
+	import LectureSlideFilmstrip from '#lib/components/LectureSlideFilmstrip.svelte';
 	import {
 		applyLectureSlideContentJson as applyLectureSlideContentJsonDocument,
 		buildLectureSlideContentJson,
 		parseLectureSlideContentJson as parseLectureSlideContentJsonDocument,
 		type LectureSlideContentJson
-	} from '$lib/lectureSlideContentJson';
+	} from '#lib/lectureSlideContentJson.ts';
 	import {
 		LECTURE_PRONUNCIATION_EXAMPLE,
 		lecturePronunciationError
-	} from '$lib/lecturePronunciation';
-	import { deriveLectureSlideProcessingTriggers } from '$lib/lectureSlideProcessing';
-	import { replaceLectureSlideVisual } from '$lib/lectureSlideReplacement';
+	} from '#lib/lecturePronunciation.ts';
+	import { deriveLectureSlideProcessingTriggers } from '#lib/lectureSlideProcessing.ts';
+	import { replaceLectureSlideVisual } from '#lib/lectureSlideReplacement.ts';
 	import {
 		defaultLectureSlideContextFileMetadata,
 		lectureSlideContextFileInstructionsLabel,
@@ -117,10 +120,10 @@
 		usesLectureSlideContextFileUsageMode,
 		LECTURE_SLIDE_CONTEXT_FILE_KIND_OPTIONS,
 		LECTURE_SLIDE_CONTEXT_FILE_USAGE_OPTIONS
-	} from '$lib/lectureSlideContextFiles';
-	import LectureSlideContextFileInstructionsModal from '$lib/components/LectureSlideContextFileInstructionsModal.svelte';
-	import ElevenLabsProfileSettings from '$lib/components/ElevenLabsProfileSettings.svelte';
-	import { configForAssistant } from '$lib/elevenlabsConfig';
+	} from '#lib/lectureSlideContextFiles.ts';
+	import LectureSlideContextFileInstructionsModal from '#lib/components/LectureSlideContextFileInstructionsModal.svelte';
+	import ElevenLabsProfileSettings from '#lib/components/ElevenLabsProfileSettings.svelte';
+	import { configForAssistant } from '#lib/elevenlabsConfig.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 	export let data;
 	$: lectureVideoDefaultInstructions = data.lectureLessonEditorConfig?.instructions || '';
@@ -455,10 +458,8 @@
 
 	const lectureSlideContentJsonDocument = (): LectureSlideContentJson =>
 		buildLectureSlideContentJson(lectureSlidePageDrafts, lectureSlideQuestionDrafts);
-
 	const stringifyLectureSlideContentJson = () =>
 		JSON.stringify(lectureSlideContentJsonDocument(), null, 2);
-
 	const parseLectureSlideContentJson = (raw: string) =>
 		parseLectureSlideContentJsonDocument(raw, lectureSlidePageDrafts);
 
@@ -678,6 +679,7 @@
 		lectureVideoConfigLoadError?.detail || 'Could not load lecture video configuration.';
 	$: lectureSlideConfigLoadErrorMessage =
 		lectureSlideConfigLoadError?.detail || 'Could not load lecture slide configuration.';
+
 	const defaultLectureVideoPolicy: LectureVideoEditorPolicy = {
 		show_mode_in_assistant_editor: false,
 		can_select_mode_in_assistant_editor: false,
@@ -820,8 +822,10 @@
 	let hasSetVideoDescriptionDuration = false;
 	let canGenerateLectureVideoManifest =
 		data.lectureLessonEditorConfig?.can_generate_manifest ?? false;
+
 	$: canGenerateLectureVideoManifest =
 		data.lectureLessonEditorConfig?.can_generate_manifest ?? false;
+
 	const effectiveOverwriteManifest = (storedOverwriteManifest?: boolean | null) =>
 		canGenerateLectureVideoManifest ? (storedOverwriteManifest ?? false) : true;
 	let overwriteManifest = effectiveOverwriteManifest(data.lectureVideoConfig?.overwrite_manifest);
@@ -1636,6 +1640,7 @@
 		);
 		hasSetLectureSlideContentJson = true;
 	}
+
 	$: if (
 		!hasSetLectureSlideAdditionalContextFiles &&
 		lectureSlideConfigReady &&
@@ -1705,6 +1710,7 @@
 			media_stored_object_id: page.media_stored_object_id ?? null
 		}))
 	);
+
 	$: lectureSlideStructureChanged =
 		hasSetLectureSlidePageDrafts &&
 		lectureSlideStructureNormalized !== currentLectureSlideStructureNormalized;
@@ -1723,6 +1729,7 @@
 	$: lectureSlideNotesChanged =
 		hasSetLectureSlidePageDrafts &&
 		lectureSlideNotesNormalized !== currentLectureSlideNotesNormalized;
+
 	$: currentLectureSlideNarrationNormalized = JSON.stringify(
 		(data.lectureSlideConfig?.pages || []).map((page) => ({
 			position: page.position,
@@ -1732,6 +1739,7 @@
 					: page.narration_text || ''
 		}))
 	);
+
 	$: lectureSlideNarrationNormalized = JSON.stringify(
 		lectureSlidePageDrafts.map((page) => ({
 			position: page.position,
@@ -1739,9 +1747,11 @@
 				page.content_kind === 'video' && !page.video_muted ? '' : page.narration_text || ''
 		}))
 	);
+
 	$: lectureSlideNarrationChanged =
 		hasSetLectureSlidePageDrafts &&
 		lectureSlideNarrationNormalized !== currentLectureSlideNarrationNormalized;
+
 	$: lectureSlidePagesChanged =
 		hasSetLectureSlidePageDrafts &&
 		JSON.stringify(
@@ -2249,6 +2259,7 @@
 		? false
 		: createClassicAssistantByProviderOrUser ||
 			(interactionMode === 'voice' && enforceClassicAssistantsForVoice);
+
 	$: isClassicRequired = isLectureMode
 		? false
 		: data?.enforceClassicAssistants ||
@@ -2258,10 +2269,10 @@
 		data.models,
 		data.isCreating ? undefined : assistant?.interaction_mode
 	);
-
 	$: initialTools = (assistant?.tools ? (JSON.parse(assistant.tools) as Tool[]) : defaultTools).map(
 		(t) => t.type
 	);
+
 	const fixedVersionModelLabel = 'Fixed version';
 	$: modelNameDict = data.models.reduce<{ [key: string]: string }>((acc, model) => {
 		acc[model.id] = model.name + (model.is_latest ? '' : ` (${fixedVersionModelLabel})`);
@@ -2271,6 +2282,7 @@
 	$: assistantVersion = forcedAssistantVersion || assistant?.version || null;
 	$: isUsingClassicAssistantVersion =
 		(data.isCreating && createClassicAssistant) || (!data.isCreating && assistantVersion !== 3);
+
 	const buildModelOption = (model: api.AssistantModel): api.AssistantModelOptions => ({
 		value: model.id,
 		name: model.name,
@@ -2346,6 +2358,7 @@
 		) || []
 	).map((model) => model.id);
 	let selectedModel = '';
+
 	$: if (
 		((latestModelOptions.length > 0 || versionedModelOptions.length > 0) && !selectedModel) ||
 		(!latestModelOptions.map((m) => m.value).includes(selectedModel) &&
@@ -2496,6 +2509,7 @@
 		file_search: false,
 		vision: false
 	});
+
 	$: fileSearchOptions = (asstFSFiles || [])
 		.filter(fileSearchFilter)
 		.map((file) => ({ value: file.file_id, name: file.name }));
@@ -3450,9 +3464,11 @@
 					.filter((file) => !selectedLectureSlideContextIds.has(file.id))
 					.map((file) => file.file_object_id)
 			: [];
+
 		const lectureSlideAdditionalContextUnusedFiles = lectureSlideAdditionalContextUploadedFiles
 			.filter((file) => !isLectureSlideMode || !selectedLectureSlideContextIds.has(file.id))
 			.map((file) => file.file_object_id);
+
 		if (
 			webSearchToolSelect &&
 			supportsWebSearch &&
@@ -3462,6 +3478,7 @@
 			tools.push({ type: 'web_search' });
 		}
 		let mcpServersForRequest: MCPServerToolInput[] = [];
+
 		if (
 			includeTooling &&
 			mcpServerToolSelect &&
@@ -3506,36 +3523,45 @@
 				interactionMode === 'voice'
 					? realtimeEagernessValue
 					: (assistant?.realtime_eagerness ?? undefined),
+
 			realtime_vad_mode:
 				interactionMode === 'voice'
 					? realtimeVadModeValue
 					: (assistant?.realtime_vad_mode ?? undefined),
+
 			realtime_vad_threshold:
 				interactionMode === 'voice'
 					? realtimeVadThresholdValue
 					: (assistant?.realtime_vad_threshold ?? undefined),
+
 			realtime_vad_prefix_padding_ms:
 				interactionMode === 'voice'
 					? Math.round(realtimeVadPrefixPaddingSecondsValue * 1000)
 					: (assistant?.realtime_vad_prefix_padding_ms ?? undefined),
+
 			realtime_vad_silence_duration_ms:
 				interactionMode === 'voice'
 					? Math.round(realtimeVadSilenceDurationSecondsValue * 1000)
 					: (assistant?.realtime_vad_silence_duration_ms ?? undefined),
+
 			realtime_vad_idle_timeout_ms:
 				interactionMode === 'voice'
 					? realtimeVadIdleTimeoutSecondsValue === null
 						? null
 						: Math.round(realtimeVadIdleTimeoutSecondsValue * 1000)
 					: (assistant?.realtime_vad_idle_timeout_ms ?? undefined),
+
 			realtime_voice:
 				interactionMode === 'voice' ? realtimeVoiceValue : (assistant?.realtime_voice ?? undefined),
+
 			realtime_speed:
 				interactionMode === 'voice' ? realtimeSpeedValue : (assistant?.realtime_speed ?? undefined),
+
 			realtime_noise_reduction:
 				interactionMode === 'voice'
 					? realtimeNoiseReductionValue
 					: (assistant?.realtime_noise_reduction ?? undefined),
+
 			realtime_transcription_model:
 				interactionMode === 'voice'
 					? realtimeTranscriptionModelValue
@@ -4408,12 +4434,10 @@
 			const response = await api.validateLectureVideoVoice(
 				fetch,
 				data.class.id,
-				{
-					voice_id: trimmedVoiceId,
-					elevenlabs_profile: profile
-				},
+				{ voice_id: trimmedVoiceId, elevenlabs_profile: profile },
 				data.isCreating ? undefined : (data.assistantId ?? undefined)
 			);
+
 			if (api.isErrorResponse(response)) {
 				const detail = response.detail || 'Unknown error';
 				voiceValidationError = detail;
@@ -4538,7 +4562,7 @@
 		checkForChanges = false;
 		happyToast('Assistant deleted');
 		await invalidate(`/group/${$page.params.classId}`);
-		await goto(resolve(`/group/${data.class.id}/assistant`));
+		await goto(resolve(`group/${data.class.id}/assistant`));
 		return;
 	};
 
@@ -4576,7 +4600,7 @@
 				$loadingMessage = '';
 				happyToast('Assistant saved.');
 				checkForChanges = false;
-				await goto(resolve(`/group/${data.class.id}/assistant`), { invalidateAll: true });
+				await goto(resolve(`group/${data.class.id}/assistant`), { refreshAll: true });
 				return;
 			}
 		}
@@ -4881,7 +4905,7 @@
 			}
 			checkForChanges = false;
 			await invalidate(`/group/${$page.params.classId}`);
-			await goto(resolve(`/group/${data.class.id}/assistant`));
+			await goto(resolve(`group/${data.class.id}/assistant`));
 		}
 	};
 
@@ -4914,6 +4938,8 @@
 	};
 
 	beforeNavigate(async (nav) => {
+		if (nav.shallow && nav.type === 'goto') return;
+
 		if (!assistantForm || !nav.to) {
 			return;
 		}
@@ -5024,10 +5050,11 @@
 		<fieldset class="-mt-2 mb-6 min-w-0 rounded-2xl border border-gray-200 bg-white px-4 py-3">
 			<legend
 				class="ml-2.5 px-2 text-[11px] font-semibold tracking-[0.18em] text-gray-600 uppercase"
+				>Issues affecting this assistant</legend
 			>
-				Issues affecting this assistant
-			</legend>
-			<div class="-mx-3"><StatusErrors {assistantStatusUpdates} /></div>
+			<div class="-mx-3">
+				<StatusErrors {assistantStatusUpdates} />
+			</div>
 		</fieldset>
 	{/if}
 	{#if preventEdits}
@@ -5094,10 +5121,12 @@
 		bind:open={showAssistantInstructionsPreview}
 		autoclose
 		outsideclose
-		><pre class="m-0 text-sm whitespace-pre-wrap text-gray-700">{decodeHtmlEntities(
-				instructionsPreview
-			)}</pre></Modal
 	>
+		<pre class="m-0 text-sm whitespace-pre-wrap text-gray-700">{decodeHtmlEntities(
+				instructionsPreview
+			)}</pre>
+	</Modal>
+
 	<input
 		bind:this={lectureSlideMediaInput}
 		type="file"
@@ -5511,10 +5540,8 @@
 															(event.target as HTMLInputElement).checked
 																? null
 																: (selectedLectureSlideQuestion.options[0]?.client_id ?? null)
-														)}
+														)}>No correct answer</Checkbox
 												>
-													No correct answer
-												</Checkbox>
 											{/if}
 											{#if selectedLectureSlideQuestion.options.length > 0}
 												<div class="space-y-2.5">
@@ -5755,17 +5782,17 @@
 												<span class="min-w-0 flex-1">
 													<span
 														class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500"
+														><QIcon class="h-3 w-3" /> {questionMode.label}</span
 													>
-														<QIcon class="h-3 w-3" />
-														{questionMode.label}
-													</span>
-													<span class="mt-0.5 block truncate text-sm text-gray-900"
-														>{question.question_text ||
+
+													<span class="mt-0.5 block truncate text-sm text-gray-900">
+														{question.question_text ||
 															(question.mode === 'marker'
 																? 'Marker only — the model will write this'
-																: 'Untitled question')}</span
-													>
+																: 'Untitled question')}
+													</span>
 												</span>
+
 												<ArrowRightOutline
 													class="h-4 w-4 shrink-0 text-gray-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-gray-500"
 												/>
@@ -5859,9 +5886,9 @@
 		</div>
 		<svelte:fragment slot="footer">
 			<div class="flex w-full justify-end">
-				<Button type="button" color="light" onclick={() => (lectureSlideEditorOpen = false)}>
-					Done
-				</Button>
+				<Button type="button" color="light" onclick={() => (lectureSlideEditorOpen = false)}
+					>Done</Button
+				>
 			</div>
 		</svelte:fragment>
 	</Modal>
@@ -5926,13 +5953,20 @@
 						bind:group={interactionMode}
 						disabled={preventEdits}
 						onchange={changeInteractionMode}
-						class={`${preventEdits ? 'hover:bg-transparent' : ''} ${interactionMode === 'chat' ? '!border-blue-300 !bg-blue-100 font-semibold !text-blue-800 !shadow-blue-200' : ''} select-none`}
-						><div class="flex flex-row items-center gap-2">
-							{#if interactionMode === 'chat'}<MessageDotsSolid
-									class="h-6 w-6"
-								/>{:else}<MessageDotsOutline class="h-6 w-6" />{/if}Chat mode
-						</div></RadioButton
+						class={`${preventEdits ? 'hover:bg-transparent' : ''} ${
+							interactionMode === 'chat'
+								? '!border-blue-300 !bg-blue-100 font-semibold !text-blue-800 !shadow-blue-200'
+								: ''
+						} select-none`}
 					>
+						<div class="flex flex-row items-center gap-2">
+							{#if interactionMode === 'chat'}
+								<MessageDotsSolid class="h-6 w-6" />
+							{:else}
+								<MessageDotsOutline class="h-6 w-6" />
+							{/if}Chat mode
+						</div>
+					</RadioButton>
 				{/if}
 				{#if !isEditingLectureAssistant && modelModes.voice}
 					<RadioButton
@@ -5940,13 +5974,20 @@
 						bind:group={interactionMode}
 						disabled={preventEdits}
 						onchange={changeInteractionMode}
-						class={`${preventEdits ? 'hover:bg-transparent' : ''} ${interactionMode === 'voice' ? '!border-blue-300 !bg-blue-100 font-semibold !text-blue-800 !shadow-blue-200' : ''} select-none`}
-						><div class="flex flex-row items-center gap-2">
-							{#if interactionMode === 'voice'}<MicrophoneSolid
-									class="h-5 w-5"
-								/>{:else}<MicrophoneOutline class="h-5 w-5" />{/if}Voice mode
-						</div></RadioButton
+						class={`${preventEdits ? 'hover:bg-transparent' : ''} ${
+							interactionMode === 'voice'
+								? '!border-blue-300 !bg-blue-100 font-semibold !text-blue-800 !shadow-blue-200'
+								: ''
+						} select-none`}
 					>
+						<div class="flex flex-row items-center gap-2">
+							{#if interactionMode === 'voice'}
+								<MicrophoneSolid class="h-5 w-5" />
+							{:else}
+								<MicrophoneOutline class="h-5 w-5" />
+							{/if}Voice mode
+						</div>
+					</RadioButton>
 				{/if}
 				{#if showLectureModeOption && modelModes.chat}
 					{@const lectureDisabled =
@@ -6346,10 +6387,9 @@
 									color="light"
 									size="xs"
 									disabled={!selectedLectureSlideDeck}
-									onclick={() => (lectureSlideEditorOpen = true)}
+									onclick={() => (lectureSlideEditorOpen = true)}>Edit Slides</Button
 								>
-									Edit Slides
-								</Button>
+
 								{#if canUploadLectureSlides}
 									<label
 										class="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-200"
@@ -6457,8 +6497,10 @@
 											triggeredBy={`#lecture-slide-context-usage-${contextFile.id}`}
 											class="z-100 max-w-xs text-sm font-light"
 											arrow={false}
-											>{lectureSlideContextFileUsageHint(contextFile.file_kind)}</Tooltip
 										>
+											{lectureSlideContextFileUsageHint(contextFile.file_kind)}
+										</Tooltip>
+
 										<Button
 											type="button"
 											color="light"
@@ -6529,10 +6571,14 @@
 						</div>
 					{/if}
 				</div>
-				<Helper class="pb-1"
-					>Enter the ElevenLabs <span class="font-mono">voice_id</span> used for narration, then validate
-					to hear a short sample.</Helper
-				>
+
+				<Helper class="pb-1">
+					Enter the ElevenLabs
+					<span class="font-mono">voice_id</span>
+
+					used for narration, then validate to hear a short sample.
+				</Helper>
+
 				<div class="flex flex-col gap-2 sm:flex-row sm:items-start">
 					<div class="w-full">
 						<Input
@@ -6632,13 +6678,16 @@
 					<div class="flex flex-col gap-y-1">
 						<Badge
 							class="flex max-w-fit shrink-0 flex-row items-center gap-x-2 rounded-lg border border-gray-400 bg-gradient-to-b from-gray-100 to-gray-200 px-2 py-0.5 text-xs text-gray-800 normal-case"
-							><CloseOutline size="sm" />
+						>
+							<CloseOutline size="sm" />
+
 							<div>No formatting and visualizations for assistant responses</div>
 						</Badge>
-						<Helper
-							>This interaction mode does not support LaTeX, Mermaid, or SVG formatting for
-							assistant responses. To use these options, switch to Chat mode.</Helper
-						>
+
+						<Helper>
+							This interaction mode does not support LaTeX, Mermaid, or SVG formatting for assistant
+							responses. To use these options, switch to Chat mode.
+						</Helper>
 					</div>
 				{/if}
 			</div>
@@ -6823,10 +6872,10 @@
 						onchange={() => {
 							webSearchToolSelect = !webSearchToolSelect;
 						}}
-						><div class="flex flex-wrap gap-1.5">
-							<div>{webSearchMetadata.name}</div>
-						</div></Checkbox
 					>
+						<div class="flex flex-wrap gap-1.5"><div>{webSearchMetadata.name}</div></div>
+					</Checkbox>
+
 					<Helper>{webSearchMetadata.description}</Helper>
 				{/if}
 			</div>
@@ -7290,13 +7339,18 @@
 													<Label
 														for="generation_prompt"
 														class="mb-0 text-gray-800 contrast-100 grayscale-0"
-														><div class="flex flex-row gap-1">
-															<div>Generation Instructions</div>
-															{#if generationPromptEdited}<div>&middot;</div>
-																<div class="text-gray-500">Edited from default</div>{/if}
-														</div></Label
 													>
+														<div class="flex flex-row gap-1">
+															<div>Generation Instructions</div>
+
+															{#if generationPromptEdited}
+																<div>&middot;</div>
+																<div class="text-gray-500">Edited from default</div>
+															{/if}
+														</div>
+													</Label>
 												</div>
+
 												<Helper class="pb-1">Used to generate knowledge checks.</Helper>
 											</div>
 											<button
@@ -7473,13 +7527,16 @@
 									<div class="flex items-end justify-between gap-3">
 										<div>
 											<div class="flex items-center gap-2">
-												<Label for="slide_generation_prompt" class="mb-0 text-gray-800"
-													><div class="flex flex-row gap-1">
+												<Label for="slide_generation_prompt" class="mb-0 text-gray-800">
+													<div class="flex flex-row gap-1">
 														<div>Question Generation Instructions</div>
-														{#if slideGenerationPromptEditedFromDefault}<div>&middot;</div>
-															<div class="text-gray-500">Edited from default</div>{/if}
-													</div></Label
-												>
+
+														{#if slideGenerationPromptEditedFromDefault}
+															<div>&middot;</div>
+															<div class="text-gray-500">Edited from default</div>
+														{/if}
+													</div>
+												</Label>
 											</div>
 											<Helper class="pb-1"
 												>Used to generate knowledge checks for the slide lesson.</Helper
@@ -7508,13 +7565,16 @@
 									<div class="flex items-end justify-between gap-3">
 										<div>
 											<div class="flex items-center gap-2">
-												<Label for="slide_narration_prompt" class="mb-0 text-gray-800"
-													><div class="flex flex-row gap-1">
+												<Label for="slide_narration_prompt" class="mb-0 text-gray-800">
+													<div class="flex flex-row gap-1">
 														<div>Narration Instructions</div>
-														{#if slideNarrationPromptEditedFromDefault}<div>&middot;</div>
-															<div class="text-gray-500">Edited from default</div>{/if}
-													</div></Label
-												>
+
+														{#if slideNarrationPromptEditedFromDefault}
+															<div>&middot;</div>
+															<div class="text-gray-500">Edited from default</div>
+														{/if}
+													</div>
+												</Label>
 											</div>
 											<Helper class="pb-1"
 												>Used to generate narration from each slide and author notes.</Helper
@@ -8241,12 +8301,12 @@
 									name="allow_user_file_uploads"
 									disabled={preventEdits}
 									bind:checked={allowUserFileUploads}
-									><div class="flex flex-row gap-1">
-										<div>Allow Users to Upload Files</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether users can upload their own files when interacting with this
+									<div class="flex flex-row gap-1"><div>Allow Users to Upload Files</div></div>
+								</Checkbox>
+
+								<Helper>
+									Control whether users can upload their own files when interacting with this
 									assistant. When unchecked, users will not be able to attach their own files to
 									messages, even if the assistant has file search or code interpreter enabled. Files
 									that you add to the assistant will still be available for the assistant to use. <b
@@ -8262,12 +8322,12 @@
 									name="allow_user_image_uploads"
 									disabled={preventEdits}
 									bind:checked={allowUserImageUploads}
-									><div class="flex flex-row gap-1">
-										<div>Allow Users to Upload Images</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether users can upload their own images when interacting with this
+									<div class="flex flex-row gap-1"><div>Allow Users to Upload Images</div></div>
+								</Checkbox>
+
+								<Helper>
+									Control whether users can upload their own images when interacting with this
 									assistant. When unchecked, users will not be able to attach their own images to
 									messages, even if the assistant's model has Vision capabilities. <b
 										>This setting will only apply to Chat Mode models with Vision capabilities{effectiveVisionSupportOverride ===
@@ -8285,12 +8345,14 @@
 									name="hide_file_search_queries"
 									disabled={preventEdits}
 									bind:checked={hideFileSearchQueries}
-									><div class="flex flex-row gap-1">
-										<div>Hide File Search Queries from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see the queries the assistant uses for file searches.
+									<div class="flex flex-row gap-1">
+										<div>Hide File Search Queries from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see the queries the assistant uses for file searches.
 									Depending on your prompt, these queries may contain sensitive information or
 									provide information about how you have designed the assistant. When checked,
 									members will not see the queries. Moderators can always review file search
@@ -8309,14 +8371,19 @@
 										: 'text-gray-800 contrast-100 grayscale-0'}
 									disabled={preventEdits || hideFileSearchDocumentNames}
 									bind:checked={hideFileSearchResultQuotes}
-									><div class="flex flex-row gap-1">
-										<div>Hide File Search Result Quotes from Members</div>
-										{#if hideFileSearchDocumentNames}<div>&middot;</div>
-											<div>"Completely Hide File Search Results" selected</div>{/if}
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see the text the assistant retrieves from each file
+									<div class="flex flex-row gap-1">
+										<div>Hide File Search Result Quotes from Members</div>
+
+										{#if hideFileSearchDocumentNames}
+											<div>&middot;</div>
+											<div>"Completely Hide File Search Results" selected</div>
+										{/if}
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see the text the assistant retrieves from each file
 									during File Search. Depending on the materials you make available to the
 									assistant, quotes may contain sensitive information like answer keys. When
 									checked, members will not see the document quotes returned during file searches.
@@ -8331,12 +8398,14 @@
 									name="hide_file_search_document_names"
 									disabled={preventEdits}
 									bind:checked={hideFileSearchDocumentNames}
-									><div class="flex flex-row gap-1">
-										<div>Completely Hide File Search Results from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Hide the names of the documents the assistant retrieves in file searches from
+									<div class="flex flex-row gap-1">
+										<div>Completely Hide File Search Results from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Hide the names of the documents the assistant retrieves in file searches from
 									members, on top of quotes. In some cases, document names may contain sensitive
 									information. When checked, PingPong will completely hide file search results.
 									Moderators can always review file search results. <b
@@ -8352,12 +8421,14 @@
 									name="hide_code_interpreter_code"
 									disabled={preventEdits}
 									bind:checked={hideCodeInterpreterCode}
-									><div class="flex flex-row gap-1">
-										<div>Hide Code Interpreter Code from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see the code the assistant runs in Code Interpreter.
+									<div class="flex flex-row gap-1">
+										<div>Hide Code Interpreter Code from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see the code the assistant runs in Code Interpreter.
 									Depending on your prompt, this code may reveal answers, solution logic, or
 									assessment details. When checked, members will not see Code Interpreter code.
 									Moderators can always review Code Interpreter code. <b
@@ -8372,12 +8443,14 @@
 									name="hide_code_interpreter_output"
 									disabled={preventEdits}
 									bind:checked={hideCodeInterpreterOutput}
-									><div class="flex flex-row gap-1">
-										<div>Hide Code Interpreter Output from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see output logs and generated images returned by Code
+									<div class="flex flex-row gap-1">
+										<div>Hide Code Interpreter Output from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see output logs and generated images returned by Code
 									Interpreter. In some cases, this output may contain answers or verification
 									details for practice and quiz problems. When checked, members will not see Code
 									Interpreter output. However, note that assistants may still refer to the output in
@@ -8419,14 +8492,19 @@
 										? 'text-gray-400 contrast-50 grayscale'
 										: 'text-gray-800 contrast-100 grayscale-0'}
 									bind:checked={hideWebSearchSources}
-									><div class="flex flex-row gap-1">
-										<div>Hide Web Search Sources from Members</div>
-										{#if hideWebSearchActions}<div>&middot;</div>
-											<div>"Completely Hide Web Search Actions" selected</div>{/if}
-									</div></Checkbox
 								>
-								<Helper
-									>When the assistant uses web search, it may consider a number of sources before
+									<div class="flex flex-row gap-1">
+										<div>Hide Web Search Sources from Members</div>
+
+										{#if hideWebSearchActions}
+											<div>&middot;</div>
+											<div>"Completely Hide Web Search Actions" selected</div>
+										{/if}
+									</div>
+								</Checkbox>
+
+								<Helper>
+									When the assistant uses web search, it may consider a number of sources before
 									drafting its response. Many of the sources are often not used in the final
 									response. Control whether members can see all sources. When checked, members will
 									not see the sources the assistant used during web searches. Moderators can always
@@ -8442,12 +8520,14 @@
 									name="hide_web_search_actions"
 									disabled={preventEdits}
 									bind:checked={hideWebSearchActions}
-									><div class="flex flex-row gap-1">
-										<div>Completely Hide Web Search Actions from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>When the assistant uses web search, it may perform various actions such as
+									<div class="flex flex-row gap-1">
+										<div>Completely Hide Web Search Actions from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									When the assistant uses web search, it may perform various actions such as
 									querying search engines, clicking on links, and extracting information. This
 									setting controls whether members can see these web search actions. When checked,
 									members will see that the assistant is searching the web without revealing
@@ -8495,14 +8575,16 @@
 									name="disable_prompt_randomization"
 									disabled={preventEdits}
 									bind:checked={disablePromptRandomization}
-									><div class="flex flex-row gap-1">
-										<div>Disable Prompt Randomization</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Leave <span class="font-mono">&lt;random&gt;</span> blocks in the assistant prompt
-									unprocessed. Use this when the prompt needs to show randomization syntax as an example
-									or template instead of executing it.</Helper
+									<div class="flex flex-row gap-1"><div>Disable Prompt Randomization</div></div>
+								</Checkbox>
+
+								<Helper>
+									Leave
+									<span class="font-mono">&lt;random&gt;</span>
+
+									blocks in the assistant prompt unprocessed. Use this when the prompt needs to show
+									randomization syntax as an example or template instead of executing it.</Helper
 								>
 							</div>
 							<hr />
@@ -8513,14 +8595,16 @@
 									name="hide_reasoning_summaries"
 									disabled={preventEdits}
 									bind:checked={hideReasoningSummaries}
-									><div class="flex flex-row gap-1">
-										<div>Hide Reasoning Summaries from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see summaries of the assistant's reasoning process.
-									In some cases, this material may contain sensitive information or insights about
-									the assistant's internal logic or prompt. When checked, members will not see the
+									<div class="flex flex-row gap-1">
+										<div>Hide Reasoning Summaries from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see summaries of the assistant's reasoning process. In
+									some cases, this material may contain sensitive information or insights about the
+									assistant's internal logic or prompt. When checked, members will not see the
 									reasoning summaries. Moderators can always review reasoning summaries. <b
 										>This setting will only apply to Chat Mode reasoning models.</b
 									></Helper
@@ -8534,12 +8618,14 @@
 									name="hide_mcp_server_call_details"
 									disabled={preventEdits}
 									bind:checked={hideMCPServerCallDetails}
-									><div class="flex flex-row gap-1">
-										<div>Hide MCP Server call details from Members</div>
-									</div></Checkbox
 								>
-								<Helper
-									>Control whether members can see MCP Server call details. In some cases, this
+									<div class="flex flex-row gap-1">
+										<div>Hide MCP Server call details from Members</div>
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether members can see MCP Server call details. In some cases, this
 									material may contain sensitive information or insights about the assistant's
 									internal logic or prompt. When checked, members will see when the assistant makes
 									calls to an MCP Server, including which tools are called, but will not see
@@ -8557,12 +8643,14 @@
 							<div class="col-span-2 mb-1">
 								<span
 									class="block text-sm font-medium text-gray-900 rtl:text-right dark:text-gray-300"
-									>Assistant Version: {assistantVersion === 3
+								>
+									Assistant Version: {assistantVersion === 3
 										? 'Next-Gen Assistants'
 										: assistantVersion
 											? 'Classic Assistants'
-											: 'No Version Information'}</span
-								>
+											: 'No Version Information'}
+								</span>
+
 								{#if isLectureMode}
 									<Helper class="pb-1"
 										>Lecture video mode assistants always use Next-Gen Assistants.</Helper
@@ -8584,9 +8672,11 @@
 											><span slot="name">Preview</span></DropdownBadge
 										>
 										<div class="text-sm font-medium text-gray-900">
-											{#if (assistantVersion === 3 && convertToNextGen === null) || (assistantVersion === 2 && convertToNextGen === false)}Revert
-												back to the previous generation of Voice Mode assistants{:else}Switch to the
-												new generation of Voice Mode assistants{/if}
+											{#if (assistantVersion === 3 && convertToNextGen === null) || (assistantVersion === 2 && convertToNextGen === false)}
+												Revert back to the previous generation of Voice Mode assistants
+											{:else}
+												Switch to the new generation of Voice Mode assistants
+											{/if}
 										</div>
 									</div>
 									<Helper class="mt-1"
@@ -8630,22 +8720,26 @@
 									}}
 									><div class="flex flex-wrap gap-1">
 										<div>Create Classic Assistant</div>
-										{#if data?.enforceClassicAssistants}<div>&middot;</div>
-											<div>Next-Gen Assistants unavailable for your AI Provider</div>{/if}
-										{#if interactionMode === 'voice' && enforceClassicAssistantsForVoice}<div>
-												&middot;
-											</div>
-											<div>Voice Mode requires Classic Assistants</div>{/if}
-									</div></Checkbox
-								>
-								<Helper
-									>Control whether to use the previous generation of Assistants. When checked,
-									you'll create a Classic Assistant instead of a Next-Gen Assistant.<br /><br
-									/>Next-Gen Assistants are the next generation of PingPong Assistants. They're
-									designed to enable additional capabilities and improve reliability. Most new
-									Assistants you create will automatically use this Next-Gen version. Existing
-									Classic Assistants will continue to work just as expected and will be upgraded to
-									Next-Gen in the future so you can take advantage of the latest improvements.</Helper
+										{#if data?.enforceClassicAssistants}
+											<div>&middot;</div>
+											<div>Next-Gen Assistants unavailable for your AI Provider</div>
+										{/if}
+
+										{#if interactionMode === 'voice' && enforceClassicAssistantsForVoice}
+											<div>&middot;</div>
+											<div>Voice Mode requires Classic Assistants</div>
+										{/if}
+									</div>
+								</Checkbox>
+
+								<Helper>
+									Control whether to use the previous generation of Assistants. When checked, you'll
+									create a Classic Assistant instead of a Next-Gen Assistant.<br /><br />Next-Gen
+									Assistants are the next generation of PingPong Assistants. They're designed to
+									enable additional capabilities and improve reliability. Most new Assistants you
+									create will automatically use this Next-Gen version. Existing Classic Assistants
+									will continue to work just as expected and will be upgraded to Next-Gen in the
+									future so you can take advantage of the latest improvements.</Helper
 								>
 							</div>
 
@@ -8689,9 +8783,9 @@
 				>
 			</span>
 			{#if selectedModelUnavailable}
-				<Tooltip triggeredBy="#assistant-save-button" placement="top" arrow={false}
-					>Select an available model before saving the assistant.</Tooltip
-				>
+				<Tooltip triggeredBy="#assistant-save-button" placement="top" arrow={false}>
+					Select an available model before saving the assistant.
+				</Tooltip>
 			{/if}
 			<Button
 				disabled={$loading ||

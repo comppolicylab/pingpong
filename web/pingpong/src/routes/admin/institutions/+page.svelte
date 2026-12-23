@@ -13,12 +13,12 @@
 		Label
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, PlusOutline, FileCopyOutline, PenSolid } from 'flowbite-svelte-icons';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import type { Institution } from '$lib/api';
-	import * as api from '$lib/api';
-	import { happyToast, sadToast } from '$lib/toast';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import type { Institution } from '#lib/api.ts';
+	import * as api from '#lib/api.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -107,10 +107,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin`)}
+					href={resolve(`admin`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Admin page <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					Admin page
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -134,7 +136,7 @@
 			<Table class="w-full">
 				<TableHead class="rounded-2xl bg-blue-light-40 p-1 tracking-wide text-blue-dark-50">
 					<TableHeadCell>Institution Name</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#if institutions.length === 0}
@@ -196,6 +198,7 @@
 		</div>
 		<div class="flex justify-end gap-3">
 			<Button color="light" onclick={() => (createModalOpen = false)}>Cancel</Button>
+
 			<Button
 				class="rounded-full bg-orange text-white hover:bg-orange-dark"
 				disabled={creating || !newInstitutionName.trim()}
@@ -223,6 +226,7 @@
 		</div>
 		<div class="flex justify-end gap-3">
 			<Button color="light" onclick={() => (copyModalOpen = false)}>Cancel</Button>
+
 			<Button
 				class="rounded-full bg-orange text-white hover:bg-orange-dark"
 				disabled={copying || !copyInstitutionName.trim()}

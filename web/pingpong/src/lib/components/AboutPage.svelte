@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Heading, P, Modal, A } from 'flowbite-svelte';
-	import PingPongDemoCarousel from '$lib/components/PingPongDemoCarousel.svelte';
+	import PingPongDemoCarousel from '#lib/components/PingPongDemoCarousel.svelte';
 	import { resolve } from '$app/paths';
 
 	export let nonAuthed: boolean;
@@ -12,16 +12,21 @@
 </script>
 
 <div class="about flex h-full flex-col overflow-y-auto">
-	<slot name="header" />
+	<slot name="header"></slot>
 	<div class="flex flex-col gap-8">
 		{#if !isNewHeaderLayout}
 			<div class="px-12 pt-16 text-center">
-				<Heading tag="h2" customSize="text-4xl font-extrabold md:text-5xl lg:text-6xl"
-					>{#if nonAuthed}Welcome to{:else}About{/if}
+				<Heading tag="h2" customSize="text-4xl font-extrabold md:text-5xl lg:text-6xl">
+					{#if nonAuthed}
+						Welcome to
+					{:else}
+						About
+					{/if}
+
 					<span class="bg-linear-to-t from-orange-dark to-orange bg-clip-text text-transparent"
 						>PingPong</span
-					></Heading
-				>
+					>
+				</Heading>
 			</div>
 		{/if}
 		<div class="px-12" class:pt-4={isNewHeaderLayout}>
@@ -66,8 +71,10 @@
 		<div class="px-12">
 			<Heading tag="h3" class="my-4">What kinds of data do you collect?</Heading>
 			<P class="mt-4 ml-0.5">
-				Please read our <a
-					href={resolve('/privacy')}
+				Please read our
+
+				<a
+					href={resolve('privacy')}
 					class="underline"
 					rel="noopener noreferrer"
 					target={linksOpenInNewTab ? '_blank' : undefined}>privacy statement</a
@@ -121,7 +128,8 @@
 			</ol>
 		</div>
 
-		<slot name="footer" />
+		<slot name="footer"></slot>
+
 		<div class="flex w-full flex-col gap-8 bg-blue-dark-40 p-8">
 			<div class="flex flex-row items-center justify-evenly gap-2 px-12">
 				<div class="w-48">

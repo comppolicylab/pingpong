@@ -2,7 +2,7 @@
 	import { slide } from 'svelte/transition';
 	import { Tooltip } from 'flowbite-svelte';
 	import { ChevronDownOutline, QuestionCircleOutline, ServerOutline } from 'flowbite-svelte-icons';
-	import type { MCPServerCallItem, MCPToolError } from '$lib/api';
+	import type { MCPServerCallItem, MCPToolError } from '#lib/api.ts';
 
 	export let content: MCPServerCallItem;
 	export let forceOpen = false;

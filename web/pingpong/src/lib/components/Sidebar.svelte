@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '#lib/stores/page.ts';
 	import {
 		UserSettingsOutline,
 		QuestionCircleOutline,
@@ -37,17 +37,17 @@
 		Tooltip,
 		Button
 	} from 'flowbite-svelte';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import dayjs from '$lib/time';
-	import * as api from '$lib/api';
-	import { anonymousShareToken } from '$lib/stores/anonymous';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import dayjs from '#lib/time.ts';
+	import * as api from '#lib/api.ts';
+	import { anonymousShareToken } from '#lib/stores/anonymous.ts';
 	import type { LayoutData } from '../../routes/$types';
-	import { appMenuOpen, appMenuTransitionsEnabled } from '$lib/stores/general';
+	import { appMenuOpen, appMenuTransitionsEnabled } from '#lib/stores/general.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data: LayoutData;
 
@@ -89,6 +89,7 @@
 	$: currentClassId = parseInt($page.params.classId ?? '', 10);
 	$: currentAssistantIdQuery = parseInt($page.url.searchParams.get('assistant') || '0', 10);
 	$: routeAssistantId = parseInt($page.params.assistantId ?? '', 10);
+
 	$: assistants = [...(($page.data.assistants || []) as api.Assistant[])]
 		.filter(
 			(assistant: api.Assistant) =>
@@ -201,7 +202,9 @@
 	}
 
 	// Keep the sidebar open on lg+ and collapse it after navigation on smaller screens.
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (!isLgOrWider) {
 			togglePanel(false);
 		}
@@ -294,7 +297,7 @@
 >
 	<SidebarWrapper class="flex h-full flex-col bg-transparent">
 		<SidebarGroup class="mb-6">
-			<div class="flex items-center" data-sveltekit-preload-data="off">
+			<div class="flex items-center" data-sveltekit-preload-data="false">
 				{#if showMenuToggle}
 					{#if shouldRenderFloatingMenuButton}
 						<div
@@ -499,7 +502,7 @@
 					<SidebarGroup ulClass="flex flex-wrap justify-between gap-2 items-center mt-4">
 						<span class="flex-1 truncate text-white">Recent Threads</span>
 						<Button
-							href={resolve(`/threads`)}
+							href={resolve(`threads`)}
 							class="flex flex-wrap items-center justify-between gap-2 rounded p-2 text-white hover:bg-blue-dark-40"
 						>
 							<span class="text-xs">View All</span><ArrowRightOutline
@@ -518,8 +521,8 @@
 								class="flex flex-wrap gap-2 rounded rounded-lg p-2 text-sm text-white hover:bg-blue-dark-30"
 								spanClass="flex-1 truncate"
 								href={thread.anonymous_session
-									? resolve(`/group/${thread.class_id}/shared/thread/${thread.id}`)
-									: resolve(`/group/${thread.class_id}/thread/${thread.id}`)}
+									? resolve(`group/${thread.class_id}/shared/thread/${thread.id}`)
+									: resolve(`group/${thread.class_id}/thread/${thread.id}`)}
 								label={thread.name || 'New Conversation'}
 								activeClass="bg-blue-dark-40"
 							>

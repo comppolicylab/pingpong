@@ -1,4 +1,4 @@
-import type { AssistantModels } from '$lib/api';
+import type { AssistantModels } from '#lib/api.ts';
 import { writable } from 'svelte/store';
 
 /**

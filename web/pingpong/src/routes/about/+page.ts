@@ -1,5 +1,5 @@
 import type { PageLoad } from './$types';
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 /**
  * Load the data for the about/support page.

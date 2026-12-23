@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { afterNavigate, goto, replaceState } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { navigating, page } from '$app/stores';
+	import { navigating, page } from '#lib/stores/page.ts';
 	import { onDestroy } from 'svelte';
 	import ChatInput, {
 		type ChatInputHandle,
 		type ChatInputMessage
-	} from '$lib/components/ChatInput.svelte';
-	import ChatDropOverlay from '$lib/components/ChatDropOverlay.svelte';
+	} from '#lib/components/ChatInput.svelte';
+	import ChatDropOverlay from '#lib/components/ChatDropOverlay.svelte';
 	import {
 		Button,
 		Span,
@@ -33,17 +33,20 @@
 		PaperPlaneOutline,
 		UsersSolid
 	} from 'flowbite-svelte-icons';
-	import { sadToast } from '$lib/toast';
-	import * as api from '$lib/api';
-	import { hasAnonymousSessionToken, setAnonymousSessionToken } from '$lib/stores/anonymous';
-	import { errorMessage } from '$lib/errors';
-	import { computeLatestIncidentTimestamps, filterLatestIncidentUpdates } from '$lib/statusUpdates';
-	import type { Assistant, FileUploadPurpose } from '$lib/api';
-	import { loading, isFirefox } from '$lib/stores/general';
-	import ModeratorsTable from '$lib/components/ModeratorsTable.svelte';
+	import { sadToast } from '#lib/toast.ts';
+	import * as api from '#lib/api.ts';
+	import { hasAnonymousSessionToken, setAnonymousSessionToken } from '#lib/stores/anonymous.ts';
+	import { errorMessage } from '#lib/errors.ts';
+	import {
+		computeLatestIncidentTimestamps,
+		filterLatestIncidentUpdates
+	} from '#lib/statusUpdates.ts';
+	import type { Assistant, FileUploadPurpose } from '#lib/api.ts';
+	import { loading, isFirefox } from '#lib/stores/general.ts';
+	import ModeratorsTable from '#lib/components/ModeratorsTable.svelte';
 	import StatusErrors from './StatusErrors.svelte';
-	import LectureGenerationPoller from '$lib/components/LectureGenerationPoller.svelte';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
+	import LectureGenerationPoller from '#lib/components/LectureGenerationPoller.svelte';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
 
 	/**
 	 * Application data.
@@ -61,7 +64,6 @@
 	let dropDragCounter = 0;
 	const archivedGroupMessage =
 		'This group is archived and read-only. New content and edits are unavailable.';
-
 	const errorMessages: Record<number, string> = {
 		1: 'We faced an issue when trying to sync with Canvas.'
 	};
@@ -73,13 +75,16 @@
 		);
 	}
 
-	afterNavigate(async () => {
+	afterNavigate(async ({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		const errorCode = $page.url.searchParams.get('error_code');
 		if (errorCode) {
 			const errorMessage = getErrorMessage(parseInt(errorCode) || 0);
 			sadToast(errorMessage);
 		}
 		const linkedAssistantId = parseInt($page.url.searchParams.get('assistant') || '0', 10);
+
 		if (
 			!data.isSharedAssistantPage &&
 			linkedAssistantId &&
@@ -87,11 +92,10 @@
 			assistants.length > 0
 		) {
 			await goto(
-				resolve(`/group/${data.class.id}/?assistant=${assistants[0].id}${viewQuerySuffix(true)}`),
-				{
-					replaceState: true
-				}
+				resolve(`group/${data.class.id}/?assistant=${assistants[0].id}${viewQuerySuffix(true)}`),
+				{ replace: true }
 			);
+
 			return;
 		}
 		// Make sure that an assistant is linked in the URL
@@ -99,13 +103,12 @@
 			if (assistants.length > 0) {
 				// replace current URL with one that has the assistant ID
 				await goto(
-					resolve(`/group/${data.class.id}/?assistant=${assistants[0].id}${viewQuerySuffix(true)}`),
-					{
-						replaceState: true
-					}
+					resolve(`group/${data.class.id}/?assistant=${assistants[0].id}${viewQuerySuffix(true)}`),
+					{ replace: true }
 				);
 			}
 		}
+
 		const requestedLanguage = $page.url.searchParams.get('language') || 'original';
 		if (
 			assistant.interaction_mode === 'lecture_slides' &&
@@ -128,8 +131,10 @@
 		const willDisplayUserInfo = data.class.private
 			? false
 			: (assistant.should_record_user_information ?? false);
+
 		const willPreventUserThreadDeletion =
 			willDisplayUserInfo && (assistant.prevent_user_thread_deletion ?? false);
+
 		return {
 			creator: isCourseAssistant ? 'Moderation Team' : creator,
 			isCourseAssistant,
@@ -307,10 +312,10 @@
 			if (generation === translationRequestGeneration) {
 				lectureLanguageError = errorMessage(error, 'Unable to load translation languages.');
 				selectedLectureLanguageCode = 'original';
-				const url = new URL($page.url);
+				const url = new URL($page.url.href);
 				url.searchParams.delete('language');
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				replaceState(`${url.pathname}${url.search}`, $page.state);
+				goto(`${url.pathname}${url.search}`, { shallow: true, replace: true, state: $page.state });
 			}
 		}
 	};
@@ -321,12 +326,12 @@
 		lectureTranslationStatus = null;
 		lectureLanguageError = null;
 		translationPollAttempts = 0;
-		const url = new URL($page.url);
+		const url = new URL($page.url.href);
 		if (languageCode === 'original') url.searchParams.delete('language');
 		else url.searchParams.set('language', languageCode);
 		// The current pathname may be a class, shared-assistant, or shared-thread route.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(`${url.pathname}${url.search}`, $page.state);
+		goto(`${url.pathname}${url.search}`, { shallow: true, replace: true, state: $page.state });
 		const generation = ++translationRequestGeneration;
 		await refreshLectureTranslationStatus(assistant.id, languageCode, generation);
 		if (
@@ -654,13 +659,13 @@
 			if (hasAnonymousSessionToken()) {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			} else {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			}
@@ -700,13 +705,13 @@
 			if (hasAnonymousSessionToken()) {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			} else {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			}
@@ -760,13 +765,13 @@
 			if (hasAnonymousSessionToken()) {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			} else {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			}
@@ -833,13 +838,13 @@
 			if (hasAnonymousSessionToken()) {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/shared/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			} else {
 				await goto(
 					resolve(
-						`/group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
+						`group/${$page.params.classId}/thread/${newThreadOpts.thread.id}${viewQuerySuffix()}`
 					)
 				);
 			}
@@ -857,7 +862,7 @@
 	// Set the new assistant selection.
 	const selectAi = async (asst: Assistant) => {
 		assistantDropdownOpen = false;
-		await goto(resolve(`/group/${data.class.id}/?assistant=${asst.id}`));
+		await goto(resolve(`group/${data.class.id}/?assistant=${asst.id}`));
 	};
 	const showModeratorsModal = () => {
 		showModerators = true;
@@ -891,13 +896,15 @@
 		class:opacity-0={$loading}
 	>
 		{#if isConfigured}
-			<Modal title="Group Moderators" bind:open={showModerators} autoclose outsideclose>
-				<ModeratorsTable moderators={teachers} />
-			</Modal>
+			<Modal title="Group Moderators" bind:open={showModerators} autoclose outsideclose
+				><ModeratorsTable moderators={teachers} /></Modal
+			>
+
 			<div class="flex h-full w-full flex-col items-center justify-center gap-4 overflow-auto px-5">
 				<div class="flex w-full flex-col items-center gap-2 text-center md:w-2/3 lg:w-1/2">
 					<div class="flex flex-col items-center justify-center gap-1">
 						<AssistantAvatar {assistant} size={20} extraClass="mb-2 shadow-sm" />
+
 						<div class="text-xl leading-tight font-medium md:text-4xl">{assistant.name}</div>
 					</div>
 					{#if !(data.isSharedAssistantPage || data.isSharedThreadPage) && assistant.interaction_mode !== 'lecture_video' && assistant.interaction_mode !== 'lecture_slides'}
@@ -1389,8 +1396,10 @@
 							>
 						</div>
 					{/if}
+
 					<div class="flex w-full flex-col items-center md:w-3/4 lg:w-3/5">
 						<StatusErrors {assistantStatusUpdates} />
+
 						{#key assistant.id}
 							<ChatInput
 								bind:this={chatInputRef}

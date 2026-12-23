@@ -16,10 +16,10 @@
 		TableHead,
 		TableHeadCell
 	} from 'flowbite-svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import type { OpenAccessGranularity, OpenAccessUsageRow } from '$lib/api';
-	import { headerState } from '$lib/stores/header';
-	import dayjs from '$lib/time';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import type { OpenAccessGranularity, OpenAccessUsageRow } from '#lib/api.ts';
+	import { headerState } from '#lib/stores/header.ts';
+	import dayjs from '#lib/time.ts';
 
 	type ChartOptions = ComponentProps<InstanceType<typeof Chart>>['options'];
 	type Metric = 'cost' | 'tokens' | 'runs' | 'tts';
@@ -82,8 +82,10 @@
 				: which === 'runs'
 					? row.runs
 					: row.tts_characters;
+
 	const format = (amount: number, which: Metric) =>
 		which === 'cost' ? dollars.format(amount) : integer.format(Math.round(amount));
+
 	const axis = (amount: number, which: Metric) =>
 		which === 'cost' ? dollars.format(amount) : compact.format(amount);
 	const sum = (rows: OpenAccessUsageRow[], which: Metric) =>
@@ -260,7 +262,14 @@
 			end: today,
 			granularity: 'day'
 		},
-		{ name: 'This month', start: today.startOf('month'), end: today, granularity: 'day' },
+
+		{
+			name: 'This month',
+			start: today.startOf('month'),
+			end: today,
+			granularity: 'day'
+		},
+
 		{
 			name: 'Last month',
 			start: today.subtract(1, 'month').startOf('month'),
@@ -269,6 +278,7 @@
 		},
 		{ name: 'This year', start: today.startOf('year'), end: today, granularity: 'month' }
 	] as const;
+
 	const activePreset = $derived(
 		presets.find(
 			(preset) =>
@@ -281,7 +291,7 @@
 	const show = (next: { start: string; end: string; granularity: OpenAccessGranularity }) => {
 		const params = new URLSearchParams(next);
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() takes no query string
-		goto(`${resolve('/admin/open-access')}?${params}`, { keepFocus: true, noScroll: true });
+		goto(`${resolve('admin/open-access')}?${params}`, { reset: false });
 	};
 </script>
 

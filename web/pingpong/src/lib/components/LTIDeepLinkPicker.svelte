@@ -11,8 +11,8 @@
 		SearchOutline,
 		UsersGroupOutline
 	} from 'flowbite-svelte-icons';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
-	import type * as api from '$lib/api';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
+	import type * as api from '#lib/api.ts';
 	import {
 		DEEP_LINK_SUBTITLE,
 		DEEP_LINK_TITLE,
@@ -20,7 +20,7 @@
 		assistantUpdatedLabel,
 		filterDeepLinkAssistants,
 		interactionModeLabel
-	} from '$lib/ltiDeepLink';
+	} from '#lib/ltiDeepLink.ts';
 
 	export let context: api.LTIDeepLinkContext;
 	export let busy = false;

@@ -15,13 +15,13 @@
 		TableHeadCell
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, PlusOutline, TrashBinOutline } from 'flowbite-svelte-icons';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import * as api from '$lib/api';
-	import { buildInstitutionDefaultApiKeyUpdate } from '$lib/institutionDefaultApiKeys';
-	import { happyToast, sadToast } from '$lib/toast';
-	import { loading } from '$lib/stores/general';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as api from '#lib/api.ts';
+	import { buildInstitutionDefaultApiKeyUpdate } from '#lib/institutionDefaultApiKeys.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import { loading } from '#lib/stores/general.ts';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -226,10 +226,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve(`/admin/institutions`)}
+					href={resolve(`admin/institutions`)}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>All Institutions <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					All Institutions
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -309,7 +311,7 @@
 				<TableHead class="rounded-2xl bg-blue-light-40 p-1 tracking-wide text-blue-dark-50">
 					<TableHeadCell>Name</TableHeadCell>
 					<TableHeadCell>Email</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#if institution.admins.length === 0}

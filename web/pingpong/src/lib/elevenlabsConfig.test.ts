@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Assistant } from '$lib/api';
+import type { Assistant } from '#lib/api.ts';
 import {
 	configForAssistant,
 	legacyElevenLabsConfig,
 	newElevenLabsConfig
-} from '$lib/elevenlabsConfig';
+} from '#lib/elevenlabsConfig.ts';
 
 describe('ElevenLabs component configuration', () => {
 	it('defaults generated audio to v3 and live chat to Flash', () => {

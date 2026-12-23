@@ -1,13 +1,13 @@
 <script lang="ts">
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
 	import { Button, InputAddon, Input, Heading, ButtonGroup } from 'flowbite-svelte';
 	import { EnvelopeSolid } from 'flowbite-svelte-icons';
 	import { writable } from 'svelte/store';
-	import { sadToast } from '$lib/toast';
-	import * as api from '$lib/api';
-	import { page } from '$app/stores';
+	import { sadToast } from '#lib/toast.ts';
+	import * as api from '#lib/api.ts';
+	import { page } from '#lib/stores/page.ts';
 	import { onMount } from 'svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	onMount(() => {
 		headerState.set({ kind: 'none' });
@@ -58,6 +58,7 @@
 				<div class="mt-5 mb-2 text-center font-serif text-4xl font-bold text-blue-dark-50">
 					Success!
 				</div>
+
 				<div class="text-center text-lg">Follow the link in your email to finish signing in.</div>
 			{:else if new_link}
 				<div class="mt-5 mb-4 text-center font-serif text-4xl font-bold text-blue-dark-50">
@@ -100,7 +101,7 @@
 							name="email"
 							id="email"
 							class="border-none bg-transparent text-base"
-						></Input>
+						/>
 						<Button
 							pill
 							class="mr-2 rounded-full bg-orange-dark p-3 px-4 px-6 py-2 text-base text-white hover:bg-orange"

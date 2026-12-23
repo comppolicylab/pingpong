@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
-import type { AgreementDetail } from '$lib/api';
-import { getAgreement, expandResponse } from '$lib/api';
+import type { AgreementDetail } from '#lib/api.ts';
+import { getAgreement, expandResponse } from '#lib/api.ts';
 
 export const load: PageLoad = async ({ params, fetch }) => {
 	const isCreating = params.agreementId === 'new';

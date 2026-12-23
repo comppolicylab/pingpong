@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Select, Button, Label, Input, Heading, Helper, Radio } from 'flowbite-svelte';
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import { resolve } from '$app/paths';
 	import { writable } from 'svelte/store';
-	import { happyToast, sadToast } from '$lib/toast';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { goto } from '$app/navigation';
-	import AzureLogo from '$lib/components/AzureLogo.svelte';
-	import OpenAiLogo from '$lib/components/OpenAILogo.svelte';
+	import AzureLogo from '#lib/components/AzureLogo.svelte';
+	import OpenAiLogo from '#lib/components/OpenAILogo.svelte';
 
 	export let data;
 
@@ -80,7 +80,7 @@
 		$loading = false;
 		form.reset();
 		happyToast('Group created successfully!');
-		await goto(resolve(`/group/${classResponse.data.id}/manage`));
+		await goto(resolve(`group/${classResponse.data.id}/manage`));
 	};
 </script>
 

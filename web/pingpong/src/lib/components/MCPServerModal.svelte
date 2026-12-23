@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MCPAuthType, MCPServerToolInput } from '$lib/api';
+	import type { MCPAuthType, MCPServerToolInput } from '#lib/api.ts';
 	import {
 		ArrowUpRightFromSquareOutline,
 		EyeOutline,
@@ -18,7 +18,7 @@
 		type SelectOptionType
 	} from 'flowbite-svelte';
 	import { createEventDispatcher } from 'svelte';
-	import { sadToast } from '$lib/toast';
+	import { sadToast } from '#lib/toast.ts';
 
 	export let mcpServerLocalDraft: MCPServerToolInput | null = null;
 	export let mcpServerEditIndex: number | null = null;

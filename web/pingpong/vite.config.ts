@@ -1,3 +1,5 @@
+import adapter from '@sveltejs/adapter-static';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -9,10 +11,16 @@ export default defineConfig(({ mode }) => {
 	const frontendPort = env.VITE_FRONTEND_PORT || '5173';
 
 	return {
-		plugins: [sveltekit(), tailwindcss()],
-		test: {
-			include: ['src/**/*.{test,spec}.{js,ts}']
-		},
+		plugins: [
+			sveltekit({
+				// Consult https://kit.svelte.dev/docs/integrations#preprocessors
+				// for more information about preprocessors
+				preprocess: vitePreprocess(),
+				adapter: adapter({ fallback: 'index.html' })
+			}),
+			tailwindcss()
+		],
+		test: { include: ['src/**/*.{test,spec}.{js,ts}'] },
 		server: {
 			port: Number(frontendPort),
 			proxy: {

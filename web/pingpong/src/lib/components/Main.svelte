@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { appMenuOpen, appMenuTransitionsEnabled } from '$lib/stores/general';
-	import { navigating } from '$app/stores';
+	import { appMenuOpen, appMenuTransitionsEnabled } from '#lib/stores/general.ts';
+	import { navigating } from '#lib/stores/page.ts';
 	import { Pulse } from 'svelte-loading-spinners';
 	import { blur } from 'svelte/transition';
-	import { loading, loadingMessage } from '$lib/stores/general';
-	import { headerState } from '$lib/stores/header';
+	import { loading, loadingMessage } from '#lib/stores/general.ts';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 	export let isNewHeaderLayout: boolean = false;
@@ -53,11 +53,9 @@
 			class:rounded-b-4xl={!simpleView && isNewHeaderLayout}
 		>
 			{#if isNewHeaderLayout}
-				<div class="mx-auto h-full max-w-screen-2xl">
-					<slot />
-				</div>
+				<div class="mx-auto h-full max-w-screen-2xl"><slot></slot></div>
 			{:else}
-				<slot />
+				<slot></slot>
 			{/if}
 		</div>
 	</div>

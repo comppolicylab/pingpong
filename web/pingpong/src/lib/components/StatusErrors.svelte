@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { StatusComponentUpdate } from '$lib/api';
+	import type { StatusComponentUpdate } from '#lib/api.ts';
 	import { slide } from 'svelte/transition';
 
 	export let assistantStatusUpdates: StatusComponentUpdate[] = [];

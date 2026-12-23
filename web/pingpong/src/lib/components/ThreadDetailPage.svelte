@@ -1,21 +1,24 @@
 <script lang="ts">
-	import { navigating, page } from '$app/stores';
+	import { navigating, page } from '#lib/stores/page.ts';
 	import { beforeNavigate, goto, invalidateAll, afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import { isCompleteAudioPlaylist } from '$lib/utils/audio-playlist';
-	import disagreementProjectIcon from '$lib/assets/disagreementproject.png';
+	import * as api from '#lib/api.ts';
+	import { isCompleteAudioPlaylist } from '#lib/utils/audio-playlist.ts';
+	import disagreementProjectIcon from '#lib/assets/disagreementproject.png';
 	import {
 		getAnonymousShareToken,
 		hasAnonymousShareToken,
 		resetAnonymousSessionToken
-	} from '$lib/stores/anonymous';
-	import { happyToast, sadToast } from '$lib/toast';
-	import { stopVoiceSession } from '$lib/voiceSessionStop';
-	import { errorMessage } from '$lib/errors';
-	import { scroll } from '$lib/actions/scroll';
-	import { computeLatestIncidentTimestamps, filterLatestIncidentUpdates } from '$lib/statusUpdates';
-	import { getCodeInterpreterImageUrl, getMessageImageUrl } from '$lib/codeInterpreterImages';
+	} from '#lib/stores/anonymous.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
+	import { stopVoiceSession } from '#lib/voiceSessionStop.ts';
+	import { errorMessage } from '#lib/errors.ts';
+	import { scroll } from '#lib/actions/scroll.ts';
+	import {
+		computeLatestIncidentTimestamps,
+		filterLatestIncidentUpdates
+	} from '#lib/statusUpdates.ts';
+	import { getCodeInterpreterImageUrl, getMessageImageUrl } from '#lib/codeInterpreterImages.ts';
 	import { blur } from 'svelte/transition';
 	import {
 		Avatar,
@@ -29,14 +32,14 @@
 		Tooltip
 	} from 'flowbite-svelte';
 	import { DoubleBounce } from 'svelte-loading-spinners';
-	import Markdown from '$lib/components/Markdown.svelte';
-	import Logo from '$lib/components/Logo.svelte';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
+	import Markdown from '#lib/components/Markdown.svelte';
+	import Logo from '#lib/components/Logo.svelte';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
 	import ChatInput, {
 		type ChatInputHandle,
 		type ChatInputMessage
-	} from '$lib/components/ChatInput.svelte';
-	import ChatDropOverlay from '$lib/components/ChatDropOverlay.svelte';
+	} from '#lib/components/ChatInput.svelte';
+	import ChatDropOverlay from '#lib/components/ChatDropOverlay.svelte';
 	import {
 		RefreshOutline,
 		CogOutline,
@@ -55,24 +58,24 @@
 		LinkOutline
 	} from 'flowbite-svelte-icons';
 
-	import { groupMessageContent, parseTextContent } from '$lib/content';
-	import { ThreadManager, type Message } from '$lib/stores/thread';
-	import AttachmentDeletedPlaceholder from '$lib/components/AttachmentDeletedPlaceholder.svelte';
-	import FilePlaceholder from '$lib/components/FilePlaceholder.svelte';
+	import { groupMessageContent, parseTextContent } from '#lib/content.ts';
+	import { ThreadManager, type Message } from '#lib/stores/thread.ts';
+	import AttachmentDeletedPlaceholder from '#lib/components/AttachmentDeletedPlaceholder.svelte';
+	import FilePlaceholder from '#lib/components/FilePlaceholder.svelte';
 	import { get, writable } from 'svelte/store';
-	import ModeratorsTable from '$lib/components/ModeratorsTable.svelte';
+	import ModeratorsTable from '#lib/components/ModeratorsTable.svelte';
 	import {
 		AUDIO_WORKLET_UNSUPPORTED_MESSAGE,
 		base64ToArrayBuffer,
 		WavRecorder,
 		WavStreamPlayer
-	} from '$lib/wavtools/index';
-	import type { ExtendedMediaDeviceInfo } from '$lib/wavtools/lib/wav_recorder';
-	import { isFirefox } from '$lib/stores/general';
-	import { isOpenAccessPage } from '$lib/stores/openAccess';
-	import Sanitize from '$lib/components/Sanitize.svelte';
-	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
-	import OptimisticImageAttachment from '$lib/components/OptimisticImageAttachment.svelte';
+	} from '#lib/wavtools/index.ts';
+	import type { ExtendedMediaDeviceInfo } from '#lib/wavtools/lib/wav_recorder.ts';
+	import { isFirefox } from '#lib/stores/general.ts';
+	import { isOpenAccessPage } from '#lib/stores/openAccess.ts';
+	import Sanitize from '#lib/components/Sanitize.svelte';
+	import AudioPlayer from '#lib/components/AudioPlayer.svelte';
+	import OptimisticImageAttachment from '#lib/components/OptimisticImageAttachment.svelte';
 	import { onDestroy, tick } from 'svelte';
 	import FileCitation from './FileCitation.svelte';
 	import StatusErrors from './StatusErrors.svelte';
@@ -84,19 +87,19 @@
 	import WebSearchCallItem from './WebSearchCallItem.svelte';
 	import LectureVideoView, {
 		type LectureVideoViewHandle
-	} from '$lib/components/lecture-video/LectureVideoView.svelte';
+	} from '#lib/components/lecture-video/LectureVideoView.svelte';
 	import {
 		getLectureSlideDisplayOffsetMs,
 		getLectureSlidePageIndexAtOffset
-	} from '$lib/utils/lecture-video';
-	import { preloadLectureSlideImage } from '$lib/utils/lecture-slide-image';
-	import LectureSlideImage from '$lib/components/lecture-video/LectureSlideImage.svelte';
-	import { preloadLectureSlideGif } from '$lib/utils/lecture-slide-gif';
-	import LectureSlideTimedGif from '$lib/components/lecture-video/LectureSlideTimedGif.svelte';
-	import LectureSlideVisual from '$lib/components/lecture-video/LectureSlideVisual.svelte';
-	import LectureSlideTimedVideo from '$lib/components/lecture-video/LectureSlideTimedVideo.svelte';
-	import { LECTURE_CHAT_TTS_VOLUME_SCALE } from '$lib/components/lecture-video/audio-levels';
-	import LectureVideoChatPanel from '$lib/components/lecture-video/LectureVideoChatPanel.svelte';
+	} from '#lib/utils/lecture-video.ts';
+	import { preloadLectureSlideImage } from '#lib/utils/lecture-slide-image.ts';
+	import LectureSlideImage from '#lib/components/lecture-video/LectureSlideImage.svelte';
+	import { preloadLectureSlideGif } from '#lib/utils/lecture-slide-gif.ts';
+	import LectureSlideTimedGif from '#lib/components/lecture-video/LectureSlideTimedGif.svelte';
+	import LectureSlideVisual from '#lib/components/lecture-video/LectureSlideVisual.svelte';
+	import LectureSlideTimedVideo from '#lib/components/lecture-video/LectureSlideTimedVideo.svelte';
+	import { LECTURE_CHAT_TTS_VOLUME_SCALE } from '#lib/components/lecture-video/audio-levels.ts';
+	import LectureVideoChatPanel from '#lib/components/lecture-video/LectureVideoChatPanel.svelte';
 
 	type ThreadPostMessage = ChatInputMessage & {
 		lecture_video_playback_position_ms?: number;
@@ -442,6 +445,7 @@
 		data.threadInteractionMode === 'lecture_slides'
 			? effectiveLectureSlideSession
 			: effectiveLectureVideoSession;
+
 	$: activeCheck =
 		checkSession?.current_question?.type === 'open_ended' &&
 		checkSession?.state === 'awaiting_answer';
@@ -449,6 +453,7 @@
 		checkSession?.current_question?.type === 'open_ended' &&
 		checkSession?.state === 'awaiting_post_answer_resume';
 	$: threadMgr.setCheckAttemptId(activeCheck ? (checkSession?.check_attempt_id ?? null) : null);
+
 	let lastCheckAttemptId: number | null = null;
 	$: if (checkSession?.check_attempt_id && checkSession.check_attempt_id !== lastCheckAttemptId) {
 		lastCheckAttemptId = checkSession.check_attempt_id;
@@ -913,7 +918,9 @@
 			...message,
 			ttsPlaybackReady,
 			...(lectureVideoPlaybackPositionMs !== undefined
-				? { lecture_video_playback_position_ms: lectureVideoPlaybackPositionMs }
+				? {
+						lecture_video_playback_position_ms: lectureVideoPlaybackPositionMs
+					}
 				: {})
 		});
 		if (activeCheck || checkAwaitingContinue) await refreshCheck();
@@ -931,7 +938,9 @@
 			...message,
 			ttsPlaybackReady,
 			...(lectureSlidePlaybackPositionMs !== undefined
-				? { lecture_video_playback_position_ms: lectureSlidePlaybackPositionMs }
+				? {
+						lecture_video_playback_position_ms: lectureSlidePlaybackPositionMs
+					}
 				: {})
 		});
 		if (activeCheck || checkAwaitingContinue) await refreshCheck();
@@ -966,6 +975,7 @@
 		// Programmatic playback suppresses the regular playbackresumed event, so stop
 		// chat speech directly while this click still has browser media activation.
 		interruptLectureChatTts();
+
 		return (
 			(await lectureVideoViewRef?.continueWatchingAfterChat()) ??
 			(await lectureSlideViewRef?.continueWatchingAfterChat()) ??
@@ -1078,14 +1088,14 @@
 				resetAnonymousSessionToken();
 				await goto(
 					resolve(
-						`/group/${classId}/shared/assistant/${$assistantId}?share_token=${getAnonymousShareToken()}`
+						`group/${classId}/shared/assistant/${$assistantId}?share_token=${getAnonymousShareToken()}`
 					)
 				);
 			} else {
 				sadToast('Cannot start a new chat in this anonymous session.');
 			}
 		} else {
-			await goto(resolve(`/group/${classId}?assistant=${$assistantId}`));
+			await goto(resolve(`group/${classId}?assistant=${$assistantId}`));
 		}
 	};
 
@@ -1239,14 +1249,14 @@
 					resetAnonymousSessionToken();
 					await goto(
 						resolve(
-							`/group/${classId}/shared/assistant/${$assistantId}?share_token=${getAnonymousShareToken()}`
+							`group/${classId}/shared/assistant/${$assistantId}?share_token=${getAnonymousShareToken()}`
 						)
 					);
 				} else {
-					await goto(resolve(`/`), { invalidateAll: true });
+					await goto(resolve(`/`), { refreshAll: true });
 				}
 			} else {
-				await goto(resolve(`/group/${classId}`), { invalidateAll: true });
+				await goto(resolve(`group/${classId}`), { refreshAll: true });
 			}
 		} catch (e) {
 			sadToast(
@@ -1722,6 +1732,7 @@
 		const recorder = wavRecorder;
 		wavRecorder = null;
 		let cleanupWork: Promise<void[]> | null = null;
+
 		const cleanupAudio = () =>
 			(cleanupWork ??= Promise.all(
 				[() => player?.close(), () => recorder?.quit()].map(async (cleanup) => {
@@ -1732,6 +1743,7 @@
 					}
 				})
 			));
+
 		let saveConfirmed = false;
 		try {
 			if (player) {
@@ -1822,6 +1834,7 @@
 			return false;
 		}
 		const response = file.response as api.ServerFile;
+
 		return (
 			!!response.vision_file_id &&
 			!response.file_search_file_id &&
@@ -1944,7 +1957,7 @@
 				})
 			);
 
-			await goto(resolve(`/group/${classId}/thread/${newThreadOpts.thread.id}`));
+			await goto(resolve(`group/${classId}/thread/${newThreadOpts.thread.id}`));
 		} catch (e) {
 			sadToast(
 				`Failed to start lesson. Error: ${errorMessage(e, 'We could not start a new lesson. Try again in a moment.')}`
@@ -1959,7 +1972,9 @@
 		resetAudioSession().catch((error) => console.warn('Could not clean up voice audio.', error));
 	});
 
-	afterNavigate(async () => {
+	afterNavigate(async ({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		const initializationId = ++microphoneInitializationId;
 		try {
 			await resetAudioSession(true);
@@ -1994,6 +2009,8 @@
 	});
 
 	beforeNavigate((nav) => {
+		if (nav.shallow && nav.type === 'goto') return;
+
 		// Stop any active TTS audio on navigation
 		threadMgr.interruptTts().catch(() => {});
 		if (
@@ -2381,8 +2398,9 @@
 							<span
 								class="ml-1 text-xs font-normal text-gray-500 hover:underline"
 								id={`short-timestamp-${message.data.id}`}
-								>{getShortMessageTimestamp(message.data.created_at)}</span
 							>
+								{getShortMessageTimestamp(message.data.created_at)}
+							</span>
 						</div>
 						<Tooltip triggeredBy={`#short-timestamp-${message.data.id}`}>
 							{getMessageTimestamp(message.data.created_at)}
@@ -2554,14 +2572,23 @@
 				</div>
 			{/each}
 		</div>
+
 		<Modal title="Group Moderators" bind:open={showModerators} autoclose outsideclose
 			><ModeratorsTable moderators={teachers} /></Modal
 		>
-		<Modal title="Assistant Prompt" size="lg" bind:open={showAssistantPrompt} autoclose outsideclose
-			><span class="whitespace-pre-wrap text-gray-700"
-				><Sanitize html={$threadInstructions ?? ''} /></span
-			></Modal
+
+		<Modal
+			title="Assistant Prompt"
+			size="lg"
+			bind:open={showAssistantPrompt}
+			autoclose
+			outsideclose
 		>
+			<span class="whitespace-pre-wrap text-gray-700"
+				><Sanitize html={$threadInstructions ?? ''} /></span
+			>
+		</Modal>
+
 		<Modal title="Copy Link" bind:open={copyLinkModalOpen} autoclose outsideclose>
 			<div class="flex flex-col gap-3 p-1">
 				<span class="text-sm text-gray-700">Press Cmd+C / Ctrl+C to copy the thread link.</span>
@@ -2784,6 +2811,7 @@
 			<div class="print-hide sticky bottom-0 z-30 w-full bg-white px-4">
 				<div class="relative mx-auto flex w-full max-w-4xl flex-col">
 					<StatusErrors {assistantStatusUpdates} />
+
 					{#if data.threadInteractionMode == 'chat' && assistantInteractionMode === 'chat'}
 						{#if $waiting || $submitting}
 							<div
@@ -2975,9 +3003,9 @@
 									{#if $threadInstructions}
 										<DropdownItem
 											onclick={() => ((showAssistantPrompt = true), (settingsOpen = false))}
+											><span>Prompt</span></DropdownItem
 										>
-											<span>Prompt</span>
-										</DropdownItem>
+
 										<DropdownDivider />
 									{/if}
 									<DropdownItem onclick={handlePrintThread} disabled={printingThread}>
@@ -3004,8 +3032,10 @@
 									{#if threadDeletionDisabledByModerators}
 										<Tooltip
 											defaultClass="text-wrap py-2 px-3 text-sm font-normal shadow-xs"
-											arrow={false}>Moderators have disabled deleting this conversation.</Tooltip
+											arrow={false}
 										>
+											Moderators have disabled deleting this conversation.
+										</Tooltip>
 									{/if}
 								</Dropdown>
 							</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ThreadDetailPage from '$lib/components/ThreadDetailPage.svelte';
+	import ThreadDetailPage from '#lib/components/ThreadDetailPage.svelte';
 
 	/**
 	 * Application data.

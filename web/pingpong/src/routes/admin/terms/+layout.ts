@@ -1,5 +1,5 @@
 import type { LayoutLoad } from './$types';
-import * as api from '$lib/api';
+import * as api from '#lib/api.ts';
 
 export const load: LayoutLoad = async ({ fetch }) => {
 	const externalProviders = await api.getExternalLoginProviders(fetch).then(api.expandResponse);

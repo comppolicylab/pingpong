@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button, Heading } from 'flowbite-svelte';
-	import { page } from '$app/stores';
+	import { page } from '#lib/stores/page.ts';
 	import { resolve } from '$app/paths';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
 
 	$: classId = Number.parseInt($page.url.searchParams.get('class_id') || '', 10);
 </script>
@@ -21,7 +21,7 @@
 			</p>
 			{#if Number.isInteger(classId) && classId > 0}
 				<Button
-					href={resolve(`/group/${classId}`)}
+					href={resolve(`group/${classId}`)}
 					class="bg-orange text-white hover:bg-orange-dark"
 				>
 					Open the PingPong group

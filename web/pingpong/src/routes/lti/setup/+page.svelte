@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Heading } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import Sanitize from '$lib/components/Sanitize.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import Sanitize from '#lib/components/Sanitize.svelte';
 	import { PlusOutline, LinkOutline } from 'flowbite-svelte-icons';
-	import { ltiSetupQuery } from '$lib/ltiDeepLink';
+	import { ltiSetupQuery } from '#lib/ltiDeepLink.ts';
 
 	export let data;
 

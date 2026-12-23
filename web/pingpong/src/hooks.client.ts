@@ -1,6 +1,6 @@
 import { handleErrorWithSentry, replayIntegration } from '@sentry/sveltekit';
 import * as Sentry from '@sentry/sveltekit';
-import { OPEN_ACCESS_PATH_PREFIX } from '$lib/stores/openAccess';
+import { OPEN_ACCESS_PATH_PREFIX } from '#lib/stores/openAccess.ts';
 
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
 const isOpenAccess = window.location.pathname.startsWith(OPEN_ACCESS_PATH_PREFIX);

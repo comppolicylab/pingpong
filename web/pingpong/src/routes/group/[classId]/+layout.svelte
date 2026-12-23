@@ -1,9 +1,9 @@
 <script lang="ts">
-	import ThreadHeader from '$lib/components/ThreadHeader.svelte';
-	import { page } from '$app/stores';
+	import ThreadHeader from '#lib/components/ThreadHeader.svelte';
+	import { page } from '#lib/stores/page.ts';
 	import { onMount, setContext } from 'svelte';
 	import { writable } from 'svelte/store';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 
@@ -52,7 +52,7 @@
 			/>
 		</div>
 	{/if}
-	<slot />
+	<slot></slot>
 </div>
 
 <style>

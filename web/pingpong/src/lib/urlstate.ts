@@ -1,5 +1,6 @@
 import { goto } from '$app/navigation';
-import { page } from '$app/stores';
+import { match } from '$app/paths';
+import { page } from '#lib/stores/page.ts';
 import { get } from 'svelte/store';
 
 /**
@@ -11,6 +12,15 @@ export const updateSearch = async (key: string, value: string) => {
 	searchParams.set(key, value);
 	// eslint-disable-next-line svelte/no-navigation-without-resolve
 	await goto(`?${searchParams.toString()}`);
+};
+
+/**
+ * Get the `forward` destination, or the home page if it isn't a route in this app.
+ */
+export const getForwardDestination = async () => {
+	const forward = get(page).url.searchParams.get('forward');
+	const route = forward && (await match(forward).catch(() => null));
+	return route ? forward : '/';
 };
 
 /**

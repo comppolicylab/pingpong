@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as api from '$lib/api';
+	import * as api from '#lib/api.ts';
 	import logo from './logo.svg?raw';
 
 	const sizeClasses = {

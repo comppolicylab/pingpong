@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type LMSClass as CanvasClass } from '$lib/api';
+	import { type LMSClass as CanvasClass } from '#lib/api.ts';
 	import DropdownBadge from './DropdownBadge.svelte';
 	import DropdownOption from './DropdownOption.svelte';
 

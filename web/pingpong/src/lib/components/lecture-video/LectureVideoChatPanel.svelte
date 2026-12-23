@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getLectureConversationStarters } from '$lib/constants/lectureConversationStarters';
-	import * as api from '$lib/api';
-	import { groupMessageContent, parseTextContent } from '$lib/content';
+	import { getLectureConversationStarters } from '#lib/constants/lectureConversationStarters.ts';
+	import * as api from '#lib/api.ts';
+	import { groupMessageContent, parseTextContent } from '#lib/content.ts';
 	import { Button, Tooltip, Avatar } from 'flowbite-svelte';
 	import {
 		RefreshOutline,
@@ -17,26 +17,26 @@
 		CheckCircleSolid,
 		ArrowRightOutline
 	} from 'flowbite-svelte-icons';
-	import AssistantAvatar from '$lib/components/AssistantAvatar.svelte';
-	import Markdown from '$lib/components/Markdown.svelte';
+	import AssistantAvatar from '#lib/components/AssistantAvatar.svelte';
+	import Markdown from '#lib/components/Markdown.svelte';
 	import ChatInput, {
 		type ChatInputHandle,
 		type ChatInputMessage
-	} from '$lib/components/ChatInput.svelte';
-	import CodeInterpreterGroup from '$lib/components/CodeInterpreterGroup.svelte';
-	import FileCitation from '$lib/components/FileCitation.svelte';
-	import FilePlaceholder from '$lib/components/FilePlaceholder.svelte';
-	import FileSearchCallItem from '$lib/components/FileSearchCallItem.svelte';
-	import MCPListToolsCallItem from '$lib/components/MCPListToolsCallItem.svelte';
-	import MCPServerCallItem from '$lib/components/MCPServerCallItem.svelte';
-	import { scroll } from '$lib/actions/scroll';
+	} from '#lib/components/ChatInput.svelte';
+	import CodeInterpreterGroup from '#lib/components/CodeInterpreterGroup.svelte';
+	import FileCitation from '#lib/components/FileCitation.svelte';
+	import FilePlaceholder from '#lib/components/FilePlaceholder.svelte';
+	import FileSearchCallItem from '#lib/components/FileSearchCallItem.svelte';
+	import MCPListToolsCallItem from '#lib/components/MCPListToolsCallItem.svelte';
+	import MCPServerCallItem from '#lib/components/MCPServerCallItem.svelte';
+	import { scroll } from '#lib/actions/scroll.ts';
 	import {
 		lectureChatContent,
 		lectureChatMessages,
 		hasLectureChatContent
-	} from '$lib/utils/lecture-chat-messages';
-	import { getCodeInterpreterImageUrl, getMessageImageUrl } from '$lib/codeInterpreterImages';
-	import type { Message } from '$lib/stores/thread';
+	} from '#lib/utils/lecture-chat-messages.ts';
+	import { getCodeInterpreterImageUrl, getMessageImageUrl } from '#lib/codeInterpreterImages.ts';
+	import type { Message } from '#lib/stores/thread.ts';
 	import { tick } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 

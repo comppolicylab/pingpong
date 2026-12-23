@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { Button, Heading } from 'flowbite-svelte';
-	import * as api from '$lib/api';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import { page } from '$app/stores';
-	import SanitizeFlowbite from '$lib/components/SanitizeFlowbite.svelte';
-	import { loading } from '$lib/stores/general';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import { getForwardDestination } from '#lib/urlstate.ts';
+	import SanitizeFlowbite from '#lib/components/SanitizeFlowbite.svelte';
+	import { loading } from '#lib/stores/general.ts';
 	import { onMount } from 'svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	onMount(() => {
 		headerState.set({ kind: 'none' });
@@ -21,12 +21,12 @@
 	$: policyId = data.policyId;
 
 	const logout = async () => {
-		await goto(resolve('/logout'));
+		await goto(resolve('logout'));
 	};
 
 	const goToDestination = async () => {
 		$loading = true;
-		const destination = $page.url.searchParams.get('forward') || '/';
+		const destination = await getForwardDestination();
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(destination);
 		$loading = false;

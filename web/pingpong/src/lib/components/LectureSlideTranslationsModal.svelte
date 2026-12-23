@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { Badge, Button, Checkbox, Heading, Modal } from 'flowbite-svelte';
-	import * as api from '$lib/api';
-	import { sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import { sadToast } from '#lib/toast.ts';
 
 	let {
 		open = $bindable(false),

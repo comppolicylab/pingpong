@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { clearLTISessionToken } from '$lib/api';
+import { clearLTISessionToken } from '#lib/api.ts';
 
 export const load: PageLoad = async () => {
 	if (browser) {

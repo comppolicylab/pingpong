@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Content } from '$lib/api';
-import type { Message } from '$lib/stores/thread';
+import type { Content } from '#lib/api.ts';
+import type { Message } from '#lib/stores/thread.ts';
 import { lectureChatContent, lectureChatMessages } from './lecture-chat-messages';
 
 function message(id: string, content: Content[], role = 'assistant'): Message {

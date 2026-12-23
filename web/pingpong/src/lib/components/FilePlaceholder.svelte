@@ -5,7 +5,7 @@
 		FileUploadInfo,
 		FileUploadFailure,
 		FileUploadPurpose
-	} from '$lib/api';
+	} from '#lib/api.ts';
 	import {
 		CloseOutline,
 		FileSolid,

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Heading, P } from 'flowbite-svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 	$: isNewHeaderLayout = data.forceCollapsedLayout && data.forceShowSidebarButton;

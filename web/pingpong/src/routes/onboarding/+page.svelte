@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { getForwardDestination } from '#lib/urlstate.ts';
 	import { Input, Button, Heading } from 'flowbite-svelte';
-	import * as api from '$lib/api';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import { goto } from '$app/navigation';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
 	import { onMount } from 'svelte';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	onMount(() => {
 		headerState.set({ kind: 'none' });
@@ -39,9 +39,9 @@
 		} else {
 			happyToast('Profile information saved');
 			// Get `forward` parameter from URL
-			const destination = $page.url.searchParams.get('forward') || '/';
+			const destination = await getForwardDestination();
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			await goto(destination, { invalidateAll: true });
+			await goto(destination, { refreshAll: true });
 		}
 		loading = false;
 	};

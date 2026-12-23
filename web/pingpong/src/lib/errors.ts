@@ -4,7 +4,7 @@
  * Usually we expect an `Error` object here.
  */
 
-import { isValidationError, isErrorResponse, isFileUploadFailure } from '$lib/api';
+import { isValidationError, isErrorResponse, isFileUploadFailure } from '#lib/api.ts';
 
 export const errorMessage = (error: unknown, fallback: string = 'unknown error'): string => {
 	console.error(error);

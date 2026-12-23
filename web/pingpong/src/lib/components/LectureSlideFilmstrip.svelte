@@ -2,7 +2,7 @@
 	lang="ts"
 	generics="Q extends { client_id: string; slide_position: number; question_text: string }"
 >
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onDestroy, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';

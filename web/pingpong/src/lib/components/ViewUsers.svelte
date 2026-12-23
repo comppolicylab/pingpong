@@ -22,11 +22,11 @@
 		Tooltip
 	} from 'flowbite-svelte';
 	import { SearchOutline } from 'flowbite-svelte-icons';
-	import { ROLES, ROLE_LABELS_INHERIT_ADMIN } from '$lib/api';
-	import type { ClassUser, Role, ClassUsersResponse } from '$lib/api';
-	import { sadToast, happyToast } from '$lib/toast';
-	import * as api from '$lib/api';
-	import { submitParentForm } from '$lib/form';
+	import { ROLES, ROLE_LABELS_INHERIT_ADMIN } from '#lib/api.ts';
+	import type { ClassUser, Role, ClassUsersResponse } from '#lib/api.ts';
+	import { sadToast, happyToast } from '#lib/toast.ts';
+	import * as api from '#lib/api.ts';
+	import { submitParentForm } from '#lib/form.ts';
 	import CanvasLogo from './CanvasLogo.svelte';
 
 	/**

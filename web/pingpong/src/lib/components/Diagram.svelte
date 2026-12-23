@@ -15,15 +15,15 @@
 	import hljs from 'highlight.js';
 	import { afterUpdate, onDestroy, onMount, tick } from 'svelte';
 	import { copy } from 'svelte-copy';
-	import DOMPurify from '$lib/purify';
+	import DOMPurify from '#lib/purify.ts';
 	import {
 		type DiagramKind,
 		type DiagramState,
 		getDiagramLabel,
 		getMermaid,
 		SVG_DOCUMENT_PATTERN
-	} from '$lib/diagram';
-	import { happyToast, sadToast } from '$lib/toast';
+	} from '#lib/diagram.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import Sanitize from './Sanitize.svelte';
 
 	export let kind: DiagramKind;

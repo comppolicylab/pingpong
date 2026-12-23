@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import * as api from '$lib/api';
-	import DropdownBadge from '$lib/components/DropdownBadge.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { happyToast, sadToast } from '$lib/toast';
+	import * as api from '#lib/api.ts';
+	import DropdownBadge from '#lib/components/DropdownBadge.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 	import {
 		Badge,
 		Button,
@@ -24,7 +24,7 @@
 		Toggle
 	} from 'flowbite-svelte';
 	import { ArrowRightOutline, PenSolid, PlusOutline } from 'flowbite-svelte-icons';
-	import { headerState } from '$lib/stores/header';
+	import { headerState } from '#lib/stores/header.ts';
 
 	export let data;
 	$: connectorConfigs = data.connectorConfigs;
@@ -217,10 +217,12 @@
 			</div>
 			<div slot="right">
 				<a
-					href={resolve('/admin')}
+					href={resolve('admin')}
 					class="flex items-center gap-2 rounded-full bg-white p-2 px-4 text-sm font-medium text-blue-dark-50 transition-all hover:bg-blue-dark-40 hover:text-white"
-					>Admin page <ArrowRightOutline size="md" class="text-orange" /></a
 				>
+					Admin page
+					<ArrowRightOutline size="md" class="text-orange" />
+				</a>
 			</div>
 		</PageHeader>
 	{/if}
@@ -265,7 +267,7 @@
 					<TableHeadCell>Client ID</TableHeadCell>
 					<TableHeadCell>Enabled</TableHeadCell>
 					<TableHeadCell>Created</TableHeadCell>
-					<TableHeadCell></TableHeadCell>
+					<TableHeadCell />
 				</TableHead>
 				<TableBody>
 					{#if connectorConfigs.length === 0}
@@ -404,7 +406,9 @@
 			{#if creating}
 				<p class="self-center text-sm text-gray-600">Validating with provider...</p>
 			{/if}
+
 			<Button color="light" onclick={() => (createModalOpen = false)}>Cancel</Button>
+
 			<Button
 				class="rounded-full bg-orange text-white hover:bg-orange-dark"
 				disabled={creating ||
@@ -491,7 +495,9 @@
 			{#if editing}
 				<p class="self-center text-sm text-gray-600">Validating with provider...</p>
 			{/if}
+
 			<Button color="light" onclick={() => (editModalOpen = false)}>Cancel</Button>
+
 			<Button
 				class="rounded-full bg-orange text-white hover:bg-orange-dark"
 				disabled={editing ||

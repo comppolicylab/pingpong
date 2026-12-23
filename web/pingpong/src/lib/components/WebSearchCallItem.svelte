@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { ChevronDownOutline, GlobeOutline } from 'flowbite-svelte-icons';
-	import type { WebSearchActionSearchSource, WebSearchCallItem } from '$lib/api';
+	import type { WebSearchActionSearchSource, WebSearchCallItem } from '#lib/api.ts';
 	import WebSourceChip from './WebSourceChip.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 

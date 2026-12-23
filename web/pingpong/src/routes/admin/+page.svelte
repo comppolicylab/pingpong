@@ -1,14 +1,14 @@
 <script lang="ts">
-	import dayjs from '$lib/time';
-	import { page } from '$app/stores';
+	import dayjs from '#lib/time.ts';
+	import { page } from '#lib/stores/page.ts';
 	import { Button, Select, Hr } from 'flowbite-svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { updateSearch, getValue } from '$lib/urlstate';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { updateSearch, getValue } from '#lib/urlstate.ts';
 	import { resolve } from '$app/paths';
-	import { headerState } from '$lib/stores/header';
-	import { expandResponse, resetModelCache } from '$lib/api';
-	import { modelsPromptsStore } from '$lib/stores/general';
-	import { happyToast, sadToast } from '$lib/toast';
+	import { headerState } from '#lib/stores/header.ts';
+	import { expandResponse, resetModelCache } from '#lib/api.ts';
+	import { modelsPromptsStore } from '#lib/stores/general.ts';
+	import { happyToast, sadToast } from '#lib/toast.ts';
 
 	export let data;
 
@@ -40,10 +40,10 @@
 				.map((inst) => ({ value: `${inst.id}`, name: inst.name }))
 		];
 	}
+
 	$: classes = (data.classes || [])
 		.filter((cls) => (instSearch ? cls.institution_id === instSearch : true))
 		.sort((a, b) => a.name.localeCompare(b.name));
-
 	$: isNewHeaderLayout = data.forceCollapsedLayout && data.forceShowSidebarButton;
 
 	// Update props reactively when data changes
@@ -181,9 +181,11 @@
 						class="rounded-full bg-orange text-white hover:bg-orange-dark"
 						href="/admin/institutions">Manage Institutions</Button
 					>
+
 					<Button class="rounded-full bg-orange text-white hover:bg-orange-dark" href="/admin/lti"
 						>Manage LTI Registrations</Button
 					>
+
 					<Button
 						class="rounded-full bg-orange text-white hover:bg-orange-dark"
 						href="/admin/connectors">Manage Connectors</Button
@@ -200,7 +202,7 @@
 			<div class="flex flex-col flex-wrap">
 				{#each classes as cls (cls.id)}
 					<a
-						href={resolve(`/group/${cls.id}`)}
+						href={resolve(`group/${cls.id}`)}
 						class="border-b border-gray-200 pt-4 pb-4 transition-all duration-300 hover:bg-gray-100 hover:pl-4"
 					>
 						<div>

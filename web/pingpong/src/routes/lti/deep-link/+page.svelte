@@ -1,9 +1,9 @@
 <script lang="ts">
-	import LTIDeepLinkPicker from '$lib/components/LTIDeepLinkPicker.svelte';
-	import PingPongLogo from '$lib/components/PingPongLogo.svelte';
-	import * as api from '$lib/api';
-	import { DEEP_LINK_SUBTITLE, DEEP_LINK_TITLE } from '$lib/ltiDeepLink';
-	import { loading } from '$lib/stores/general';
+	import LTIDeepLinkPicker from '#lib/components/LTIDeepLinkPicker.svelte';
+	import PingPongLogo from '#lib/components/PingPongLogo.svelte';
+	import * as api from '#lib/api.ts';
+	import { DEEP_LINK_SUBTITLE, DEEP_LINK_TITLE } from '#lib/ltiDeepLink.ts';
+	import { loading } from '#lib/stores/general.ts';
 
 	export let data;
 

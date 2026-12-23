@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '#lib/stores/page.ts';
 	import { cubicOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 
@@ -81,12 +81,8 @@
 							aria-hidden="true"
 						>
 							<svg viewBox="0 0 20 20" fill="none" class="h-3 w-3">
-								<path
-									d="M6 8l4 4 4-4"
-									stroke="currentColor"
-									stroke-width="2"
-									stroke-linecap="round"
-								/>
+								<path d="M6 8l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+								></path>
 							</svg>
 						</span>
 					</button>

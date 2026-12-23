@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AssistantModelOptions } from '$lib/api';
+	import type { AssistantModelOptions } from '#lib/api.ts';
 	import { StarSolid } from 'flowbite-svelte-icons';
 	import DropdownBadge from './DropdownBadge.svelte';
 	import DropdownOption from './DropdownOption.svelte';

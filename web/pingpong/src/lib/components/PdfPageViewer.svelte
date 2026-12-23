@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onDestroy, tick } from 'svelte';
 	import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 	import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';

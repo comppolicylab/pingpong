@@ -1,5 +1,5 @@
-import type { LTIDeepLinkAssistant } from '$lib/api';
-import dayjs from '$lib/time';
+import type { LTIDeepLinkAssistant } from '#lib/api.ts';
+import dayjs from '#lib/time.ts';
 
 export const DEEP_LINK_TITLE = 'Add PingPong to Canvas';
 export const DEEP_LINK_SUBTITLE =
