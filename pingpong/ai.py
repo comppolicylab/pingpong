@@ -9,7 +9,7 @@ import logging
 from collections.abc import Callable, Mapping
 from fastapi import UploadFile
 import openai
-import orjson
+from pydantic_core import to_json
 from pingpong.ai_models import (
     VERBOSITY_MAP,
     get_reasoning_effort_map,
@@ -646,7 +646,7 @@ class BufferedStreamHandler(openai.AsyncAssistantEventHandler):
         self.show_code_interpreter_output = show_code_interpreter_output
 
     def enqueue(self, data: Dict) -> None:
-        self.__buffer.write(orjson.dumps(data))
+        self.__buffer.write(to_json(data, inf_nan_mode="null"))
         self.__buffer.write(b"\n")
 
     def flush(self) -> bytes:
@@ -1484,7 +1484,7 @@ class BufferedResponseStreamHandler:
         )
 
     def enqueue(self, data: Dict) -> None:
-        self.__buffer.write(orjson.dumps(data))
+        self.__buffer.write(to_json(data, inf_nan_mode="null"))
         self.__buffer.write(b"\n")
 
     def _should_stop_for_output_message(self, incoming_phase: str | None) -> bool:
@@ -4806,7 +4806,7 @@ async def run_response(
                                 await session_.commit()
 
                             yield (
-                                orjson.dumps(
+                                to_json(
                                     {
                                         "type": "error",
                                         "detail": error_message,
@@ -4841,7 +4841,7 @@ async def run_response(
                                 await session_.commit()
 
                             yield (
-                                orjson.dumps(
+                                to_json(
                                     {
                                         "type": "error",
                                         "detail": error_message,
@@ -4874,7 +4874,7 @@ async def run_response(
                             await session_.commit()
 
                         yield (
-                            orjson.dumps(
+                            to_json(
                                 {
                                     "type": "error",
                                     "detail": "We were unable to process your request. If the issue persists, check <a class='underline' href='https://pingpong-hks.statuspage.io' target='_blank'>PingPong's status page</a> for updates.",
@@ -4924,7 +4924,7 @@ async def run_response(
                     session_.add(run)
                     await session_.commit()
             yield (
-                orjson.dumps(
+                to_json(
                     {
                         "type": "error",
                         "detail": "We were unable to process your request. If the issue persists, check <a class='underline' href='https://pingpong-hks.statuspage.io' target='_blank'>PingPong's status page</a> for updates.",
@@ -5041,7 +5041,7 @@ async def run_thread(
                             )
                             await session.commit()
                         yield (
-                            orjson.dumps(
+                            to_json(
                                 {
                                     "type": "error",
                                     "detail": "Your account's OpenAI rate limit was exceeded. Please try again later. If you're seeing this message frequently, please contact your group's moderators.",
@@ -5050,7 +5050,7 @@ async def run_thread(
                             + b"\n"
                         )
                     yield (
-                        orjson.dumps(
+                        to_json(
                             {
                                 "type": "error",
                                 "detail": get_ai_error_message(
@@ -5070,7 +5070,7 @@ async def run_thread(
             try:
                 logger.exception(f"Active run error in thread run: {openai_error}")
                 yield (
-                    orjson.dumps(
+                    to_json(
                         {
                             "type": "run_active_error",
                             "detail": "OpenAI is still processing your last request. We're fetching the latest status...",
@@ -5084,7 +5084,7 @@ async def run_thread(
             try:
                 logger.exception(f"Server error in thread run: {openai_error}")
                 yield (
-                    orjson.dumps(
+                    to_json(
                         {
                             "type": "presend_error",
                             "detail": "OpenAI was unable to process your request. If the issue persists, check <a class='underline' href='https://pingpong-hks.statuspage.io' target='_blank'>PingPong's status page</a> for updates.",
@@ -5099,7 +5099,7 @@ async def run_thread(
                 logger.exception("Error adding new thread message")
                 yield (
                     # openai_error.message returns the entire error message in a string with all parameters. We can use the body to get the message if it exists, or we fall back to the whole thing.
-                    orjson.dumps(
+                    to_json(
                         {
                             "type": "presend_error",
                             "detail": get_ai_error_message(
@@ -5118,7 +5118,7 @@ async def run_thread(
     except (ValueError, Exception) as e:
         try:
             logger.exception(f"Error adding new thread message: {e}")
-            yield orjson.dumps({"type": "presend_error", "detail": str(e)}) + b"\n"
+            yield to_json({"type": "presend_error", "detail": str(e)}) + b"\n"
         except Exception as e_:
             logger.exception(f"Error writing to stream: {e_}")
     finally:

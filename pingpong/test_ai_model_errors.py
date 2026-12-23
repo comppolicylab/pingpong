@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import httpx
 import openai
-import orjson
+from pydantic_core import from_json
 import pytest
 from openai.types.responses import ResponseErrorEvent, ResponseFailedEvent
 
@@ -101,7 +101,7 @@ async def test_chat_and_lecture_model_errors_are_actionable(
         )
     ]
     messages = [
-        orjson.loads(line)
+        from_json(line)
         for chunk in chunks
         for line in chunk.splitlines()
         if line.strip()
@@ -182,7 +182,7 @@ async def test_legacy_chat_model_errors_are_actionable(stage, code):
         )
     ]
     errors = [
-        orjson.loads(line)
+        from_json(line)
         for chunk in chunks
         for line in chunk.splitlines()
         if line.strip()
