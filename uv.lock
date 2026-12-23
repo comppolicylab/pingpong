@@ -2719,7 +2719,7 @@ wheels = [
 
 [[package]]
 name = "pingpong"
-version = "7.98.0"
+version = "7.98.1"
 source = { virtual = "." }
 dependencies = [
     { name = "aioboto3" },
