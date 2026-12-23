@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import httpx2
 import openai
-import orjson
+from pydantic_core import from_json
 import pytest
 from sqlalchemy import select
 
@@ -148,9 +148,10 @@ async def test_input_review_precedes_generation_and_closes_flagged_threads(
     assert response.status_code == 200, response.text
     if verdict == "flagged":
         assert events == ["moderation"]
-        assert [
-            orjson.loads(line)["type"] for line in response.content.splitlines()
-        ] == ["error", "done"]
+        assert [from_json(line)["type"] for line in response.content.splitlines()] == [
+            "error",
+            "done",
+        ]
         # Both turn endpoints must stay closed, even if the setting is disabled.
         async with db.async_session() as session:
             thread = await session.get(models.Thread, 20)

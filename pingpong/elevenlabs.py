@@ -12,7 +12,7 @@ from urllib.parse import quote, urlencode
 
 import aiohttp
 import httpx
-import orjson
+from pydantic_core import from_json
 from elevenlabs import VoiceSettings
 from elevenlabs.client import AsyncElevenLabs
 from elevenlabs.core.api_error import ApiError as ElevenLabsApiError
@@ -1208,7 +1208,7 @@ class ElevenLabsStreamingTTS:
             raise RuntimeError("Not connected – call connect() first")
         async for msg in self._ws:
             if msg.type == aiohttp.WSMsgType.TEXT:
-                data = orjson.loads(msg.data)
+                data = from_json(msg.data)
                 if data.get("isFinal") or data.get("is_final"):
                     return
                 audio = data.get("audio")

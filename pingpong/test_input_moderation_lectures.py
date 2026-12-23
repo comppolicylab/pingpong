@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import httpx2
 import openai
-import orjson
+from pydantic_core import from_json
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -252,7 +252,7 @@ async def test_lecture_input_moderation(
             assert state.check_attempt_id == lecture_conversation
             assert state.check_outcome is None
     if verdict == "flagged":
-        chunks = [orjson.loads(line) for line in response.content.splitlines()]
+        chunks = [from_json(line) for line in response.content.splitlines()]
         assert [chunk["type"] for chunk in chunks] == ["error", "done"]
         assert chunks[0]["read_only"] is True
         for suffix, body in [("", {"message": "Again"}), ("/run", {})]:

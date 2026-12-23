@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock
 
-import orjson
+from pydantic_core import from_json
 import pytest
 from openai.types.responses.response_output_text_annotation_added_event import (
     AnnotationContainerFileCitation,
@@ -216,9 +216,7 @@ async def test_dual_text_stream_handler_stores_raw_say_snippet_and_streams_displ
     assert saved_part is not None
     assert saved_part.text == "Use " + raw_snippet + "." + raw_followups
 
-    events = [
-        orjson.loads(line) for line in handler.flush().splitlines() if line.strip()
-    ]
+    events = [from_json(line) for line in handler.flush().splitlines() if line.strip()]
     streamed_text = "".join(
         event["delta"]["content"][0]["text"]["value"]
         for event in events
@@ -411,7 +409,7 @@ async def test_run_response_sends_say_speech_text_to_tts(db, monkeypatch):
     assert all(text for text, _, _ in sent_tts_text)
     assert all("\ue200" not in text for text, _, _ in sent_tts_text)
     streamed_events = [
-        orjson.loads(line)
+        from_json(line)
         for chunk in chunks
         for line in chunk.splitlines()
         if line.strip()
@@ -614,9 +612,7 @@ async def test_container_file_citation_persists_non_ci_generated_file(db, monkey
     assert annotation.filename == "reminders.ics"
     assert code_interpreter_files == []
 
-    events = [
-        orjson.loads(line) for line in handler.flush().splitlines() if line.strip()
-    ]
+    events = [from_json(line) for line in handler.flush().splitlines() if line.strip()]
     file_path_annotations = [
         annotation
         for event in events

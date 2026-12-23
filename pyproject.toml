@@ -3,7 +3,7 @@ name = "pingpong"
 version = "7.97.0"
 description = "A software platform carefully designed for AI-driven learning."
 readme = "README.md"
-requires-python = ">= 3.11, <4.0.0"
+requires-python = ">= 3.11.5, <4.0.0"
 authors = [
     { name = "Joe Nudell", email = "jnudell@hks.harvard.edu" },
     { name = "Evangelos Kassos", email = "github@evangeloskassos.com" }
@@ -34,7 +34,6 @@ dependencies = [
     "openai[realtime]~=3.35.1",
     "openfga-sdk~=0.11.0",
     "opentelemetry-sdk~=1.46.2",
-    "orjson~=3.13.0",
     "psycopg2-binary~=2.9.13",
     "pybase64~=1.5.4",
     "pydantic~=2.14.4",
