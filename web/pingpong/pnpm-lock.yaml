@@ -7,7 +7,7 @@ settings:
 overrides:
   yaml: ^2.8.3
   esbuild: ^0.28.1
-  dompurify: ^3.4.12
+  dompurify: ^3.5.1
   brace-expansion: ^5.0.8
 
 importers:
@@ -1657,8 +1657,8 @@ packages:
     resolution: {integrity: sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA==}
     engines: {node: '>=18'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.2:
+    resolution: {integrity: sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==}
 
   dotenv@18.0.10:
     resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
@@ -4166,7 +4166,7 @@ snapshots:
 
   devalue@6.0.4: {}
 
-  dompurify@3.4.17:
+  dompurify@3.5.2:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -4499,7 +4499,7 @@ snapshots:
 
   isomorphic-dompurify@4.10.0(@napi-rs/canvas@1.2.1):
     dependencies:
-      dompurify: 3.4.17
+      dompurify: 3.5.2
       jsdom: 31.3.0(@napi-rs/canvas@1.2.1)
     transitivePeerDependencies:
       - '@napi-rs/canvas'
@@ -4707,7 +4707,7 @@ snapshots:
       d3-sankey: 0.12.3
       dagre-d3-es: 7.0.14
       dayjs: 1.11.23
-      dompurify: 3.4.17
+      dompurify: 3.5.2
       elkjs: 0.12.2
       es-toolkit: 1.52.0
       katex: 0.18.10
