@@ -17,6 +17,7 @@ ARG node_env=production
 ARG host=0.0.0.0
 ARG port=3000
 ARG origin=https://localhost
+ARG sentry_dsn
 
 COPY pingpong/src ./src
 COPY pingpong/static ./static
