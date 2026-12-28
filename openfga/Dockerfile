@@ -1,4 +1,4 @@
-FROM alpine:3.25.0 AS builder
+FROM alpine:3.25.1 AS builder
 
 RUN [ "apk", "add", "openssl" ]
 RUN [ "mkdir", "/assets" ]
